@@ -3,6 +3,7 @@ package com.yogistudio.molkkyboard.core.data
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.TeamLineup
 import com.yogistudio.molkkyboard.core.model.hasUnsafeChars
+import com.yogistudio.molkkyboard.core.model.isClassicMode
 import com.yogistudio.molkkyboard.core.scoring.MatchConfig
 import com.yogistudio.molkkyboard.core.scoring.MolkkoutThrow
 import com.yogistudio.molkkyboard.core.scoring.Outcome
@@ -27,7 +28,20 @@ data class BackupFile(
 ) {
     companion object {
         const val FORMAT = "molkky-board-backup"
-        const val VERSION = 1
+
+        /** Version la plus récente lue et écrite par cette app. */
+        const val VERSION = 2
+
+        /**
+         * Version écrite quand toutes les parties sont classiques : un fichier lisible par la 1.0. Une sauvegarde qui
+         * contient une partie dans un autre mode porte [VERSION] : la 1.0 la refuse (« version plus récente ») au lieu
+         * de jouer ses parties avec les règles classiques, puisqu'elle ignore le mode de jeu.
+         */
+        const val CLASSIC_ONLY_VERSION = 1
+
+        /** Version à écrire pour ces parties. */
+        fun versionFor(games: List<BackupGame>): Int =
+            if (games.all { it.config.isClassicMode }) CLASSIC_ONLY_VERSION else VERSION
     }
 }
 

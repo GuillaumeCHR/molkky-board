@@ -109,6 +109,35 @@ data class WrongTeam(
     val result: ThrowResult,
 ) : PlayEvent
 
+/**
+ * Tirage au sort fait par l'autorité (téléphone hôte, ou celui de la partie) et journalisé avec son résultat : tous
+ * les téléphones voient le même tirage, et une correction ne le refait jamais. Son effet dépend du mode
+ * ([GameMode.applyDraw]) ; le mode classique le refuse.
+ */
+@Serializable
+@SerialName("draw")
+data class Draw(
+    override val id: EventId,
+    val result: DrawResult,
+) : PlayEvent
+
+@Serializable
+sealed interface DrawResult {
+    /** Quille attribuée à chaque équipe (Killer). */
+    @Serializable
+    @SerialName("pins")
+    data class Pins(
+        val pins: Map<TeamId, Int>,
+    ) : DrawResult
+
+    /** Équipe qui commence (duel mölkkout). */
+    @Serializable
+    @SerialName("starter")
+    data class Starter(
+        val team: TeamId,
+    ) : DrawResult
+}
+
 /** Abandon de la manche : plus aucun lancer n'est accepté. */
 @Serializable
 @SerialName("abandon")

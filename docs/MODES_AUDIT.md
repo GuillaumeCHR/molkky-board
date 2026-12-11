@@ -1,6 +1,14 @@
 # Audit du socle pour les modes de jeu (étape 1)
 
-Date : 2026-12-11. Version auditée : 1.0.0 (build 17). Référence : `CLAUDE.md`, section « Modes de jeu (variantes) — après la V1 ».
+Date : 2026-12-11. Version auditée : 1.0.0 (build 17).
+
+> **État au 2026-12-11 : étape A faite** (A-1, A-2, A-3, A-4, A-5, A-7, A-8 ; cas M1–M14 de `SCORING_SPEC.md` § 19).
+> Restent pour plus tard : A-6 (champ d'annonce, avec le mode « Avec annonce ») et A-9 (mode dans les statistiques,
+> courbe masquée, moments partageables, avec le premier mode). Choix faits en cours de route : la version du protocole
+> reste 2 (chaque invité annonce les modes qu'il connaît, les téléphones en 1.0 restent compatibles en classique) ;
+> la sauvegarde ne passe en version 2 que si elle contient une partie non classique.
+
+Référence : `CLAUDE.md`, section « Modes de jeu (variantes) — après la V1 ».
 
 Objectif : vérifier que le moteur, le stockage, le protocole et l'interface peuvent accueillir les modes prévus
 (Mölkkout, Mort subite, Killer, 50 zap, Avec annonce, Impair perd, Bingo des 12) **sans refonte**, et lister

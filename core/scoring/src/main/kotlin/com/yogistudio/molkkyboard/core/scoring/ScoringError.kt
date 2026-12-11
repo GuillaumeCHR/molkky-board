@@ -8,6 +8,9 @@ enum class ScoringError {
     DUPLICATE_TEAM,
     INVALID_CONFIG,
 
+    /** Mode de jeu inconnu de cette version de l'app (ou version de ses règles plus récente). */
+    UNKNOWN_MODE,
+
     // Événements
     SET_FINISHED,
     NOT_YOUR_TURN,
@@ -16,6 +19,9 @@ enum class ScoringError {
     INVALID_PIN,
     DUPLICATE_PIN,
     INVALID_POINTS,
+
+    /** Le mode exige la saisie des quilles touchées : le pavé rapide est refusé. */
+    INPUT_NOT_ALLOWED,
     INVALID_EVENT,
     NOT_BETWEEN_ROUNDS,
     NOTHING_TO_UNDO,

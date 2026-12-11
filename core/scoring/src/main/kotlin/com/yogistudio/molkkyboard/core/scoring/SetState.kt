@@ -24,6 +24,8 @@ data class TeamState(
     val turns: Int = 0,
     /** L'équipe a quitté la partie (plus aucun joueur). */
     val left: Boolean = false,
+    /** État propre au mode de jeu (nul en mode classique). */
+    val modeState: ModeState? = null,
 ) {
     val nextPlayer: PlayerId get() = players[nextPlayerIdx]
 
@@ -52,7 +54,8 @@ data class SetState(
     val eliminationOrder: List<TeamId> = emptyList(),
     /** Équipes dans l'ordre de leur départ (classées en dernier). */
     val departureOrder: List<TeamId> = emptyList(),
-    val rules: ScoringRules = StandardRules,
+    /** Mode de jeu, résolu à partir de [GameConfig.gameMode] par [start]. */
+    val mode: GameMode = ClassicMode,
 ) {
     fun team(id: TeamId): TeamState? = teams.firstOrNull { it.id == id }
 

@@ -22,6 +22,11 @@ data class GameConfig(
     val catchUpReset: Boolean = false,
     /** Surcharges par équipe (mode famille / handicap). */
     val teamOverrides: Map<TeamId, TeamOverride> = emptyMap(),
+    /**
+     * Mode de jeu. Les versions antérieures (1.0) ignorent ce champ : une partie classique reste lisible par elles, et
+     * les autres modes leur sont fermés autrement (version de sauvegarde, modes annoncés à l'arrivée d'un invité).
+     */
+    val gameMode: GameModeRef = GameModeRef.Classic,
 ) {
     companion object {
         const val STANDARD_TARGET = 50

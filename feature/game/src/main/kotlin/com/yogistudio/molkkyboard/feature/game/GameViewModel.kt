@@ -28,6 +28,7 @@ import com.yogistudio.molkkyboard.core.scoring.Abandon
 import com.yogistudio.molkkyboard.core.scoring.AddPlayer
 import com.yogistudio.molkkyboard.core.scoring.Correct
 import com.yogistudio.molkkyboard.core.scoring.Delete
+import com.yogistudio.molkkyboard.core.scoring.Draw
 import com.yogistudio.molkkyboard.core.scoring.EventId
 import com.yogistudio.molkkyboard.core.scoring.Fault
 import com.yogistudio.molkkyboard.core.scoring.LogEntry
@@ -43,7 +44,6 @@ import com.yogistudio.molkkyboard.core.scoring.ScoringError
 import com.yogistudio.molkkyboard.core.scoring.SetEvent
 import com.yogistudio.molkkyboard.core.scoring.SetState
 import com.yogistudio.molkkyboard.core.scoring.SetStatus
-import com.yogistudio.molkkyboard.core.scoring.StandardRules
 import com.yogistudio.molkkyboard.core.scoring.TeamState
 import com.yogistudio.molkkyboard.core.scoring.Throw
 import com.yogistudio.molkkyboard.core.scoring.ThrowResult
@@ -52,6 +52,7 @@ import com.yogistudio.molkkyboard.core.scoring.WrongTeam
 import com.yogistudio.molkkyboard.core.scoring.describe
 import com.yogistudio.molkkyboard.core.scoring.getOrNull
 import com.yogistudio.molkkyboard.core.scoring.points
+import com.yogistudio.molkkyboard.core.scoring.reduce
 import com.yogistudio.molkkyboard.core.scoring.start
 import com.yogistudio.molkkyboard.core.stats.PERFECT_GAME_THROWS
 import com.yogistudio.molkkyboard.core.stats.SetSummary
@@ -640,48 +641,33 @@ class GameViewModel
             viewModelScope.launch { settings.setOnboardingDone(true) }
         }
 
+        /**
+         * Aperçu du lancer sélectionné, obtenu en le simulant avec le moteur : il suit les règles du mode de jeu,
+         * quelles qu'elles soient, sans les recopier ici.
+         */
         private fun preview(state: SetState, team: TeamState, sel: Selection): Preview {
-            val points =
-                when (sel) {
-                    Selection.None -> {
-                        return Preview()
-                    }
-
-                    Selection.Miss -> {
-                        0
-                    }
-
-                    is Selection.Pins -> {
-                        com.yogistudio.molkkyboard.core.scoring
-                            .points(sel.pins)
-                    }
-
-                    is Selection.Quick -> {
-                        sel.value
-                    }
-                }
+            val result = sel.toResult() ?: return Preview()
+            val after = reduce(state, Throw(PREVIEW_ID, result)).getOrNull() ?: return Preview()
+            val updated = after.team(team.id) ?: return Preview()
+            val points = result.points
             if (points == 0) {
-                val misses = team.misses + 1
-                // En mode Ludique sans élimination (ou pour un joueur exempté), le 3e raté n'élimine pas.
-                val eliminates =
-                    misses >= state.config.missLimit &&
-                        state.config.onMissLimit == MissPenalty.Eliminate &&
-                        !state.config.isExemptFromMissLimit(team.id)
-                return Preview(if (eliminates) PreviewKind.ELIMINATION else PreviewKind.MISS, misses = misses)
+                val kind = if (updated.eliminated) PreviewKind.ELIMINATION else PreviewKind.MISS
+                return Preview(kind, misses = team.misses + 1)
             }
-            val target = state.config.targetFor(team.id)
-            val newScore = StandardRules.scoreAfterThrow(state.config, team, points)
             val kind =
                 when {
-                    team.score + points > target -> PreviewKind.OVERSHOOT
-                    newScore == target -> PreviewKind.WIN
+                    team.score + points > state.config.targetFor(team.id) -> PreviewKind.OVERSHOOT
+                    updated.finishedRank != null || after.winner == team.id -> PreviewKind.WIN
                     else -> PreviewKind.POINTS
                 }
-            return Preview(kind, points, newScore)
+            return Preview(kind, points, updated.score)
         }
 
         companion object {
             private const val TWELVE = 12
+
+            /** Identifiant du lancer simulé pour l'aperçu (jamais écrit dans le journal). */
+            private val PREVIEW_ID = EventId("preview")
             private const val PALETTE_SIZE = 8
 
             /** Argument de navigation : identifiant de la partie. */
@@ -762,6 +748,6 @@ private fun GameSnapshot.logItem(entry: LogEntry): LogItemUi {
         is AddPlayer -> base.copy(kind = LogKind.JOINED, playerName = playerName(event.player))
         is RemovePlayer -> base.copy(kind = LogKind.LEFT, playerName = playerName(event.player))
         is Reorder -> base.copy(kind = LogKind.REORDER)
-        is Abandon -> base
+        is Abandon, is Draw -> base
     }
 }

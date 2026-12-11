@@ -1,6 +1,7 @@
 package com.yogistudio.molkkyboard.core.sync
 
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamLineup
@@ -14,6 +15,8 @@ import kotlinx.serialization.json.Json
 /**
  * Version du protocole de la partie à côté : un téléphone d'une autre version est refusé avec un motif clair.
  * 2 (0.8.5) : saisie rapide directe du score (`PointsKind.SCORE`), inconnue d'un téléphone en version 1.
+ * Les modes de jeu ne changent pas cette version : chaque téléphone annonce ceux qu'il connaît
+ * ([Message.JoinRequest.modes]), ce qui garde les téléphones en 1.0 compatibles pour les parties classiques.
  */
 const val PROTOCOL_VERSION = 2
 
@@ -37,6 +40,11 @@ sealed interface Message {
         val token: String,
         val nickname: String,
         val avatar: String? = null,
+        /**
+         * Modes de jeu que ce téléphone sait jouer. Absent chez un téléphone en 1.0 : il ne connaît que le classique.
+         * Une partie dans un autre mode lui est refusée ([JoinRejection.VERSION]) au lieu d'être jouée en classique.
+         */
+        val modes: List<GameModeRef> = listOf(GameModeRef.Classic),
     ) : Message
 
     /** Hôte → invité : demande reçue, l'organisateur doit l'accepter. */
@@ -60,6 +68,8 @@ sealed interface Message {
     @SerialName("join_rejected")
     data class JoinRejected(
         val reason: JoinRejection,
+        /** Pour [JoinRejection.VERSION] dû au mode : le mode de la partie, à nommer dans le message. */
+        val mode: GameModeRef? = null,
     ) : Message
 
     /** Invité → hôte : reconnexion après une coupure, avec le dernier numéro reçu. */

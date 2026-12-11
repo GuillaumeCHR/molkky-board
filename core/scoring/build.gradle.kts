@@ -18,6 +18,9 @@ kover {
             excludes {
                 // Classes de données sérialisables : sans logique, leur code est généré par kotlinx-serialization.
                 annotatedBy("kotlinx.serialization.Serializable")
+                // Copies de compatibilité des méthodes par défaut des interfaces (`GameMode`), générées par Kotlin et
+                // jamais appelées : le code exécuté est celui de l'interface, mesuré normalement.
+                classes("*\$DefaultImpls")
                 // Réglages utilisateur : testés avec DataStore (core:datastore), hors du périmètre du moteur.
                 classes(
                     "com.yogistudio.molkkyboard.core.model.UserSettings",

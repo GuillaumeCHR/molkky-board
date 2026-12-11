@@ -38,3 +38,9 @@ internal fun ThrowResult.validate(): ScoringError? =
             }
         }
     }
+
+/** Lancer valide en soi, et saisi comme le mode de la manche l'exige. */
+internal fun SetState.checkResult(result: ThrowResult): ScoringError? =
+    result.validate() ?: ScoringError.INPUT_NOT_ALLOWED.takeIf {
+        mode.input == InputRequirement.PINS && result is ThrowResult.Points
+    }

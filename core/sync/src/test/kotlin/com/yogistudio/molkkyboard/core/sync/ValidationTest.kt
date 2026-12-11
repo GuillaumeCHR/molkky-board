@@ -8,6 +8,8 @@ import com.yogistudio.molkkyboard.core.scoring.Abandon
 import com.yogistudio.molkkyboard.core.scoring.AddPlayer
 import com.yogistudio.molkkyboard.core.scoring.Correct
 import com.yogistudio.molkkyboard.core.scoring.Delete
+import com.yogistudio.molkkyboard.core.scoring.Draw
+import com.yogistudio.molkkyboard.core.scoring.DrawResult
 import com.yogistudio.molkkyboard.core.scoring.EventId
 import com.yogistudio.molkkyboard.core.scoring.Fault
 import com.yogistudio.molkkyboard.core.scoring.FaultKind
@@ -82,6 +84,17 @@ class ValidationTest {
         val result = validate(set(), pins(13, by = alice), aliceDevice)
         assertRejected(RejectCode.INVALID, result)
         assertEquals(ScoringError.INVALID_PIN, (result as Validation.Rejected).error)
+    }
+
+    @Test
+    fun `un tirage au sort n'est fait que par l'organisateur, puis valide par le mode`() {
+        val draw = Draw(id(), DrawResult.Starter(b))
+        assertRejected(RejectCode.FORBIDDEN, validate(set(), draw, aliceDevice))
+        assertRejected(RejectCode.FORBIDDEN, validate(set(), draw, Author(DeviceId("tel-arbitre"), Role.SCORER)))
+        // L'organisateur passe les droits ; le mode classique, lui, n'a pas de tirage.
+        val result = validate(set(), draw, organizer)
+        assertRejected(RejectCode.INVALID, result)
+        assertEquals(ScoringError.INVALID_EVENT, (result as Validation.Rejected).error)
     }
 
     @Test

@@ -113,8 +113,9 @@ features ne dépendent jamais les unes des autres ; `core:scoring` et `core:stat
     `by` n'est vérifié qu'à la saisie (`checkInput`). Supprimer un doublon réattribue la suite aux bons joueurs ;
   - `ThrowResult = Pins | Points` : mode « Quilles » (stats par quille) et mode « Rapide » ;
   - nouveaux événements `Delete`, `AddPlayer`, `RemovePlayer`, `Reorder` (entre deux tours) ;
-  - les règles sont une **stratégie** `ScoringRules` (implémentation `StandardRules(config)`) : de futures
-    variantes de jeu se brancheront sur le même journal ;
+  - les règles sont une **stratégie** : l'interface `GameMode` (implémentation `ClassicMode`), résolue à partir
+    de `GameConfig.gameMode` ; les modes de jeu se branchent sur le même journal (`MODES_AUDIT.md`,
+    `SCORING_SPEC.md` § 19) ;
   - `modifiedAfterFinish` remplace `corrected` pour l'éligibilité aux records.
 - Tests : un test JUnit 5 paramétré par cas de `SCORING_SPEC.md` (identifiants P1…X7 dans le nom
   des tests), plus des tests de propriétés maison (journaux aléatoires valides : score toujours dans

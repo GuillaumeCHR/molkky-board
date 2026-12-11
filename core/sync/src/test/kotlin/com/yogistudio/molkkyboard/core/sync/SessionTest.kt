@@ -1,10 +1,12 @@
 package com.yogistudio.molkkyboard.core.sync
 
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamLineup
 import com.yogistudio.molkkyboard.core.scoring.EventId
+import com.yogistudio.molkkyboard.core.scoring.GameModes
 import com.yogistudio.molkkyboard.core.scoring.MatchConfig
 import com.yogistudio.molkkyboard.core.scoring.SetEvent
 import com.yogistudio.molkkyboard.core.scoring.Throw
@@ -28,6 +30,9 @@ class SessionTest {
     private inner class FakeAuthority : Authority {
         val log = mutableListOf<SetEvent>()
 
+        /** Configuration annoncée aux arrivants (le mode de jeu de la partie). */
+        var config: GameConfig = GameConfig.Classic
+
         override suspend fun apply(command: GameCommand, author: Author): CommandOutcome {
             if (!command.allowedFor(author)) return CommandOutcome.Rejected(RejectCode.FORBIDDEN)
             val play = command as? GameCommand.Play ?: return CommandOutcome.Applied
@@ -49,7 +54,7 @@ class SessionTest {
             SharedGame(
                 id = "partie",
                 createdAt = 1L,
-                config = GameConfig.Classic,
+                config = config,
                 matchConfig = MatchConfig(setsToWin = 1),
                 teams =
                     listOf(
@@ -168,6 +173,29 @@ class SessionTest {
                 Message.JoinRejected(JoinRejection.VERSION),
                 (host.receive(ConnectionId(4), old).first() as Outgoing.To).message,
             )
+        }
+
+    @Test
+    fun `un telephone qui ne connait pas le mode de la partie est refuse, avec le mode en cause`() =
+        runTest {
+            val killer = GameModeRef("killer")
+            authority.config = GameConfig(gameMode = killer)
+            // Un téléphone en 1.0 n'annonce aucun mode : il ne connaît que le classique.
+            val token = host.newInvite()
+            val legacy =
+                decodeMessage(
+                    """{"type":"join_request","version":$PROTOCOL_VERSION,"token":"$token","nickname":"Denis"}""",
+                ) as Message.JoinRequest
+            assertEquals(listOf(GameModeRef.Classic), legacy.modes)
+            assertEquals(
+                listOf(Message.JoinRejected(JoinRejection.VERSION, killer), Message.GameEnded),
+                host.receive(ConnectionId(7), legacy).map { it.message },
+            )
+            // Le même téléphone, s'il connaissait ce mode, serait mis en attente de l'organisateur.
+            val upToDate = legacy.copy(token = host.newInvite(), modes = listOf(GameModeRef.Classic, killer))
+            assertEquals(listOf(Message.JoinPending), host.receive(ConnectionId(8), upToDate).map { it.message })
+            // Ce téléphone-ci annonce les modes qu'il connaît.
+            assertEquals(GameModes.supported, (aliceGuest.joinRequest("t", "Alice", null) as Message.JoinRequest).modes)
         }
 
     @Test

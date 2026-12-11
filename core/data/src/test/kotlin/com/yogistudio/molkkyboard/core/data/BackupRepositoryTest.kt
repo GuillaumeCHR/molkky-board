@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamLineup
@@ -193,6 +194,26 @@ class BackupRepositoryTest {
             }
         assertEquals(RestoreError.TOO_LARGE, failure { source.backup.restore(endless) })
     }
+
+    @Test
+    fun `modes de jeu - fichier lisible par la 1_0 s'il est tout classique, partie d'un mode inconnu ecartee`() =
+        runTest {
+            playedGame()
+            val text = source.backup.exportText()
+            val file = BackupJson.decodeFromString<BackupFile>(text)
+            // Tout classique : version 1, que la 1.0 sait lire.
+            assertEquals(BackupFile.CLASSIC_ONLY_VERSION, file.version)
+            val game = file.games.single()
+            val killer = game.copy(id = "killer", config = game.config.copy(gameMode = GameModeRef("killer")))
+            // Une partie dans un autre mode : version 2, que la 1.0 refuse au lieu de la jouer en classique.
+            assertEquals(BackupFile.VERSION, BackupFile.versionFor(listOf(game, killer)))
+            // Cette version-ci ne connaît pas encore « killer » : la partie est écartée, les autres restaurées.
+            val target = phone()
+            val mixed = file.copy(version = BackupFile.VERSION, games = listOf(game, killer))
+            val report = target.backup.restoreText(BackupJson.encodeToString(mixed))
+            assertEquals(1, report.gamesAdded)
+            assertEquals(1, report.gamesInvalid)
+        }
 
     @Test
     fun `une partie alteree est ecartee, les autres sont restaurees`() =

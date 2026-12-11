@@ -275,8 +275,9 @@ Reorder(id, teams: List<TeamId>, players: Map<TeamId, List<PlayerId>>)   // entr
 
 `TeamState` gagne `turns` (tours joués, fautes et lancers perdus compris ; `WrongTeam` ne compte pas) et
 `left` (équipe partie). Les règles de score (dépassement, sanction des ratés, règle des 37, rattrapage…) sont
-une **stratégie** `ScoringRules` injectée dans `reduce` ; `StandardRules(config)` implémente `GameConfig`.
-Les futures variantes (« Killer », mort subite…) seront d'autres stratégies sur le même journal.
+une **stratégie** injectée dans `reduce` ; depuis le 2026-12-11, c'est l'interface `GameMode` (§ 19), dont
+`ClassicMode` implémente `GameConfig`. Les futures variantes (« Killer », mort subite…) seront d'autres modes sur le
+même journal.
 
 ### 15.2 Attribution par position (`A`)
 
@@ -482,3 +483,45 @@ vers 50 » du mini-reel (les passages dans l'ordre du journal).
 | S8 | B mène 36 à 3 au tour 3, A gagne ensuite | moment fort : remontée (A, tour 3) |
 | S9 | mode famille : B part de 20, cible 40 | B : 20, 25 ; axe jusqu'à 50 |
 | S10 | aucune saisie | un point de départ par équipe, 0 tour, aucun passage |
+
+## 19. Socle des modes de jeu (`M`, étape A du 2026-12-11, `MODES_AUDIT.md`)
+
+Le mode de jeu est une **stratégie** `GameMode` résolue à partir de `GameConfig.gameMode` (identifiant et version de
+ses règles ; `classic` v1 par défaut). Le moteur garde ce qui est commun à tous les modes : journal, Undo / Correct /
+Delete, ordre de passage et tour courant, joueurs ajoutés, retirés ou réordonnés, fautes et lancers perdus, fin de
+manche et classement. Le mode décide :
+
+- de l'effet d'un lancer régulier, à partir du **résultat brut** (`ThrowResult`), sur **toutes** les équipes ;
+- de l'effet d'un raté et d'une faute ;
+- de la condition de victoire et du critère de classement des équipes restantes ;
+- de la saisie exigée (`ANY` ou `PINS`) ;
+- de l'état propre à chaque équipe (`TeamState.modeState` : vies, quille attribuée…), recalculé au rejeu ;
+- de l'effet d'un tirage au sort (`Draw`, journalisé par l'autorité avec son résultat).
+
+Après le lancer, le moteur enregistre les nouvelles éliminations (le lanceur d'abord, puis dans l'ordre de passage),
+puis la victoire du lanceur, ou la fin de manche s'il ne reste qu'une équipe en lice. Le mode classique se comporte
+exactement comme avant : tous les cas des §§ 1 à 18 sont inchangés.
+
+| # | Cas | Attendu |
+|---|---|---|
+| M1 | configuration par défaut | mode `classic` v1, seul mode connu |
+| M2 | partie classique écrite en JSON | le champ `gameMode` n'apparaît pas : fichier identique à la 1.0 |
+| M3 | mode inconnu, ou `classic` en version 2 | `start` et `replay` refusent (`UNKNOWN_MODE`) ; jamais joué en classique |
+| M4 | le mode refuse la configuration | `INVALID_CONFIG` |
+| M5 | `Draw` en mode classique | refusé (`INVALID_EVENT`), ignoré au rejeu |
+| M6 | `Draw` en JSON | aller-retour exact (`pins`, `starter`) |
+| M7 | tirage « B commence », puis correction d'un lancer | le tirage est rejoué tel quel, jamais refait |
+| M8 | mode `PINS`, lancer saisi au pavé (ou faute de mauvaise équipe au pavé) | `INPUT_NOT_ALLOWED` |
+| M9 | état initial du mode | posé au départ et pour une équipe ajoutée en cours de manche ; nul en classique |
+| M10 | un lancer qui touche deux adversaires | les deux sont modifiés ; une seule élimination enregistrée |
+| M11 | raté éliminant l'avant-dernière équipe | la dernière gagne |
+| M12 | A, B, C éliminés d'un même lancer de A | ordre d'élimination A, B, C ; classement D, C, B, A |
+| M13 | critère de classement du mode (score croissant) | appliqué aux équipes restantes à la fin de la manche |
+| M14 | mode classique | victoire, dépassement, raté et élimination inchangés |
+
+Hors moteur : une sauvegarde qui ne contient que des parties classiques garde la version 1 (lisible par la 1.0),
+sinon elle passe en version 2, que la 1.0 refuse ; une partie d'un mode inconnu est écartée à la restauration.
+En partie à côté, chaque invité annonce les modes qu'il connaît (`JoinRequest.modes`, classique seul en 1.0) ;
+l'hôte refuse un téléphone qui ne connaît pas le mode de la partie (`JOIN_REJECTED`, motif « version », avec le
+mode). Un tirage au sort n'est proposé que par l'organisateur.
+

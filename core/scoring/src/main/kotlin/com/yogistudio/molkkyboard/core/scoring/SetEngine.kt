@@ -1,44 +1,9 @@
 package com.yogistudio.molkkyboard.core.scoring
 
 import com.yogistudio.molkkyboard.core.model.EndCondition
-import com.yogistudio.molkkyboard.core.model.GameConfig
-import com.yogistudio.molkkyboard.core.model.MissPenalty
-import com.yogistudio.molkkyboard.core.model.Overshoot
 import com.yogistudio.molkkyboard.core.model.TeamId
-import com.yogistudio.molkkyboard.core.model.TeamLineup
 import com.yogistudio.molkkyboard.core.model.startScoreFor
 import com.yogistudio.molkkyboard.core.model.targetFor
-
-/** Crée l'état initial d'une manche ; l'ordre de [teams] est l'ordre de passage. */
-fun start(config: GameConfig, teams: List<TeamLineup>, rules: ScoringRules = StandardRules): Outcome<SetState> {
-    val allPlayers = teams.flatMap { it.players }
-    val error =
-        when {
-            !config.isValidFor(teams.map { it.id }) -> ScoringError.INVALID_CONFIG
-            teams.size < 2 -> ScoringError.NOT_ENOUGH_TEAMS
-            teams.any { it.players.isEmpty() } -> ScoringError.EMPTY_TEAM
-            teams.map { it.id }.toSet().size != teams.size -> ScoringError.DUPLICATE_TEAM
-            allPlayers.toSet().size != allPlayers.size -> ScoringError.PLAYER_IN_MULTIPLE_TEAMS
-            else -> null
-        }
-    if (error != null) return Outcome.Err(error)
-    val states = teams.map { TeamState(id = it.id, players = it.players, score = config.startScoreFor(it.id)) }
-    return Outcome.Ok(SetState(config = config, teams = states, turn = states.first().id, rules = rules))
-}
-
-private fun GameConfig.isValidFor(teams: List<TeamId>): Boolean {
-    val overshoot = overshoot
-    val penalty = onMissLimit
-    return missLimit >= 1 &&
-        teamOverrides.keys.all { it in teams } &&
-        teams.all { team ->
-            val target = targetFor(team)
-            target >= 1 &&
-                startScoreFor(team) in 0 until target &&
-                (overshoot !is Overshoot.ResetTo || overshoot.score in 0 until target) &&
-                (penalty !is MissPenalty.ResetScore || penalty.score in 0 until target)
-        }
-}
 
 /**
  * Contrôle de saisie (avant d'ajouter un événement au journal) : en plus des règles de [reduce], le joueur qui
@@ -75,25 +40,36 @@ fun reduce(state: SetState, event: PlayEvent): Outcome<SetState> {
             is AddPlayer -> applyAddPlayer(state, event)
             is RemovePlayer -> applyRemovePlayer(state, event)
             is Reorder -> applyReorder(state, event)
+            is Draw -> state.mode.applyDraw(state, event)
         }
     return outcome.flatMap { Outcome.Ok(it.withRound()) }
 }
 
 private fun applyThrow(state: SetState, event: Throw): Outcome<SetState> {
-    event.result.validate()?.let { return Outcome.Err(it) }
-    val team = state.currentTeam!!.consumeTurn()
-    val points = event.result.points
-    if (points == 0) return Outcome.Ok(state.withMiss(team).nextTurn())
+    state.checkResult(event.result)?.let { return Outcome.Err(it) }
+    val thrower = state.currentTeam!!.consumeTurn()
+    return Outcome.Ok(state.settle(state.mode.applyThrow(state, thrower, event.result), thrower.id).nextTurn())
+}
 
-    val updated = team.copy(score = state.rules.scoreAfterThrow(state.config, team, points), misses = 0)
-    val next = state.replace(updated)
-    return Outcome.Ok(
-        if (state.rules.hasWon(state.config, updated)) {
-            next.reachTarget(updated.id)
-        } else {
-            next.afterOpponentScored(updated).nextTurn()
-        },
-    )
+/**
+ * Applique les équipes renvoyées par le mode après un lancer de [thrower] : les nouvelles éliminations sont
+ * enregistrées (le lanceur d'abord, puis dans l'ordre de passage), puis la victoire du lanceur ou la fin de manche
+ * s'il ne reste qu'une équipe en lice.
+ */
+private fun SetState.settle(teams: List<TeamState>, thrower: TeamId): SetState {
+    val wasEliminated =
+        this.teams
+            .filter { it.eliminated }
+            .map { it.id }
+            .toSet()
+    val eliminated =
+        teams
+            .filter { it.eliminated && it.id !in wasEliminated }
+            .sortedBy { if (it.id == thrower) 0 else 1 }
+            .map { it.id }
+    val next = copy(teams = teams, eliminationOrder = eliminationOrder + eliminated)
+    val team = next.team(thrower)!!
+    return if (team.active && mode.hasWon(config, team)) next.reachTarget(thrower) else next.finishIfOneLeft()
 }
 
 private fun applyFault(state: SetState, event: Fault): Outcome<SetState> {
@@ -103,7 +79,7 @@ private fun applyFault(state: SetState, event: Fault): Outcome<SetState> {
         val by = event.by ?: return Outcome.Err(ScoringError.INVALID_EVENT)
         if (by !in current.players) return Outcome.Err(ScoringError.UNKNOWN_PLAYER)
     }
-    val penalized = state.rules.afterFault(state.config, current.consumeTurn(), event.kind)
+    val penalized = state.mode.afterFault(state.config, current.consumeTurn(), event.kind)
     return Outcome.Ok(state.withFault(penalized).nextTurn())
 }
 
@@ -113,11 +89,11 @@ private fun applyWrongTeam(state: SetState, event: WrongTeam): Outcome<SetState>
         when {
             event.team == state.turn || !team.active -> ScoringError.INVALID_EVENT
             event.player !in team.players -> ScoringError.UNKNOWN_PLAYER
-            else -> event.result.validate()
+            else -> state.checkResult(event.result)
         }
     if (error != null) return Outcome.Err(error)
     // Points annulés, règle des 37 appliquée tout de suite, lancer perdu au prochain tour régulier.
-    val updated = state.rules.afterFault(state.config, team, kind = null).copy(pendingForfeit = team.pendingForfeit + 1)
+    val updated = state.mode.afterFault(state.config, team, kind = null).copy(pendingForfeit = team.pendingForfeit + 1)
     return Outcome.Ok(state.replace(updated))
 }
 
@@ -137,6 +113,7 @@ private fun applyAddPlayer(state: SetState, event: AddPlayer): Outcome<SetState>
             players = listOf(event.player),
             score = state.config.startScoreFor(event.team).coerceIn(0, state.config.targetFor(event.team) - 1),
             turns = state.round - 1,
+            modeState = state.mode.initialState(state.config),
         )
     return Outcome.Ok(state.copy(teams = state.teams + newcomer))
 }
@@ -206,26 +183,12 @@ private fun SetState.withFault(
 
 /** Ajoute un raté à [team] (dont le tour est déjà consommé) et applique la sanction éventuelle. */
 private fun SetState.withMiss(team: TeamState): SetState {
-    val updated = rules.afterMiss(config, team)
+    val updated = mode.afterMiss(config, team)
     if (!updated.eliminated) return replace(updated)
     return replace(updated).copy(eliminationOrder = eliminationOrder + team.id).finishIfOneLeft()
 }
 
-private fun SetState.afterOpponentScored(scorer: TeamState): SetState =
-    copy(
-        teams =
-            teams.map {
-                if (it.id != scorer.id &&
-                    it.active
-                ) {
-                    rules.afterOpponentScored(config, scorer, it)
-                } else {
-                    it
-                }
-            },
-    )
-
-/** L'équipe [id] vient d'atteindre sa cible. */
+/** L'équipe [id] vient d'atteindre sa cible (le passage au tour suivant est fait par l'appelant). */
 private fun SetState.reachTarget(id: TeamId): SetState =
     when (config.endCondition) {
         EndCondition.FirstToTarget -> {
@@ -234,7 +197,7 @@ private fun SetState.reachTarget(id: TeamId): SetState =
 
         EndCondition.PlayForPlaces -> {
             val rank = teams.count { it.finishedRank != null } + 1
-            replace(team(id)!!.copy(finishedRank = rank)).finishIfOneLeft().nextTurn()
+            replace(team(id)!!.copy(finishedRank = rank)).finishIfOneLeft()
         }
     }
 
@@ -247,14 +210,15 @@ private fun SetState.finishIfOneLeft(): SetState {
 }
 
 /**
- * Termine la manche. Classement : [leaders], puis les équipes restantes par score décroissant (à égalité,
- * ordre de passage), puis les éliminées (de la dernière à la première), puis les parties (idem).
+ * Termine la manche. Classement : [leaders], puis les équipes restantes selon le critère du mode (score
+ * décroissant en classique ; à égalité, ordre de passage), puis les éliminées (de la dernière à la première), puis
+ * les parties (idem).
  */
 private fun SetState.finish(leaders: List<TeamId>): SetState {
     val others =
         teams
             .filter { it.id !in leaders && !it.eliminated && !it.left }
-            .sortedByDescending { it.score }
+            .sortedWith(mode.ranking)
             .map { it.id }
     return copy(
         status = SetStatus.FINISHED,

@@ -7,6 +7,7 @@ import com.yogistudio.molkkyboard.core.scoring.Abandon
 import com.yogistudio.molkkyboard.core.scoring.AddPlayer
 import com.yogistudio.molkkyboard.core.scoring.Correct
 import com.yogistudio.molkkyboard.core.scoring.Delete
+import com.yogistudio.molkkyboard.core.scoring.Draw
 import com.yogistudio.molkkyboard.core.scoring.EventId
 import com.yogistudio.molkkyboard.core.scoring.Fault
 import com.yogistudio.molkkyboard.core.scoring.FaultKind
@@ -169,11 +170,18 @@ private fun allowed(
     if (player == null) return false
     return when (event) {
         is Throw -> event.by == player
+
         is Fault -> event.by == player && event.kind != FaultKind.WRONG_PLAYER
+
         is WrongTeam -> event.player == player
-        is Abandon, is AddPlayer, is RemovePlayer, is Reorder -> false
+
+        // Gestion des joueurs et tirages au sort : réservés à l'organisateur (l'autorité).
+        is Abandon, is AddPlayer, is RemovePlayer, is Reorder, is Draw -> false
+
         is Undo -> event.target == lastThrowOf(set, before, player)
+
         is Correct -> event.target == lastThrowOf(set, before, player) && event.replacement.ownedBy(player)
+
         is Delete -> event.target == lastThrowOf(set, before, player)
     }
 }
@@ -191,8 +199,12 @@ private fun scorerAllowed(before: ReplayResult, event: SetEvent): Boolean {
     val targeted = target?.let { id -> before.effectiveLog.firstOrNull { it.id == id } }
     return when (event) {
         is Throw, is Fault, is WrongTeam -> true
-        is Abandon, is AddPlayer, is RemovePlayer, is Reorder -> false
+
+        // Gestion des joueurs et tirages au sort : réservés à l'organisateur (l'autorité).
+        is Abandon, is AddPlayer, is RemovePlayer, is Reorder, is Draw -> false
+
         is Correct -> isThrow(targeted) && isThrow(event.replacement)
+
         is Undo, is Delete -> isThrow(targeted)
     }
 }

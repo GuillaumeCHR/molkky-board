@@ -1,6 +1,7 @@
 package com.yogistudio.molkkyboard.core.sync
 
 import com.yogistudio.molkkyboard.core.model.PlayerId
+import com.yogistudio.molkkyboard.core.scoring.GameModes
 
 /** Ce que l'invité fait de ce que l'hôte lui envoie : créer la partie reçue, et appliquer les commandes diffusées. */
 interface GuestStore {
@@ -41,7 +42,7 @@ class GuestSession(
     private val pending = linkedMapOf<String, GameCommand>()
 
     fun joinRequest(token: String, nickname: String, avatar: String?): Message =
-        Message.JoinRequest(PROTOCOL_VERSION, token, nickname, avatar)
+        Message.JoinRequest(PROTOCOL_VERSION, token, nickname, avatar, GameModes.supported)
 
     /** Message de reconnexion, ou `null` si ce téléphone n'a jamais été accepté. */
     fun resumeRequest(): Message? = sessionToken?.let { Message.Resume(it, lastSeq) }

@@ -72,7 +72,18 @@ class RoomBackupRepository
             val players = dao.gamePlayers().groupBy { it.gameId }
             val events = dao.events().groupBy { it.gameId }
             val molkkout = dao.molkkout().groupBy { it.gameId }
+            val games =
+                dao.games().map { game ->
+                    game.toBackup(
+                        sets[game.id].orEmpty(),
+                        teams[game.id].orEmpty(),
+                        players[game.id].orEmpty(),
+                        events[game.id].orEmpty(),
+                        molkkout[game.id].orEmpty(),
+                    )
+                }
             return BackupFile(
+                version = BackupFile.versionFor(games),
                 exportedAt = time.now(),
                 app = app.label(),
                 // Les photos restent sur le téléphone : seul l'avatar emoji est sauvegardé.
@@ -97,16 +108,7 @@ class RoomBackupRepository
                             it.createdAt,
                         )
                     },
-                games =
-                    dao.games().map { game ->
-                        game.toBackup(
-                            sets[game.id].orEmpty(),
-                            teams[game.id].orEmpty(),
-                            players[game.id].orEmpty(),
-                            events[game.id].orEmpty(),
-                            molkkout[game.id].orEmpty(),
-                        )
-                    },
+                games = games,
             )
         }
 

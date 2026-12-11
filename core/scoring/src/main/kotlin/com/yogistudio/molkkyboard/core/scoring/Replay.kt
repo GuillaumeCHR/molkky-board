@@ -34,8 +34,10 @@ fun replay(
     config: GameConfig,
     teams: List<TeamLineup>,
     log: List<SetEvent>,
-    rules: ScoringRules = StandardRules,
-): Outcome<ReplayResult> = start(config, teams, rules).flatMap { initial -> Outcome.Ok(Replayer(initial).run(log)) }
+): Outcome<ReplayResult> = start(config, teams).flatMap { initial -> Outcome.Ok(replay(initial, log)) }
+
+/** Rejoue [log] depuis un état initial déjà construit. */
+internal fun replay(initial: SetState, log: List<SetEvent>): ReplayResult = Replayer(initial).run(log)
 
 /** Plie strictement une liste d'événements de jeu : la première erreur interrompt le pliage. */
 fun fold(initial: SetState, events: List<PlayEvent>): Outcome<SetState> =
@@ -123,4 +125,5 @@ private fun PlayEvent.withId(id: EventId): PlayEvent =
         is AddPlayer -> copy(id = id)
         is RemovePlayer -> copy(id = id)
         is Reorder -> copy(id = id)
+        is Draw -> copy(id = id)
     }

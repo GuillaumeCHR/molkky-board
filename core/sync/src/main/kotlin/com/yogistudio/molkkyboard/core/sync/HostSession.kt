@@ -197,7 +197,7 @@ class HostSession(
     /** Connexions des invités acceptés et connectés : les destinataires d'une diffusion. */
     val connectedGuests: List<ConnectionId> get() = devices.values.mapNotNull { it.connection }
 
-    private fun join(connection: ConnectionId, request: Message.JoinRequest): List<Outgoing> {
+    private suspend fun join(connection: ConnectionId, request: Message.JoinRequest): List<Outgoing> {
         val now = clock()
         // Comparaison à temps constant avec chacun des jetons encore valables (deux au plus).
         val matched =
@@ -225,6 +225,14 @@ class HostSession(
             }
         if (rejection != null) {
             return listOf(Outgoing.To(connection, Message.JoinRejected(rejection)), Outgoing.Close(connection))
+        }
+        // Un téléphone qui ne connaît pas le mode de la partie ne la jouerait pas avec les bonnes règles.
+        val mode = authority.snapshot().config.gameMode
+        if (mode !in request.modes) {
+            return listOf(
+                Outgoing.To(connection, Message.JoinRejected(JoinRejection.VERSION, mode)),
+                Outgoing.Close(connection),
+            )
         }
         // Jeton consommé (usage unique) : le QR code suivant en portera un nouveau.
         invites.remove(request.token)
