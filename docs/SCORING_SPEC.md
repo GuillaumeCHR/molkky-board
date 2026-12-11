@@ -525,3 +525,69 @@ En partie à côté, chaque invité annonce les modes qu'il connaît (`JoinReque
 l'hôte refuse un téléphone qui ne connaît pas le mode de la partie (`JOIN_REJECTED`, motif « version », avec le
 mode). Un tirage au sort n'est proposé que par l'organisateur.
 
+
+## 20. Mort subite (`D`, mode `sudden-death` v1, `RULES_MODES.md` § 1)
+
+Mode classique dont le dépassement élimine. Configuration acceptée : celle des règles officielles (avec ou sans
+règlement IMO), `missLimit` de 1 à 3 ; refusée (`INVALID_CONFIG`) avec une autre cible, une autre sanction des ratés,
+« rejoindre un score » ou des surcharges du mode famille. `config.overshoot` est ignoré.
+
+| # | Cas | Attendu |
+|---|---|---|
+| D1 | A à 45 lance 5 | 50, A gagne |
+| D2 | A à 45 lance 9 (3 équipes) | A éliminée, score inchangé (45), ratés inchangés ; tour de B |
+| D3 | A à 45 lance 9 (2 équipes) | A éliminée, B gagne ; classement B, A |
+| D4 | `missLimit` 1 : A rate | A éliminée |
+| D5 | `missLimit` 4, ou cible 40, ou mode famille | `INVALID_CONFIG` |
+| D6 | correction du lancer de D2 (9 → 5) | A gagne ; l'élimination disparaît |
+| D7 | règle des 37 (IMO) : A à 40 fait un mordu | 25, comme en classique |
+| D8 | B éliminé par dépassement, puis A éliminée par trois ratés (3 équipes) | C gagne ; classement C, A, B |
+| D9 | records | une partie en Mort subite n'est jamais « standard » (hors records classiques) |
+
+## 21. Duel mölkkout (`U`, mode `molkkout` v1, `RULES_MODES.md` § 2)
+
+Le duel se joue sur le journal de manche ordinaire (annulation, correction, partie à côté et historique comme pour
+toute partie), avec deux ajouts au socle : le mode choisit l'équipe qui lance ensuite (ordre `A B B A…`, au lieu de
+l'alternance simple) et les quilles autorisées ({4, 6, 8, 10, 12}). ⚠ Choix technique : le Mölkkout de fin de match
+garde son moteur et sa table actuels (§ 11) ; il pourra passer sur ce mode plus tard.
+
+Configuration : exactement 2 équipes ; options de règles ignorées. État par équipe : total et lancers faits.
+Le premier événement doit être un tirage `Draw(Starter)` ; un lancer avant le tirage est refusé (`INVALID_EVENT`).
+
+| # | Cas | Attendu |
+|---|---|---|
+| U1 | 3 équipes | `INVALID_CONFIG` |
+| U2 | lancer avant le tirage, ou second tirage | `INVALID_EVENT` |
+| U3 | tirage « B commence », équipes d'un joueur | ordre `B A A B B A` |
+| U4 | équipes de 2 (A1, A2 / B1, B2), A commence | `A B B A A B B A`, joueurs alternés dans chaque équipe |
+| U5 | lancer `{12}` / `{6, 4}` / `{}` | 12 / 2 / 0 ; un 0 ne compte pas comme raté, aucune élimination |
+| U6 | lancer `{7}` ; pavé rapide 7 ; pavé rapide « 3 » | `INVALID_PIN` ; `INVALID_POINTS` ; accepté (3 quilles) ⚠ le pavé ne distingue pas 4 = « la quille 4 » de 4 = « quatre quilles » : la valeur saisie est les points, ce qui suffit |
+| U7 | totaux 20–14 après les 6 lancers | A gagne ; classement A, B |
+| U8 | totaux 18–18 | tour supplémentaire (1 lancer par joueur, même alternance), comparé à la fin du tour, répété tant que l'égalité dure |
+| U9 | correction d'un lancer qui supprime l'égalité de U8 | le tour supplémentaire disparaît, le vainqueur est désigné à la fin des lancers réglementaires |
+| U10 | `AddPlayer`, `RemovePlayer`, `Reorder` | `INVALID_EVENT` |
+| U11 | fautes (mordu…) | lancer perdu à 0 point, sans autre effet |
+
+## 22. Killer (`Z`, mode `killer` v1, `RULES_MODES.md` § 3)
+
+Options propres : vies (1 à 5, 3 par défaut), « se blesser » (oui par défaut). Saisie `PINS` obligatoire.
+État par équipe : quille attribuée, vies, tueur ou non. Le premier événement doit être un tirage `Draw(Pins)` qui
+attribue une quille distincte (1 à 12) à chaque équipe.
+
+| # | Cas | Attendu |
+|---|---|---|
+| Z1 | 13 équipes ; tirage incomplet ou avec deux fois la même quille | `INVALID_CONFIG` ; `INVALID_EVENT` |
+| Z2 | lancer avant le tirage | `INVALID_EVENT` |
+| Z3 | A (quille 5) fait tomber {5} | A devient tueur, ne perd rien |
+| Z4 | A, non tueur, fait tomber {5, 7} où 7 est à B | A devient tueur, B ne perd rien (le lancer qui arme ne tue pas) |
+| Z5 | A tueur fait tomber {7, 9} (B a 7, C a 9) | B et C perdent une vie chacun |
+| Z6 | A tueur fait tomber {5, 7} | A perd une vie (blessé), B une vie ; option « se blesser » désactivée : seul B |
+| Z7 | A tueur fait tomber {3} (quille de personne) | rien ; le lancer n'est pas un raté |
+| Z8 | trois ratés de A (3 vies) | A à 2 vies, ratés remis à 0 |
+| Z9 | B à 1 vie touché par A tueur (3 équipes) | B éliminé ; sa quille devient neutre |
+| Z10 | dernier adversaire éliminé | A gagne ; classement par élimination inverse |
+| Z11 | A tueur à 1 vie fait tomber {5, 7}, B à 1 vie | A puis B éliminés : B gagne (coup double fatal) |
+| Z12 | correction du lancer qui avait armé A (Z3 : {5} → {6}) | A n'est plus tueur ; les vies retirées ensuite par A sont rendues |
+| Z13 | nouveau participant (`AddPlayer` d'une nouvelle équipe) | `INVALID_EVENT` ; un joueur rejoint une équipe existante sans problème |
+| Z14 | équipe partie | sa quille devient neutre ; si un seul participant reste, il gagne |
+| Z15 | classement final des participants restants | par vies restantes décroissantes |
