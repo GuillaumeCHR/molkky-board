@@ -13,7 +13,7 @@ publication**, **F-Droid après le Play Store**.
 | Public cible : 13 ans et plus, hors programme « Familles » | ✅ | déclaré dans la Play Console |
 | Langue par défaut : anglais (fiche et app) | ✅ | un téléphone en français reste en français (0.8.2) |
 | Lien de soutien (« Paye-moi un café ») | ⬜ | seulement sur le site, jamais dans l'app ; règle Play et statut DSA à vérifier |
-| F-Droid | ⬜ | après le Play Store (voir `CLAUDE.md`, décisions du 2026-10-29) |
+| F-Droid | ⬜ | pas avant mi-février 2027 (3 mois de vie de l'app exigés) ; après le Play Store (voir `CLAUDE.md`, décisions du 2026-10-29) |
 
 ## Comptes et clés
 | Point | Statut | Note |
