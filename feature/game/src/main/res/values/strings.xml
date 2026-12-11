@@ -312,4 +312,5 @@
     <string name="rules_part_modes">Game modes</string>
     <string name="rules_sudden_death_title">Sudden death (house rule)</string>
     <string name="rules_sudden_death">The official rules with one exception: a throw that goes over 50 knocks the team out at once, instead of sending it back to 25. You can also set how many misses in a row knock you out (1 to 3). The first team to reach exactly 50 wins, or the last one still in. House rule, adapt it among yourselves; choose it under “Game mode” when you create the game.</string>
+    <string name="end_last_standing">Last one standing · round %1$d</string>
 </resources>

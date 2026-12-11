@@ -173,7 +173,12 @@ private fun EndHeadline(state: GameUiState, end: EndUi?) {
     )
     if (winner != null && end.winnerThrows > 0) {
         Text(
-            stringResource(R.string.end_key_figure_target, state.target, end.winnerThrows, state.round),
+            // Gagner en restant seul en jeu (les autres éliminés) n'est pas atteindre la cible.
+            if (winner.remaining == 0) {
+                stringResource(R.string.end_key_figure_target, state.target, end.winnerThrows, state.round)
+            } else {
+                stringResource(R.string.end_last_standing, state.round)
+            },
             style = MaterialTheme.typography.titleMedium,
         )
     }
