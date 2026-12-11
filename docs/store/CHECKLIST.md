@@ -1,6 +1,6 @@
 # Checklist de publication sur le Google Play Store
 
-Mise à jour : 2026-11-10 (version 1.0.0, build 17). Statuts : ✅ fait · 🟡 en cours · ⬜ à faire · 👤 action du porteur
+Mise à jour : 2026-12-11 (version 1.0.0, build 17, en production). Statuts : ✅ fait · 🟡 en cours · ⬜ à faire · 👤 action du porteur
 du projet (compte, identité, décision). Décisions : V1 **sans compte** (phase 4 en V2), **modes de jeu après la
 publication**, **F-Droid après le Play Store**.
 
@@ -44,7 +44,7 @@ publication**, **F-Droid après le Play Store**.
 | Aide et partie guidée | ✅ | écran « Aide et règles » (0.8.7) ; partie guidée proposée dès l'accueil (0.8.8) |
 | Choix du thème (comme le téléphone, clair, sombre, Plein soleil) | ✅ | 0.8.7, Plein soleil intégré en 0.8.8 |
 | Lien « Noter sur Google Play » | ✅ | À propos (0.8.8), simple lien, sans API In-App Review (propriétaire) |
-| Version publique : versionName 1.0.0 | ✅ | build 17, notes dans `docs/store/release-notes/1.0.0.md` ; accès à la production accordé le 2026-11-14 ; AAB vérifié (AGP 9.5.1 comme le tag `v1.0.0`, signé par la clé d'envoi `71:A7:…:DF:B0`), joint à la version GitHub `v1.0.0` ; release de production 17 (1.0.0) envoyée le 2026-11-14, déploiement complet, en cours d'examen par Google 🟡 (bundle ajouté depuis la bibliothèque : le code 17 y était déjà) |
+| Version publique : versionName 1.0.0 | ✅ | build 17, notes dans `docs/store/release-notes/1.0.0.md` ; accès à la production accordé le 2026-11-14 ; AAB vérifié (AGP 9.5.1 comme le tag `v1.0.0`, signé par la clé d'envoi `71:A7:…:DF:B0`), joint à la version GitHub `v1.0.0` ; release de production 17 (1.0.0) envoyée le 2026-11-14, déploiement complet ; **en ligne sur le Play Store** (confirmé le 2026-12-11) (bundle ajouté depuis la bibliothèque : le code 17 y était déjà) |
 | Suppression du compte | ✅ sans objet | pas de compte en V1 |
 
 ## Sécurité et vie privée
