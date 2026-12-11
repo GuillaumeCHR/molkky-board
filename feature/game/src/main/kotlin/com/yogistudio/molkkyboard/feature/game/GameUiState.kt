@@ -78,7 +78,7 @@ sealed interface Selection {
     ) : Selection
 }
 
-enum class PreviewKind { NONE, MISS, ELIMINATION, POINTS, OVERSHOOT, WIN }
+enum class PreviewKind { NONE, MISS, ELIMINATION, POINTS, OVERSHOOT, OVERSHOOT_ELIMINATION, WIN }
 
 /** Aperçu en direct du lancer sélectionné : « +7 → 38 ». */
 data class Preview(
@@ -100,6 +100,10 @@ data class GameUiState(
     val round: Int = 1,
     /** Le prochain raté de l'équipe au tour serait sanctionné (élimination ou retour en arrière). */
     val missWarning: Boolean = false,
+    /** Identifiant du mode de jeu (`GameModeRef.id`) : le titre de l'écran le nomme s'il n'est pas classique. */
+    val gameMode: String = "classic",
+    /** Mort subite : un lancer peut faire dépasser la cible, ce qui éliminerait l'équipe au tour. */
+    val overshootWarning: Boolean = false,
     /** Partie rejointe sur un autre téléphone (partie à côté) : on n'y invite pas d'autres téléphones. */
     val joined: Boolean = false,
     /** Sanction qui attend l'équipe au tour si [missWarning] (élimination ou retour à un score). */
@@ -188,12 +192,15 @@ sealed interface GameEffect {
     data class Eliminated(
         val team: TeamUi,
         val missLimit: Int,
+        /** Éliminée par un dépassement de cette cible (Mort subite) plutôt que par les ratés. */
+        val overshootTarget: Int? = null,
     ) : GameEffect
 
     /** Une annulation ou une correction a défait une élimination : la séquence se rejoue à l'envers. */
     data class EliminationCancelled(
         val team: TeamUi,
         val missLimit: Int,
+        val overshootTarget: Int? = null,
     ) : GameEffect
 
     /** Lancer de 12 points : la quille 12 seule, ou les 12 quilles d'un coup ([strike]). */

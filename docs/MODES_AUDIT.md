@@ -7,6 +7,8 @@ Date : 2026-12-11. Version auditée : 1.0.0 (build 17).
 > courbe masquée, moments partageables, avec le premier mode). Choix faits en cours de route : la version du protocole
 > reste 2 (chaque invité annonce les modes qu'il connaît, les téléphones en 1.0 restent compatibles en classique) ;
 > la sauvegarde ne passe en version 2 que si elle contient une partie non classique.
+>
+> **Étape B** : Mort subite faite le 2026-12-11 ; Duel mölkkout puis Killer à suivre.
 
 Référence : `CLAUDE.md`, section « Modes de jeu (variantes) — après la V1 ».
 

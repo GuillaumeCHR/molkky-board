@@ -44,6 +44,7 @@ import com.yogistudio.molkkyboard.core.scoring.ScoringError
 import com.yogistudio.molkkyboard.core.scoring.SetEvent
 import com.yogistudio.molkkyboard.core.scoring.SetState
 import com.yogistudio.molkkyboard.core.scoring.SetStatus
+import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
 import com.yogistudio.molkkyboard.core.scoring.TeamState
 import com.yogistudio.molkkyboard.core.scoring.Throw
 import com.yogistudio.molkkyboard.core.scoring.ThrowResult
@@ -300,7 +301,7 @@ class GameViewModel
                 announce(Announcement.Twelve)
             }
             when {
-                overshoot -> {
+                overshoot && !updated.eliminated -> {
                     effects.send(
                         GameEffect.Overshoot(
                             updated.score,
@@ -319,7 +320,13 @@ class GameViewModel
         }
 
         private suspend fun eliminated(snapshot: GameSnapshot, after: SetState, team: TeamState) {
-            effects.send(GameEffect.Eliminated(snapshot.teamUi(team, faces = avatars.value), after.config.missLimit))
+            effects.send(
+                GameEffect.Eliminated(
+                    snapshot.teamUi(team, faces = avatars.value),
+                    after.config.missLimit,
+                    overshootTarget = after.overshootTargetOf(team),
+                ),
+            )
             announce(Announcement.Eliminated(snapshot.team(team.id)?.name ?: team.id.value))
         }
 
@@ -437,6 +444,7 @@ class GameViewModel
                         GameEffect.EliminationCancelled(
                             snapshot.teamUi(it, faces = avatars.value),
                             before.config.missLimit,
+                            overshootTarget = before.team(it.id)?.let(before::overshootTargetOf),
                         ),
                     )
                 }
@@ -610,6 +618,11 @@ class GameViewModel
                 round = setState.round,
                 betweenRounds = setState.betweenRounds,
                 missWarning = warning,
+                gameMode = config.gameMode.id,
+                overshootWarning =
+                    current != null &&
+                        setState.mode == SuddenDeathMode &&
+                        SuddenDeathMode.canOvershoot(config, current),
                 joined = origin == GameOrigin.JOINED,
                 missPenalty = config.onMissLimit.takeIf { warning },
                 inputMode = prefs.inputMode,
@@ -656,6 +669,7 @@ class GameViewModel
             }
             val kind =
                 when {
+                    updated.eliminated -> PreviewKind.OVERSHOOT_ELIMINATION
                     team.score + points > state.config.targetFor(team.id) -> PreviewKind.OVERSHOOT
                     updated.finishedRank != null || after.winner == team.id -> PreviewKind.WIN
                     else -> PreviewKind.POINTS
@@ -751,3 +765,10 @@ private fun GameSnapshot.logItem(entry: LogEntry): LogItemUi {
         is Abandon, is Draw -> base
     }
 }
+
+/**
+ * Cible dépassée par l'équipe éliminée, si c'est un dépassement qui l'a éliminée (Mort subite) : ses ratés n'avaient
+ * pas atteint la limite. `null` pour une élimination par les ratés.
+ */
+internal fun SetState.overshootTargetOf(team: TeamState): Int? =
+    config.targetFor(team.id).takeIf { team.eliminated && team.misses < config.missLimit }

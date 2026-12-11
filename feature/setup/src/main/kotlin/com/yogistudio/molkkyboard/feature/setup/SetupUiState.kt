@@ -4,6 +4,7 @@ import com.yogistudio.molkkyboard.core.data.KnownTeam
 import com.yogistudio.molkkyboard.core.data.PlayerProfile
 import com.yogistudio.molkkyboard.core.designsystem.icon.PLAYER_AVATARS
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
 import com.yogistudio.molkkyboard.core.model.TeamId
@@ -83,6 +84,10 @@ data class SetupUiState(
     /** Tous les profils locaux enregistrés. */
     val knownProfiles: List<PlayerProfile> = emptyList(),
     val draftName: String = "",
+    /** Mode de jeu (`RULES_MODES.md`) ; classique par défaut. */
+    val gameMode: GameModeRef = GameModeRef.Classic,
+    /** Mort subite : ratés de suite avant élimination (1 à 3). */
+    val suddenDeathMisses: Int = 3,
     /** Mode choisi pour cette partie ; Officiel par défaut (`RULES.md` § 8.1). */
     val mode: RulesMode = RulesMode.OFFICIAL,
     /** Mode Officiel : règlement de tournoi IMO. */
@@ -135,6 +140,11 @@ data class SetupUiState(
     val config: GameConfig
         get() =
             when {
+                gameMode == GameModeRef.SuddenDeath -> {
+                    val base = if (imo) GameConfig.ImoTournament else GameConfig.Classic
+                    base.copy(gameMode = GameModeRef.SuddenDeath, missLimit = suddenDeathMisses)
+                }
+
                 mode == RulesMode.PLAYFUL -> {
                     val present = units.map { it.id }.toSet()
                     playful.copy(teamOverrides = family.filter { (id, o) -> id in present && o != TeamOverride() })
@@ -148,6 +158,9 @@ data class SetupUiState(
                     GameConfig.Classic
                 }
             }
+
+    /** Le règlement IMO s'applique (règles officielles ou Mort subite, interrupteur activé). */
+    val imoRules: Boolean get() = imo && (gameMode == GameModeRef.SuddenDeath || mode == RulesMode.OFFICIAL)
 
     /** Deux équipes portent le même nom (majuscules et accents ignorés) : on ne lance pas, pour éviter la confusion. */
     val duplicateTeamName: String?

@@ -201,6 +201,41 @@ class GameScreenshotTest {
             },
         )
 
+    /** Mort subite : Alice à 45, la carte bat (« Dernière ligne droite »), l'aperçu annonce l'élimination. */
+    private val suddenDeath =
+        playing.copy(
+            gameMode = "sudden-death",
+            teams = listOf(teams[0].copy(score = 45, misses = 0, remaining = 5)) + teams.drop(1),
+            currentTeam = teams[0].copy(score = 45, misses = 0, remaining = 5),
+            overshootWarning = true,
+            selection = Selection.Pins(setOf(9)),
+            preview = Preview(PreviewKind.OVERSHOOT_ELIMINATION, 9, 45),
+        )
+
+    @Test
+    fun mortSubiteTension() = capture("jeu_mort_subite", suddenDeath)
+
+    @Test
+    fun mortSubiteDepasse() =
+        capture(
+            "elimination_depasse",
+            suddenDeath,
+            overlay = {
+                GameContent(
+                    suddenDeath,
+                    GameActions(),
+                    elimination =
+                        EliminationShow(
+                            suddenDeath.teams[0],
+                            3,
+                            reverse = false,
+                            key = 1,
+                            overshootTarget = 50,
+                        ),
+                )
+            },
+        )
+
     private fun item(n: Int, round: Int, team: TeamUi, result: ThrowResult, before: Int, after: Int) =
         LogItemUi(
             id = EventId("e$n"),

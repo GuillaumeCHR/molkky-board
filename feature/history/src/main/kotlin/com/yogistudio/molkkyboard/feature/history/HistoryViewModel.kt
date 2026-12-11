@@ -34,6 +34,8 @@ data class HistoryItem(
     val modifiedAfterFinish: Boolean,
     /** Corrigée en cours de partie : simple mention. */
     val corrected: Boolean,
+    /** Mode de jeu (`GameModeRef.id`), nommé dans un badge s'il n'est pas classique. */
+    val gameMode: String = "classic",
 )
 
 data class HistoryUiState(
@@ -81,5 +83,6 @@ internal fun GameSnapshot.toItem(): HistoryItem {
         abandoned = abandoned,
         modifiedAfterFinish = sets.any { it.replay.modifiedAfterFinish },
         corrected = sets.any { it.replay.hasCorrections },
+        gameMode = config.gameMode.id,
     )
 }

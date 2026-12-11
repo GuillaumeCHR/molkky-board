@@ -29,7 +29,7 @@ class GameModeTest {
     fun `M1 la configuration par defaut est le mode classique, seul mode connu`() {
         assertEquals(GameModeRef.Classic, GameConfig().gameMode)
         assertTrue(GameConfig.Classic.isClassicMode)
-        assertEquals(listOf(GameModeRef.Classic), GameModes.supported)
+        assertEquals(listOf(GameModeRef.Classic, GameModeRef.SuddenDeath), GameModes.supported)
         assertEquals(ClassicMode, GameModes.resolve(GameModeRef.Classic))
         assertEquals(ClassicMode, newSet().mode)
     }
@@ -42,7 +42,7 @@ class GameModeTest {
 
     @Test
     fun `M3 un mode inconnu, ou une version plus recente, est refuse au lieu d'etre joue en classique`() {
-        for (ref in listOf(GameModeRef("killer"), GameModeRef("classic", version = 2))) {
+        for (ref in listOf(GameModeRef("inconnu"), GameModeRef("classic", version = 2))) {
             val config = GameConfig(gameMode = ref)
             assertEquals(ScoringError.UNKNOWN_MODE, start(config, soloTeams()).errorOrNull())
             assertEquals(ScoringError.UNKNOWN_MODE, replay(config, soloTeams(), emptyList()).errorOrNull())

@@ -72,6 +72,8 @@ data class EliminationShow(
     val missLimit: Int,
     val reverse: Boolean,
     val key: Int,
+    /** Éliminée par un dépassement de cette cible (Mort subite) : tampon « Dépassé ! », sans ratés. */
+    val overshootTarget: Int? = null,
 )
 
 /**
@@ -312,12 +314,24 @@ private fun flyingPins(numbers: List<Int>, farPins: Set<Int>): List<FlyingPin> {
     }
 }
 
+/** Tampon : « Dépassé ! » pour un dépassement (Mort subite), « Éliminé » pour les ratés. */
+@Composable
+private fun EliminationShow.stampText(): String =
+    stringResource(if (overshootTarget != null) R.string.game_overshoot_stamp else R.string.game_eliminated_stamp)
+
+/** Règle expliquée par « Pourquoi ? ». */
+@Composable
+private fun EliminationShow.ruleText(): String =
+    overshootTarget?.let { stringResource(R.string.game_overshoot_rule, it) }
+        ?: stringResource(R.string.game_eliminated_rule, missLimit)
+
 /**
  * Élimination au 3e raté (≈ 1,8 s, passable d'un tap) : les points de ratés claquent, la carte tremble, la
  * quille-avatar bascule et tombe, puis le tampon « Éliminé » se pose avec un rebond. À l'envers
  * ([EliminationShow.reverse]), le tampon se décolle et l'équipe revient en jeu.
  * « Réduire les animations » : carte grisée et tampon en fondu.
  */
+
 @Composable
 fun EliminationOverlay(
     show: EliminationShow?,
@@ -369,11 +383,13 @@ fun EliminationOverlay(
                         AvatarGlyph(show.team.avatar, show.team.name, color.onFill, FALLING_AVATAR)
                     }
                     Text(show.team.name, style = MaterialTheme.typography.headlineMedium, maxLines = 2)
-                    MissIndicator(
-                        if (show.reverse) show.missLimit - 1 else show.missLimit,
-                        limit = show.missLimit,
-                        dotSize = 18.dp,
-                    )
+                    if (show.overshootTarget == null) {
+                        MissIndicator(
+                            if (show.reverse) show.missLimit - 1 else show.missLimit,
+                            limit = show.missLimit,
+                            dotSize = 18.dp,
+                        )
+                    }
                     Text(
                         if (show.reverse) {
                             stringResource(R.string.game_elimination_cancelled, show.team.name)
@@ -388,7 +404,7 @@ fun EliminationOverlay(
                     }
                 }
                 EliminatedStamp(
-                    stringResource(R.string.game_eliminated_stamp),
+                    show.stampText(),
                     modifier =
                         Modifier
                             .scale(STAMP_START_SCALE - (STAMP_START_SCALE - 1f) * stamp.value)
@@ -402,7 +418,9 @@ fun EliminationOverlay(
             onDismissRequest = { why = false },
             confirmButton = { TextButton(onClick = { why = false }) { Text(stringResource(R.string.game_ok)) } },
             title = { Text(stringResource(R.string.game_eliminated_why)) },
-            text = { Text(stringResource(R.string.game_eliminated_rule, show.missLimit)) },
+            text = {
+                Text(show.ruleText())
+            },
         )
     }
 }

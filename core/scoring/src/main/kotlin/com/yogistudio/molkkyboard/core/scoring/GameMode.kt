@@ -68,7 +68,7 @@ interface GameMode {
  * Modes connus de cette version de l'app. Un mode absent ici rend la partie illisible ([ScoringError.UNKNOWN_MODE]).
  */
 object GameModes {
-    val all: List<GameMode> = listOf(ClassicMode)
+    val all: List<GameMode> = listOf(ClassicMode, SuddenDeathMode)
 
     val supported: List<GameModeRef> get() = all.map { it.ref }
 

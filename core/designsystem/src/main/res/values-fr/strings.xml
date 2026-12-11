@@ -38,4 +38,11 @@
     <string name="ds_emblem_snowflake">Flocon</string>
     <string name="ds_emblem_fish">Poisson</string>
     <string name="ds_emblem_bird">Oiseau</string>
+    <!-- Modes de jeu (RULES_MODES.md) -->
+    <string name="ds_mode_title">Mode de jeu</string>
+    <string name="ds_mode_house_rule">Règle maison</string>
+    <string name="ds_mode_classic">Classique</string>
+    <string name="ds_mode_classic_summary">Les règles du Mölkky : 50 points exactement, retour à 25 en cas de dépassement.</string>
+    <string name="ds_mode_sudden_death">Mort subite</string>
+    <string name="ds_mode_sudden_death_summary">Dépasser 50 élimine sur-le-champ.</string>
 </resources>

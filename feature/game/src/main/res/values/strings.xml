@@ -304,4 +304,12 @@
     <string name="help_guide_a">Settings › Replay the walkthrough starts a new game with the 4 help bubbles.</string>
     <string name="help_privacy_q">What data does the app collect?</string>
     <string name="help_privacy_a">None. Molkky Board has no account, no ads and no trackers, and never connects to the Internet. When several phones play together, they talk directly to each other, encrypted, on the local network.</string>
+    <string name="game_overshoot_stamp">Over!</string>
+    <string name="game_overshoot_rule">Sudden death: a throw that goes over %1$d points knocks the team out of the set, instead of sending it back to 25.</string>
+    <string name="game_preview_overshoot_out">+%1$d · over, out!</string>
+    <string name="game_last_stretch">Final stretch</string>
+    <string name="game_last_stretch_rule">over %1$d = out</string>
+    <string name="rules_part_modes">Game modes</string>
+    <string name="rules_sudden_death_title">Sudden death (house rule)</string>
+    <string name="rules_sudden_death">The official rules with one exception: a throw that goes over 50 knocks the team out at once, instead of sending it back to 25. You can also set how many misses in a row knock you out (1 to 3). The first team to reach exactly 50 wins, or the last one still in. House rule, adapt it among yourselves; choose it under “Game mode” when you create the game.</string>
 </resources>

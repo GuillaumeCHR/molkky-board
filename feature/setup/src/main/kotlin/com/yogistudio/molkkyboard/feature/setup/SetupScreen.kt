@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,9 +21,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +36,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -68,6 +73,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.GuideBubble
 import com.yogistudio.molkkyboard.core.designsystem.component.MBAvatar
 import com.yogistudio.molkkyboard.core.designsystem.component.MBDragHandle
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
+import com.yogistudio.molkkyboard.core.designsystem.component.gameModeLabel
 import com.yogistudio.molkkyboard.core.designsystem.component.guideAnchor
 import com.yogistudio.molkkyboard.core.designsystem.component.rememberGuideAnchors
 import com.yogistudio.molkkyboard.core.designsystem.icon.PLAYER_AVATARS
@@ -77,11 +83,14 @@ import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.designsystem.theme.TeamColor
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamOverride
 import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
+import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
+import com.yogistudio.molkkyboard.core.designsystem.R as DsR
 
 /** Actions de l'écran de création (l'écran reste sans état, pour les aperçus et les captures). */
 data class SetupActions(
@@ -112,6 +121,8 @@ data class SetupActions(
     val onDismissKnown: (TeamId) -> Unit = {},
     val onMode: (RulesMode) -> Unit = {},
     val onImo: (Boolean) -> Unit = {},
+    val onGameMode: (GameModeRef) -> Unit = {},
+    val onSuddenDeathMisses: (Int) -> Unit = {},
     val onSetsToWin: (Int) -> Unit = {},
     val onSkipGuide: () -> Unit = {},
     val onPlayful: (GameConfig) -> Unit = {},
@@ -165,6 +176,8 @@ fun SetupScreen(
                 onDismissKnown = viewModel::dismissKnownTeam,
                 onMode = viewModel::setMode,
                 onImo = viewModel::setImo,
+                onGameMode = viewModel::setGameMode,
+                onSuddenDeathMisses = viewModel::setSuddenDeathMisses,
                 onSetsToWin = viewModel::setSetsToWin,
                 onSkipGuide = viewModel::skipGuide,
                 onPlayful = viewModel::setPlayful,
@@ -212,6 +225,7 @@ fun SetupContent(state: SetupUiState, actions: SetupActions) {
                         }
                     }
                 }
+                GameModeSection(state, actions)
                 RulesSection(state, actions, onEditPlayful = { editingPlayful = true })
             }
             LaunchFooter(state, actions)
@@ -688,6 +702,11 @@ private fun ColorPicker(current: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun RulesSection(state: SetupUiState, actions: SetupActions, onEditPlayful: () -> Unit) {
     Label(R.string.setup_rules)
+    if (state.gameMode == GameModeRef.SuddenDeath) {
+        SuddenDeathRules(state, actions)
+        FormatSection(state, actions)
+        return
+    }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         RulesMode.entries.forEachIndexed { index, mode ->
             SegmentedButton(
@@ -750,9 +769,7 @@ private fun FormatSection(state: SetupUiState, actions: SetupActions) {
         1
     ) {
         Hint(
-            if (state.mode == RulesMode.OFFICIAL &&
-                state.imo
-            ) {
+            if (state.imoRules) {
                 R.string.setup_format_match_imo_hint
             } else {
                 R.string.setup_format_match_hint
@@ -911,7 +928,7 @@ internal fun Hint(text: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Label(text: Int) {
+internal fun Label(text: Int) {
     Text(
         stringResource(text).uppercase(),
         style = MaterialTheme.typography.labelLarge,

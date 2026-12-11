@@ -16,6 +16,7 @@ import com.yogistudio.molkkyboard.core.data.memberKey
 import com.yogistudio.molkkyboard.core.designsystem.icon.PLAYER_AVATARS
 import com.yogistudio.molkkyboard.core.designsystem.icon.TEAM_EMBLEMS
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
 import com.yogistudio.molkkyboard.core.model.TeamId
@@ -24,6 +25,7 @@ import com.yogistudio.molkkyboard.core.model.nameKey
 import com.yogistudio.molkkyboard.core.model.nextFreeName
 import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
 import com.yogistudio.molkkyboard.core.scoring.MatchConfig
+import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -439,6 +441,11 @@ class SetupViewModel
 
         fun setImo(enabled: Boolean) = mutableState.update { it.copy(imo = enabled) }
 
+        fun setGameMode(mode: GameModeRef) = mutableState.update { it.copy(gameMode = mode) }
+
+        fun setSuddenDeathMisses(misses: Int) =
+            mutableState.update { it.copy(suddenDeathMisses = misses.coerceIn(SuddenDeathMode.missLimits)) }
+
         fun setSetsToWin(sets: Int) = mutableState.update { it.copy(setsToWin = sets.coerceIn(1, MAX_SETS_TO_WIN)) }
 
         /** Exceptions modifiées pour cette partie seulement (les Réglages ne changent pas). */
@@ -484,7 +491,7 @@ class SetupViewModel
 
                         // Tournoi IMO : alternance simple, sans Mölkkout.
                         // Sinon : belle aux points, Mölkkout en cas d'égalité.
-                        mode == RulesMode.OFFICIAL && imo -> MatchConfig.ImoTournament.copy(setsToWin = setsToWin)
+                        imoRules -> MatchConfig.ImoTournament.copy(setsToWin = setsToWin)
 
                         else -> MatchConfig.Classic.copy(setsToWin = setsToWin)
                     },

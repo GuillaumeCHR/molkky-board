@@ -111,6 +111,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.RollingNumber
 import com.yogistudio.molkkyboard.core.designsystem.component.RoundBadge
 import com.yogistudio.molkkyboard.core.designsystem.component.ScoreRing
 import com.yogistudio.molkkyboard.core.designsystem.component.ScoreboardRow
+import com.yogistudio.molkkyboard.core.designsystem.component.gameModeLabel
 import com.yogistudio.molkkyboard.core.designsystem.component.guideAnchor
 import com.yogistudio.molkkyboard.core.designsystem.component.rememberGuideAnchors
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
@@ -243,11 +244,25 @@ fun GameScreen(
                 }
 
                 is GameEffect.EliminationCancelled -> {
-                    elimination = EliminationShow(effect.team, effect.missLimit, reverse = true, key = ++animationKey)
+                    elimination =
+                        EliminationShow(
+                            effect.team,
+                            effect.missLimit,
+                            reverse = true,
+                            key = ++animationKey,
+                            overshootTarget = effect.overshootTarget,
+                        )
                 }
 
                 is GameEffect.Eliminated -> {
-                    elimination = EliminationShow(effect.team, effect.missLimit, reverse = false, key = ++animationKey)
+                    elimination =
+                        EliminationShow(
+                            effect.team,
+                            effect.missLimit,
+                            reverse = false,
+                            key = ++animationKey,
+                            overshootTarget = effect.overshootTarget,
+                        )
                     currentSounds?.play(Sound.ELIMINATED)
                     scope.launch {
                         // Double vibration à l'élimination.
@@ -587,7 +602,14 @@ private fun GameTopBar(
     var menu by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     // En grande police, les boutons passent avant le titre « Partie » (évident sur cet écran plein écran).
-    val title = if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) "" else stringResource(R.string.game_title)
+    // Un autre mode que le classique se nomme dans le titre (« Mort subite »).
+    val modeName = gameModeLabel(state.gameMode)?.takeIf { state.gameMode != "classic" }?.name
+    val title =
+        when {
+            LocalDensity.current.fontScale >= LARGE_FONT_SCALE -> ""
+            modeName != null -> stringResource(modeName)
+            else -> stringResource(R.string.game_title)
+        }
     MBTopBar(title, actions.onBack) {
         // Chez l'hôte, la pastille ouvre la gestion des téléphones.
         connection?.let { ConnectionPill(it, onClick = actions.onInvite.takeIf { _ -> !state.joined }) }
@@ -649,7 +671,7 @@ private fun GameTopBar(
 private fun ActiveCard(state: GameUiState) {
     val team = state.currentTeam ?: return
     val colors = MolkkyBoardTheme.colors.teams
-    val tension = state.missWarning
+    val tension = state.missWarning || state.overshootWarning
     val beat = remember { Animatable(1f) }
     val reduced = MolkkyBoardTheme.reducedMotion
     val haptic = LocalHapticFeedback.current
@@ -715,20 +737,30 @@ private fun ActiveCard(state: GameUiState) {
                     limit = state.missLimit,
                     warning = state.missWarning,
                 )
-                state.missPenalty?.let { LastChance(it) }
+                // « Dernière chance : encore un raté = éliminé » (ou « = retour à 0 ») : la sanction qui attend.
+                state.missPenalty?.let { penalty ->
+                    WarningBanner(
+                        stringResource(R.string.game_last_chance),
+                        when (penalty) {
+                            is MissPenalty.ResetScore -> stringResource(R.string.game_last_chance_reset, penalty.score)
+                            else -> stringResource(R.string.game_last_chance_eliminate)
+                        },
+                    )
+                }
+                if (state.overshootWarning) {
+                    WarningBanner(
+                        stringResource(R.string.game_last_stretch),
+                        stringResource(R.string.game_last_stretch_rule, state.target),
+                    )
+                }
             }
         }
     }
 }
 
-/** « Dernière chance : encore un raté = éliminé » (ou « = retour à 0 ») : la sanction qui attend le joueur. */
+/** Bandeau corail de la tension avant la sanction : un titre et la sanction qui attend le joueur. */
 @Composable
-private fun LastChance(penalty: MissPenalty) {
-    val text =
-        when (penalty) {
-            is MissPenalty.ResetScore -> stringResource(R.string.game_last_chance_reset, penalty.score)
-            else -> stringResource(R.string.game_last_chance_eliminate)
-        }
+private fun WarningBanner(title: String, text: String) {
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MolkkyBoardTheme.colors.coral,
@@ -736,7 +768,7 @@ private fun LastChance(penalty: MissPenalty) {
         modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
-            Text(stringResource(R.string.game_last_chance), style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.titleSmall)
             Text(text, style = MaterialTheme.typography.labelLarge)
         }
     }
@@ -774,6 +806,10 @@ private fun previewText(state: GameUiState): String {
             stringResource(R.string.game_preview_overshoot, preview.points, preview.newScore)
         }
 
+        PreviewKind.OVERSHOOT_ELIMINATION -> {
+            stringResource(R.string.game_preview_overshoot_out, preview.points)
+        }
+
         PreviewKind.WIN -> {
             stringResource(R.string.game_preview_win, preview.points, preview.newScore)
         }
@@ -783,10 +819,21 @@ private fun previewText(state: GameUiState): String {
 @Composable
 private fun previewColor(kind: PreviewKind) =
     when (kind) {
-        PreviewKind.NONE -> MaterialTheme.colorScheme.onSurfaceVariant
-        PreviewKind.MISS, PreviewKind.ELIMINATION, PreviewKind.OVERSHOOT -> MolkkyBoardTheme.colors.coralText
-        PreviewKind.WIN -> MaterialTheme.colorScheme.primary
-        PreviewKind.POINTS -> MaterialTheme.colorScheme.onSurface
+        PreviewKind.NONE -> {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+
+        PreviewKind.MISS, PreviewKind.ELIMINATION, PreviewKind.OVERSHOOT, PreviewKind.OVERSHOOT_ELIMINATION -> {
+            MolkkyBoardTheme.colors.coralText
+        }
+
+        PreviewKind.WIN -> {
+            MaterialTheme.colorScheme.primary
+        }
+
+        PreviewKind.POINTS -> {
+            MaterialTheme.colorScheme.onSurface
+        }
     }
 
 @Composable

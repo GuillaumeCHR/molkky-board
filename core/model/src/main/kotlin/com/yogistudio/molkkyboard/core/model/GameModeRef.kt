@@ -14,5 +14,8 @@ data class GameModeRef(
 ) {
     companion object {
         val Classic = GameModeRef("classic")
+
+        /** Mort subite : dépasser la cible élimine (`RULES_MODES.md` § 1). */
+        val SuddenDeath = GameModeRef("sudden-death")
     }
 }

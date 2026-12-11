@@ -126,6 +126,13 @@ private val PARTS =
                 RuleItem(R.string.rules_variants_title, R.string.rules_variants),
             ),
         ),
+        // Modes de jeu (`RULES_MODES.md`), choisis à la création de la partie.
+        RulePart(
+            R.string.rules_part_modes,
+            listOf(
+                RuleItem(R.string.rules_sudden_death_title, R.string.rules_sudden_death, key = "> 50 ✗"),
+            ),
+        ),
         RulePart(
             R.string.rules_faq_title,
             listOf(

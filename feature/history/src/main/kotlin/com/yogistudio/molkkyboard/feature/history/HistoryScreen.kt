@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
+import com.yogistudio.molkkyboard.core.designsystem.component.gameModeLabel
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
@@ -140,6 +141,9 @@ private fun HistoryCard(item: HistoryItem, onOpen: () -> Unit, onDelete: () -> U
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                gameModeLabel(item.gameMode)
+                    ?.takeIf { item.gameMode != "classic" }
+                    ?.let { Badge(stringResource(it.name)) }
                 if (item.abandoned) Badge(stringResource(R.string.history_abandoned))
                 if (item.modifiedAfterFinish) Badge(stringResource(R.string.history_modified))
                 if (item.corrected && !item.modifiedAfterFinish) Badge(stringResource(R.string.history_corrected))

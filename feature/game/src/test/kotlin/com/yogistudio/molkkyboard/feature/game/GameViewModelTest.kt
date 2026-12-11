@@ -17,6 +17,7 @@ import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.core.data.memberKey
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.MissPenalty
 import com.yogistudio.molkkyboard.core.model.PlayerId
@@ -58,6 +59,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
 @OptIn(ExperimentalCoroutinesApi::class)
+// Un cas par comportement de l'écran de jeu, sur la même base en mémoire : la classe grandit avec les modes de jeu.
+@Suppress("LargeClass")
 @RunWith(RobolectricTestRunner::class)
 class GameViewModelTest {
     private val ids = AtomicInteger()
@@ -411,6 +414,51 @@ class GameViewModelTest {
             }
             val back = vm.awaitState { !it.finished }
             assertEquals(false, back.teams.first { it.name == "Alice" }.out)
+        }
+
+    @Test
+    fun `mort subite - tension des 39, depassement qui elimine avec le tampon Depasse, annulation`() =
+        runTest {
+            gameId =
+                games.create(
+                    NewGame(
+                        config = GameConfig.Classic.copy(gameMode = GameModeRef.SuddenDeath),
+                        matchConfig = MatchConfig(setsToWin = 1),
+                        lineup = listOf(TeamLineup(TeamId("A"), listOf(alice)), TeamLineup(TeamId("B"), listOf(bruno))),
+                        teams =
+                            listOf(
+                                GameTeam(TeamId("A"), "Alice", 0, memberKey = memberKey(listOf(alice))),
+                                GameTeam(TeamId("B"), "Bruno", 1, memberKey = memberKey(listOf(bruno))),
+                            ),
+                        players = listOf(GamePlayer(alice, "Alice"), GamePlayer(bruno, "Bruno")),
+                    ),
+                )
+            listOf(12, 12, 12, 9).forEach {
+                play(it)
+                play(1)
+            }
+            val vm = viewModel()
+            backgroundScope.launchCollect(vm)
+            // Alice à 45 : un lancer peut la faire dépasser, la carte bat (le seuil de 39 est testé dans le moteur).
+            val tense = vm.awaitState { it.currentTeam?.score == 45 }
+            assertEquals("sudden-death", tense.gameMode)
+            assertTrue(tense.overshootWarning)
+            assertFalse(tense.teams.first { it.name == "Bruno" }.out)
+            vm.gameEffects().test {
+                vm.togglePin(9, true)
+                val preview = vm.awaitState { it.selection != Selection.None }.preview
+                assertEquals(PreviewKind.OVERSHOOT_ELIMINATION, preview.kind)
+                vm.validate()
+                assertEquals(GameEffect.Validated("Alice", 9), awaitItem().withoutPins())
+                // Pas de retour à 25 : l'élimination, marquée « dépassé », puis la victoire de Bruno.
+                val eliminated = awaitItem() as GameEffect.Eliminated
+                assertEquals("Alice", eliminated.team.name)
+                assertEquals(50, eliminated.overshootTarget)
+                assertEquals("Bruno", (awaitItem() as GameEffect.Won).name)
+                vm.awaitState { it.finished }
+                vm.undo()
+                assertEquals(50, (awaitItem() as GameEffect.EliminationCancelled).overshootTarget)
+            }
         }
 
     @Test

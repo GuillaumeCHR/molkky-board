@@ -13,6 +13,7 @@ import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.core.data.memberKey
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
@@ -208,6 +209,27 @@ class SetupViewModelTest {
         vm.setMode(RulesMode.OFFICIAL)
         vm.setImo(true)
         assertEquals(GameConfig.ImoTournament, vm.state.value.config)
+    }
+
+    @Test
+    fun `mort subite - regles officielles, nombre de rates et IMO seulement, meme depuis le mode Ludique`() {
+        assertEquals(GameModeRef.Classic, vm.state.value.gameMode)
+        vm.setMode(RulesMode.PLAYFUL)
+        vm.setGameMode(GameModeRef.SuddenDeath)
+        assertEquals(GameConfig.Classic.copy(gameMode = GameModeRef.SuddenDeath), vm.state.value.config)
+        vm.setSuddenDeathMisses(9)
+        vm.setImo(true)
+        assertEquals(
+            GameConfig.ImoTournament.copy(gameMode = GameModeRef.SuddenDeath, missLimit = 3),
+            vm.state.value.config,
+        )
+        vm.setSuddenDeathMisses(1)
+        assertEquals(1, vm.state.value.config.missLimit)
+        // Le règlement IMO vaut aussi pour le format du match en Mort subite.
+        assertTrue(vm.state.value.imoRules)
+        vm.setGameMode(GameModeRef.Classic)
+        assertEquals(RulesMode.PLAYFUL, vm.state.value.mode)
+        assertFalse(vm.state.value.imoRules)
     }
 
     @Test

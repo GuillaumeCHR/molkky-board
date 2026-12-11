@@ -157,4 +157,6 @@
     <string name="setup_name_add">Add</string>
     <string name="setup_name_cancel">Cancel</string>
     <string name="setup_duplicate_team">Two teams are called “%1$s”: rename one of them.</string>
+    <string name="setup_sudden_death_hint">House rule, adapt it among yourselves: the official rules, but a throw that goes over 50 knocks you out instead of sending you back to 25. Sudden death games count for wins, not for records.</string>
+    <string name="setup_sudden_death_misses">Misses in a row before you are out</string>
 </resources>

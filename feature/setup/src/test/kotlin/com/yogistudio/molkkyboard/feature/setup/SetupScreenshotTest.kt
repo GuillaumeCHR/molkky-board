@@ -14,6 +14,7 @@ import com.yogistudio.molkkyboard.core.data.KnownTeam
 import com.yogistudio.molkkyboard.core.data.PlayerProfile
 import com.yogistudio.molkkyboard.core.designsystem.icon.PLAYER_AVATARS
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import org.junit.Rule
@@ -91,6 +92,13 @@ class SetupScreenshotTest {
                         SetupTeam(TeamId("t2"), "Les Élans", 1, "bolt", listOf(PlayerId("Bruno"), PlayerId("Denis"))),
                     ),
             ),
+        )
+
+    @Test
+    fun mortSubite() =
+        capture(
+            "creation_mort_subite",
+            SetupUiState(players = players.take(2), gameMode = GameModeRef.SuddenDeath, suddenDeathMisses = 2),
         )
 
     @Test
