@@ -14,7 +14,7 @@ object SuddenDeathMode : GameMode by ClassicMode {
     val missLimits: IntRange = 1..3
 
     /** Règles officielles (avec ou sans IMO), seul le nombre de ratés change ; le dépassement est sans objet. */
-    override fun accepts(config: GameConfig): Boolean {
+    override fun accepts(config: GameConfig, teams: Int): Boolean {
         val base = config.copy(gameMode = GameModeRef.Classic, missLimit = 3, overshoot = GameConfig.Classic.overshoot)
         // Au moins un raté : déjà exigé par le moteur pour tous les modes.
         return config.missLimit <= missLimits.last && (base == GameConfig.Classic || base == GameConfig.ImoTournament)

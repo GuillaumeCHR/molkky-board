@@ -45,4 +45,6 @@
     <string name="ds_mode_classic_summary">The Mölkky rules: exactly 50 points, back to 25 if you go over.</string>
     <string name="ds_mode_sudden_death">Sudden death</string>
     <string name="ds_mode_sudden_death_summary">Going over 50 knocks you out at once.</string>
+    <string name="ds_mode_molkkout">Mölkkout duel</string>
+    <string name="ds_mode_molkkout_summary">Head to head on five pins: the highest total after a few throws wins.</string>
 </resources>

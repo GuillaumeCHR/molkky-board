@@ -59,7 +59,7 @@ data class ScoreSeries(
  * est marquée sur le dernier point du vainqueur. `null` si la manche ne démarre pas.
  */
 fun scoreSeries(config: GameConfig, lineup: List<TeamLineup>, effectiveLog: List<PlayEvent>): ScoreSeries? {
-    val initial = start(config, lineup).getOrNull() ?: return null
+    val initial = start(config, lineup).getOrNull()?.takeIf { it.mode.hasScoreCurve } ?: return null
     val starts = linkedMapOf<TeamId, SeriesPoint>()
     initial.teams.forEach { starts[it.id] = SeriesPoint(0, it.score) }
     val steps = mutableListOf<SeriesStep>()

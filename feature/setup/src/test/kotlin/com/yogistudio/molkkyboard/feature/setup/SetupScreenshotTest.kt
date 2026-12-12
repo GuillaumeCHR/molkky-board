@@ -95,6 +95,13 @@ class SetupScreenshotTest {
         )
 
     @Test
+    fun duelMolkkout() =
+        capture(
+            "creation_duel",
+            SetupUiState(players = players.take(3), gameMode = GameModeRef.Molkkout),
+        )
+
+    @Test
     fun mortSubite() =
         capture(
             "creation_mort_subite",

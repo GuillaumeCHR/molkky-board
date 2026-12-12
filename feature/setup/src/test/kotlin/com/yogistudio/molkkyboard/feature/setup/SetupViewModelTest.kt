@@ -233,6 +233,21 @@ class SetupViewModelTest {
     }
 
     @Test
+    fun `duel molkkout - exactement deux joueurs, regles officielles sans option`() {
+        vm.setMode(RulesMode.PLAYFUL)
+        vm.setGameMode(GameModeRef.Molkkout)
+        assertEquals(GameConfig.Classic.copy(gameMode = GameModeRef.Molkkout), vm.state.value.config)
+        add("Alice")
+        add("Bruno")
+        assertTrue(vm.state.value.canStart)
+        add("Chloé")
+        assertTrue(vm.state.value.tooManyUnits)
+        assertFalse(vm.state.value.canStart)
+        vm.setGameMode(GameModeRef.Classic)
+        assertTrue(vm.state.value.canStart)
+    }
+
+    @Test
     fun `exceptions modifiees pour une seule partie`() =
         runTest {
             vm.setMode(RulesMode.PLAYFUL)

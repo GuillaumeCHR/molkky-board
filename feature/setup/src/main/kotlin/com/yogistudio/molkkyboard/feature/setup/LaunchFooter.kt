@@ -32,6 +32,12 @@ internal fun LaunchFooter(state: SetupUiState, actions: SetupActions) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MolkkyBoardTheme.colors.coralText,
             )
+        } else if (state.tooManyUnits) {
+            Text(
+                stringResource(R.string.setup_molkkout_two),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MolkkyBoardTheme.colors.coralText,
+            )
         } else if (!state.canStart) {
             Hint(if (state.playMode == PlayMode.SOLO) R.string.setup_need_two else R.string.setup_need_two_teams)
         }

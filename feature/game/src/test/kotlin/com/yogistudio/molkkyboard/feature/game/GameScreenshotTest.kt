@@ -215,6 +215,35 @@ class GameScreenshotTest {
     @Test
     fun mortSubiteTension() = capture("jeu_mort_subite", suddenDeath)
 
+    /** Duel mölkkout, avant le premier lancer : « Qui commence ? ». */
+    private val duelDraw =
+        playing.copy(
+            gameMode = "molkkout",
+            teams = teams.take(2).map { it.copy(score = 0, misses = 0) },
+            currentTeam = teams[0].copy(score = 0, misses = 0),
+            selection = Selection.None,
+            preview = Preview(),
+            duel = DuelUi(awaitingDraw = true, canDraw = true),
+            target = 36,
+        )
+
+    @Test
+    fun duelTirage() = capture("jeu_duel_tirage", duelDraw)
+
+    /** Duel mölkkout en cours : cinq quilles, « Lancer 2 sur 3 ». */
+    @Test
+    fun duelEnCours() =
+        capture(
+            "jeu_duel",
+            duelDraw.copy(
+                teams = listOf(teams[0].copy(score = 12, misses = 0), teams[1].copy(score = 6, misses = 0)),
+                currentTeam = teams[0].copy(score = 12, misses = 0),
+                duel = DuelUi(throwNumber = 2, throwsPerTeam = 3, done = mapOf(teams[0].id to 1, teams[1].id to 2)),
+                selection = Selection.Pins(setOf(10)),
+                preview = Preview(PreviewKind.POINTS, 10, 22),
+            ),
+        )
+
     @Test
     fun mortSubiteDepasse() =
         capture(

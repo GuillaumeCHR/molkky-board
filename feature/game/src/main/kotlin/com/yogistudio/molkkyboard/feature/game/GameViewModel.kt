@@ -29,6 +29,8 @@ import com.yogistudio.molkkyboard.core.scoring.AddPlayer
 import com.yogistudio.molkkyboard.core.scoring.Correct
 import com.yogistudio.molkkyboard.core.scoring.Delete
 import com.yogistudio.molkkyboard.core.scoring.Draw
+import com.yogistudio.molkkyboard.core.scoring.DrawResult
+import com.yogistudio.molkkyboard.core.scoring.DuelMolkkoutMode
 import com.yogistudio.molkkyboard.core.scoring.EventId
 import com.yogistudio.molkkyboard.core.scoring.Fault
 import com.yogistudio.molkkyboard.core.scoring.LogEntry
@@ -268,6 +270,8 @@ class GameViewModel
                     GameEffect.Validated(name, result.points, (result as? ThrowResult.Pins)?.pins.orEmpty().toSet()),
                 )
                 emitConsequences(snapshot, before, after, team, result)
+            } else if (event is Draw) {
+                drawn(snapshot, event)
             } else {
                 // Une faute ou un départ peut aussi éliminer, ou désigner le vainqueur.
                 after.teams
@@ -279,6 +283,13 @@ class GameViewModel
                 applyPendingOrder(after)
                 announceNext(before, after)
             }
+        }
+
+        /** Tirage au sort journalisé (ici ou chez l'hôte) : « Léa commence ! ». */
+        private suspend fun drawn(snapshot: GameSnapshot, event: Draw) {
+            val starter = (event.result as? DrawResult.Starter)?.team ?: return
+            val info = snapshot.team(starter)
+            effects.send(GameEffect.StarterDrawn(info?.name ?: starter.value, info?.colorIndex ?: 0))
         }
 
         /**
@@ -344,7 +355,13 @@ class GameViewModel
                 GameEffect.Won(
                     name = info?.name ?: winner.value,
                     colorIndex = info?.colorIndex ?: 0,
-                    target = snapshot.config.targetFor(winner),
+                    // Duel mölkkout : pas de cible, c'est le total du vainqueur qui explose.
+                    target =
+                        if (state.mode == DuelMolkkoutMode) {
+                            state.team(winner)?.score ?: 0
+                        } else {
+                            snapshot.config.targetFor(winner)
+                        },
                     newRecord = record,
                     perfect = added?.standard == true && throws in 1..PERFECT_GAME_THROWS,
                 ),
@@ -365,6 +382,21 @@ class GameViewModel
         /** « Tour 4 » au changement de tour, puis « Au tour de Léa, il lui faut 7 » quand la victoire est à portée. */
         private suspend fun announceNext(before: SetState, after: SetState) {
             if (after.status != SetStatus.IN_PROGRESS) return
+            if (after.mode == DuelMolkkoutMode) {
+                // Duel : ni tour ni cible ; seulement à qui c'est le tour.
+                val team = after.currentTeam ?: return
+                val snapshot = games.observe(gameId).first() ?: return
+                val name =
+                    if (team.players.size >
+                        1
+                    ) {
+                        snapshot.playerName(team.nextPlayer)
+                    } else {
+                        snapshot.team(team.id)?.name
+                    }
+                announce(Announcement.Turn(name ?: team.id.value, null))
+                return
+            }
             if (after.round > before.round) announce(Announcement.Round(after.round))
             val team = after.currentTeam ?: return
             val snapshot = games.observe(gameId).first() ?: return
@@ -583,6 +615,26 @@ class GameViewModel
             }
         }
 
+        /**
+         * Duel mölkkout : l'équipe qui commence, choisie par l'organisateur ([team]) ou tirée au sort (`null`). Le
+         * tirage est fait ici, sur le téléphone qui fait autorité, puis journalisé : tous les téléphones voient le
+         * même.
+         */
+        fun drawStarter(team: TeamId? = null) {
+            viewModelScope.launch {
+                val state =
+                    games
+                        .observe(gameId)
+                        .first()
+                        ?.currentSet
+                        ?.replay
+                        ?.state ?: return@launch
+                val starter = team ?: state.teams.random().id
+                (play(Draw(EventId(ids.newId()), DrawResult.Starter(starter))) as? CommandOutcome.Rejected)
+                    ?.let { refused(it) }
+            }
+        }
+
         fun abandon() {
             viewModelScope.launch {
                 if (play(Abandon(EventId(ids.newId()))) == CommandOutcome.Applied) games.close(gameId)
@@ -613,8 +665,7 @@ class GameViewModel
                 currentTeam = teamsUi.firstOrNull { it.active },
                 currentPlayerName = current?.nextPlayer?.let(::playerName),
                 currentPlayerId = current?.nextPlayer?.value,
-                target = current?.let { config.targetFor(it.id) } ?: config.targetScore,
-                missLimit = config.missLimit,
+                target = gaugeTarget(setState, current),
                 round = setState.round,
                 betweenRounds = setState.betweenRounds,
                 missWarning = warning,
@@ -637,6 +688,35 @@ class GameViewModel
                 end = if (setState.status == SetStatus.FINISHED) endUi(teamsUi, history, record) else null,
                 voice = VoicePrefs(prefs.voiceAnnouncements, prefs.voiceRate, prefs.voiceVolume),
                 guide = guideStep(prefs, setState, replay.effectiveLog, sel),
+                duel = duelUi(setState),
+            )
+        }
+
+        /** Cible de la jauge : celle de l'équipe au tour ; en duel, le meilleur total possible (que des 12). */
+        private fun GameSnapshot.gaugeTarget(state: SetState, current: TeamState?): Int =
+            when {
+                state.mode == DuelMolkkoutMode -> TWELVE * DuelMolkkoutMode.regularThrows(state)
+                current != null -> config.targetFor(current.id)
+                else -> config.targetScore
+            }
+
+        /** Où en est le duel mölkkout ; `null` dans les autres modes. */
+        private fun GameSnapshot.duelUi(state: SetState): DuelUi? {
+            if (state.mode != DuelMolkkoutMode) return null
+            val regular = DuelMolkkoutMode.regularThrows(state)
+            val extra = DuelMolkkoutMode.extraRound(state)
+            val perTeam = if (extra == 0) regular else DuelMolkkoutMode.extraThrows(state)
+            val done =
+                state.teams.associate { team ->
+                    team.id to if (extra == 0) team.turns else (team.turns - regular) % perTeam
+                }
+            return DuelUi(
+                awaitingDraw = DuelMolkkoutMode.starter(state) == null,
+                canDraw = origin != GameOrigin.JOINED,
+                throwNumber = (state.turn?.let(done::get) ?: 0) + 1,
+                throwsPerTeam = perTeam,
+                extraRound = extra,
+                done = done,
             )
         }
 
@@ -756,13 +836,38 @@ private fun GameSnapshot.logItem(entry: LogEntry): LogItemUi {
             scoreAfter = entry.scoreAfter,
         )
     return when (event) {
-        is Throw -> base.copy(kind = LogKind.THROW, result = event.result, points = event.result.points)
-        is Fault -> base.copy(kind = LogKind.FAULT, faultKind = event.kind)
-        is WrongTeam -> base.copy(kind = LogKind.WRONG_TEAM, result = event.result, points = event.result.points)
-        is AddPlayer -> base.copy(kind = LogKind.JOINED, playerName = playerName(event.player))
-        is RemovePlayer -> base.copy(kind = LogKind.LEFT, playerName = playerName(event.player))
-        is Reorder -> base.copy(kind = LogKind.REORDER)
-        is Abandon, is Draw -> base
+        is Throw -> {
+            base.copy(kind = LogKind.THROW, result = event.result, points = event.result.points)
+        }
+
+        is Fault -> {
+            base.copy(kind = LogKind.FAULT, faultKind = event.kind)
+        }
+
+        is WrongTeam -> {
+            base.copy(kind = LogKind.WRONG_TEAM, result = event.result, points = event.result.points)
+        }
+
+        is AddPlayer -> {
+            base.copy(kind = LogKind.JOINED, playerName = playerName(event.player))
+        }
+
+        is RemovePlayer -> {
+            base.copy(kind = LogKind.LEFT, playerName = playerName(event.player))
+        }
+
+        is Reorder -> {
+            base.copy(kind = LogKind.REORDER)
+        }
+
+        is Draw -> {
+            val starter = (event.result as? DrawResult.Starter)?.team
+            base.copy(kind = LogKind.DRAW, teamName = starter?.let { team(it)?.name ?: it.value })
+        }
+
+        is Abandon -> {
+            base
+        }
     }
 }
 

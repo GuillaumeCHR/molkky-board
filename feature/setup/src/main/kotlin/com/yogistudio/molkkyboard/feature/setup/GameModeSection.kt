@@ -93,7 +93,7 @@ import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
 import com.yogistudio.molkkyboard.core.designsystem.R as DsR
 
 /** Modes proposés à la création, dans cet ordre (`RULES_MODES.md`). */
-private val GAME_MODES = listOf(GameModeRef.Classic, GameModeRef.SuddenDeath)
+private val GAME_MODES = listOf(GameModeRef.Classic, GameModeRef.SuddenDeath, GameModeRef.Molkkout)
 
 /** « Mode de jeu » : une carte par mode, avec son résumé ; la règle maison est signalée. */
 @Composable

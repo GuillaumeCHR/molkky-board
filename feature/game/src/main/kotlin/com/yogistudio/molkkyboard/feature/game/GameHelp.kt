@@ -129,7 +129,7 @@ internal fun HelpSheets(
 ) {
     if (rules) RulesSheet(onDismiss = onRulesClosed)
     if (placement) {
-        PlacementSheet(onDismiss = { onPlacement(false) })
+        PlacementSheet(onDismiss = { onPlacement(false) }, molkkout = state.duel != null)
     } else if (state.readyCard) {
         ReadyCard(onPlacement = { onPlacement(true) }, onStart = actions.onStartPlaying)
     }

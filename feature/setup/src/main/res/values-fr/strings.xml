@@ -159,4 +159,6 @@
     <string name="setup_duplicate_team">Deux équipes s\'appellent « %1$s » : renommez l\'une d\'elles.</string>
     <string name="setup_sudden_death_hint">Règle maison, à adapter entre vous : les règles officielles, mais un lancer qui fait dépasser 50 élimine au lieu de ramener à 25. Les parties en Mort subite comptent dans les victoires, pas dans les records.</string>
     <string name="setup_sudden_death_misses">Ratés de suite avant élimination</string>
+    <string name="setup_molkkout_hint">Règle officielle : cinq quilles (6, 4, 12, 10, 8) alignées à 3,50 m et relevées à leur place après chaque lancer. 3 lancers pour un joueur seul, 2 chacun à deux, 1 chacun au-delà ; le plus gros total gagne, et chacun relance une fois tant qu\'il y a égalité. L\'app tire au sort qui commence. Les duels comptent dans les victoires, pas dans les records.</string>
+    <string name="setup_molkkout_two">Le duel se joue à deux : gardez deux joueurs, ou formez deux équipes.</string>
 </resources>

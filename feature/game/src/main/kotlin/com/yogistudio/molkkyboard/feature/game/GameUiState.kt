@@ -1,9 +1,12 @@
 package com.yogistudio.molkkyboard.feature.game
 
+import com.yogistudio.molkkyboard.core.designsystem.component.MOLKKOUT_FORMATION
+import com.yogistudio.molkkyboard.core.designsystem.component.PIN_FORMATION
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.MissPenalty
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
+import com.yogistudio.molkkyboard.core.scoring.DuelMolkkoutMode
 import com.yogistudio.molkkyboard.core.scoring.EventId
 import com.yogistudio.molkkyboard.core.scoring.FaultKind
 import com.yogistudio.molkkyboard.core.scoring.ScoringError
@@ -32,7 +35,7 @@ data class TeamUi(
 )
 
 /** Nature d'une ligne du déroulé. */
-enum class LogKind { THROW, FAULT, WRONG_TEAM, JOINED, LEFT, REORDER, ABANDON }
+enum class LogKind { THROW, FAULT, WRONG_TEAM, JOINED, LEFT, REORDER, ABANDON, DRAW }
 
 /**
  * Une ligne du déroulé : un événement du journal effectif, attribué à son équipe et à son joueur (attribution
@@ -88,6 +91,21 @@ data class Preview(
     val misses: Int = 0,
 )
 
+/** Duel mölkkout (`RULES_MODES.md` § 2) : tirage au sort, lancer en cours, tour supplémentaire. */
+data class DuelUi(
+    /** L'équipe qui commence n'est pas encore tirée au sort : aucun lancer possible. */
+    val awaitingDraw: Boolean = false,
+    /** Ce téléphone fait le tirage (organisateur) ; un invité attend. */
+    val canDraw: Boolean = false,
+    /** Lancer de l'équipe au tour dans le tour en cours (à partir de 1), sur [throwsPerTeam]. */
+    val throwNumber: Int = 1,
+    val throwsPerTeam: Int = 3,
+    /** 0 : série réglementaire ; n : n-ième tour supplémentaire (égalité). */
+    val extraRound: Int = 0,
+    /** Lancers faits par chaque équipe dans le tour en cours. */
+    val done: Map<TeamId, Int> = emptyMap(),
+)
+
 data class GameUiState(
     val loading: Boolean = true,
     val teams: List<TeamUi> = emptyList(),
@@ -133,11 +151,20 @@ data class GameUiState(
     val sounds: Boolean = false,
     /** Invité : ce n'est pas le lancer de son joueur, ou la partie n'est plus partagée (lecture seule). */
     val inputLocked: Boolean = false,
+    /** Duel mölkkout en cours ; `null` dans les autres modes. */
+    val duel: DuelUi? = null,
 ) {
     /** Le déroulé se modifie tant que la partie n'est pas abandonnée (même terminée : la victoire peut changer). */
     val canEditLog: Boolean get() = !abandoned
 
-    val canValidate: Boolean get() = selection != Selection.None && !finished && !abandoned && !inputLocked
+    val canValidate: Boolean get() =
+        selection != Selection.None && !finished && !abandoned && !inputLocked && duel?.awaitingDraw != true
+
+    /** Quilles de la grille : les cinq du Mölkkout en duel, sinon la formation de départ. */
+    val pinFormation: List<List<Int>> get() = if (duel != null) MOLKKOUT_FORMATION else PIN_FORMATION
+
+    /** Valeurs possibles au pavé rapide (`null` : toutes). */
+    val quickValues: Set<Int>? get() = if (duel != null) DuelMolkkoutMode.quickPadValues else null
 
     /** Tableau des scores : équipes en jeu par score décroissant (à égalité, ordre de passage), puis hors jeu. */
     val scoreboard: List<TeamUi> get() =
@@ -206,6 +233,12 @@ sealed interface GameEffect {
     /** Lancer de 12 points : la quille 12 seule, ou les 12 quilles d'un coup ([strike]). */
     data class Twelve(
         val strike: Boolean,
+    ) : GameEffect
+
+    /** Tirage au sort de l'équipe qui commence (duel mölkkout). */
+    data class StarterDrawn(
+        val name: String,
+        val colorIndex: Int,
     ) : GameEffect
 
     /** Correction ou suppression enregistrée : tout a été recalculé. */

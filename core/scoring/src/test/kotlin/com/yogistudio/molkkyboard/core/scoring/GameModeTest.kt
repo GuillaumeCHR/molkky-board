@@ -29,7 +29,10 @@ class GameModeTest {
     fun `M1 la configuration par defaut est le mode classique, seul mode connu`() {
         assertEquals(GameModeRef.Classic, GameConfig().gameMode)
         assertTrue(GameConfig.Classic.isClassicMode)
-        assertEquals(listOf(GameModeRef.Classic, GameModeRef.SuddenDeath), GameModes.supported)
+        assertEquals(
+            listOf(GameModeRef.Classic, GameModeRef.SuddenDeath, GameModeRef.Molkkout),
+            GameModes.supported,
+        )
         assertEquals(ClassicMode, GameModes.resolve(GameModeRef.Classic))
         assertEquals(ClassicMode, newSet().mode)
     }
@@ -55,7 +58,7 @@ class GameModeTest {
     fun `M4 un mode qui refuse la configuration empeche la manche de demarrer`() {
         val picky =
             object : GameMode by ClassicMode {
-                override fun accepts(config: GameConfig) = false
+                override fun accepts(config: GameConfig, teams: Int) = false
             }
         assertEquals(ScoringError.INVALID_CONFIG, start(GameConfig.Classic, soloTeams(), picky).errorOrNull())
     }

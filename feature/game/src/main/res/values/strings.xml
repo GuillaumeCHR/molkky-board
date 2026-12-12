@@ -313,4 +313,21 @@
     <string name="rules_sudden_death_title">Sudden death (house rule)</string>
     <string name="rules_sudden_death">The official rules with one exception: a throw that goes over 50 knocks the team out at once, instead of sending it back to 25. You can also set how many misses in a row knock you out (1 to 3). The first team to reach exactly 50 wins, or the last one still in. House rule, adapt it among yourselves; choose it under “Game mode” when you create the game.</string>
     <string name="end_last_standing">Last one standing · round %1$d</string>
+    <string name="duel_who_starts">Who starts?</string>
+    <string name="duel_draw_hint">Draw the team that throws first; the other throws follow the order A B B A A B…</string>
+    <string name="duel_draw">🎲 Draw lots</string>
+    <string name="duel_or_choose">or pick:</string>
+    <string name="duel_waiting_draw">The organiser is drawing the team that starts…</string>
+    <string name="duel_starts">🎲 %1$s starts!</string>
+    <string name="duel_throw">Throw %1$d of %2$d</string>
+    <string name="duel_extra_throw">Extra round · throw %1$d of %2$d</string>
+    <string name="duel_team_throws">%1$d of %2$d throws</string>
+    <string name="duel_team_extra">Extra round · %1$d of %2$d</string>
+    <string name="duel_preview_zero">No pin: 0 points</string>
+    <string name="log_draw">Draw</string>
+    <string name="log_draw_starter">%1$s starts</string>
+    <string name="duel_winner_line">Won %1$d to %2$d</string>
+    <string name="placement_molkkout">The five pins 6, 4, 12, 10 and 8, in that order, lined up one behind the other a mölkky length apart; the first one (the 6) 3.5 m from the throwing line. A knocked-over pin is stood back up in its place.</string>
+    <string name="rules_duel_title">Mölkkout duel (official rule)</string>
+    <string name="rules_duel">A quick head-to-head between two players or two teams, on the five Mölkkout pins (6, 4, 12, 10, 8) lined up 3.5 m away and stood back up after each throw. A draw decides who starts, then the order is A B B A A B… Each team throws 3 times for a single player, twice each in a pair, once each with three or more. Usual scoring, no target of 50 and no knock-out: the highest total wins. Tie: everyone throws once more until it is settled. Pick it under “Game mode” when you set up the game.</string>
 </resources>

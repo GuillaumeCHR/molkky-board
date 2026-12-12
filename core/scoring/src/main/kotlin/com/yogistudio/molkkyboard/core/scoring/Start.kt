@@ -22,7 +22,7 @@ internal fun start(config: GameConfig, teams: List<TeamLineup>, mode: GameMode):
     val allPlayers = teams.flatMap { it.players }
     val error =
         when {
-            !config.isValidFor(teams.map { it.id }) || !mode.accepts(config) -> ScoringError.INVALID_CONFIG
+            !config.isValidFor(teams.map { it.id }) || !mode.accepts(config, teams.size) -> ScoringError.INVALID_CONFIG
             teams.size < 2 -> ScoringError.NOT_ENOUGH_TEAMS
             teams.any { it.players.isEmpty() } -> ScoringError.EMPTY_TEAM
             teams.map { it.id }.toSet().size != teams.size -> ScoringError.DUPLICATE_TEAM

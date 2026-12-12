@@ -313,4 +313,21 @@
     <string name="rules_sudden_death_title">Mort subite (règle maison)</string>
     <string name="rules_sudden_death">Les règles officielles, à une exception près : un lancer qui fait dépasser 50 élimine l\'équipe sur-le-champ, au lieu de la ramener à 25. On peut aussi régler le nombre de ratés de suite avant l\'élimination (1 à 3). La première équipe à 50 exactement gagne, ou la dernière encore en jeu. Règle maison, à adapter entre vous ; à choisir dans « Mode de jeu » à la création de la partie.</string>
     <string name="end_last_standing">Dernier en jeu · tour %1$d</string>
+    <string name="duel_who_starts">Qui commence ?</string>
+    <string name="duel_draw_hint">Tirage au sort de l\'équipe qui lance la première ; les autres lancers suivent l\'ordre A B B A A B…</string>
+    <string name="duel_draw">🎲 Tirer au sort</string>
+    <string name="duel_or_choose">ou choisissez :</string>
+    <string name="duel_waiting_draw">L\'organisateur tire au sort l\'équipe qui commence…</string>
+    <string name="duel_starts">🎲 %1$s commence !</string>
+    <string name="duel_throw">Lancer %1$d sur %2$d</string>
+    <string name="duel_extra_throw">Tour supplémentaire · lancer %1$d sur %2$d</string>
+    <string name="duel_team_throws">%1$d lancer(s) sur %2$d</string>
+    <string name="duel_team_extra">Tour supplémentaire · %1$d sur %2$d</string>
+    <string name="duel_preview_zero">Aucune quille : 0 point</string>
+    <string name="log_draw">Tirage au sort</string>
+    <string name="log_draw_starter">%1$s commence</string>
+    <string name="duel_winner_line">Victoire %1$d à %2$d</string>
+    <string name="placement_molkkout">Les cinq quilles 6, 4, 12, 10 et 8, dans cet ordre, alignées l\'une derrière l\'autre et espacées d\'une longueur de mölkky ; la première (le 6) à 3,5 m de la ligne de lancer. Une quille renversée est remise debout à sa place.</string>
+    <string name="rules_duel_title">Duel mölkkout (règle officielle)</string>
+    <string name="rules_duel">Un défi rapide à deux joueurs ou deux équipes, sur les cinq quilles du Mölkkout (6, 4, 12, 10, 8) alignées à 3,5 m et remises debout après chaque lancer. Un tirage au sort désigne qui commence, puis l\'ordre est A B B A A B… Chaque équipe lance 3 fois pour un joueur seul, 2 fois chacun à deux, une fois chacun à trois et plus. Décompte habituel, sans objectif de 50 ni élimination : le plus gros total gagne. Égalité : chaque joueur relance une fois, jusqu\'au départage. À choisir dans « Mode de jeu » à la création de la partie.</string>
 </resources>

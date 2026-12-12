@@ -45,4 +45,6 @@
     <string name="ds_mode_classic_summary">Les règles du Mölkky : 50 points exactement, retour à 25 en cas de dépassement.</string>
     <string name="ds_mode_sudden_death">Mort subite</string>
     <string name="ds_mode_sudden_death_summary">Dépasser 50 élimine sur-le-champ.</string>
+    <string name="ds_mode_molkkout">Duel mölkkout</string>
+    <string name="ds_mode_molkkout_summary">À deux, sur cinq quilles : le plus gros total en quelques lancers gagne.</string>
 </resources>

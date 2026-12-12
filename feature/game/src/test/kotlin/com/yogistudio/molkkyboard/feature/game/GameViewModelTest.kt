@@ -16,6 +16,7 @@ import com.yogistudio.molkkyboard.core.data.RoomPlayerRepository
 import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.core.data.memberKey
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
+import com.yogistudio.molkkyboard.core.designsystem.component.MOLKKOUT_FORMATION
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.InputMode
@@ -458,6 +459,56 @@ class GameViewModelTest {
                 vm.awaitState { it.finished }
                 vm.undo()
                 assertEquals(50, (awaitItem() as GameEffect.EliminationCancelled).overshootTarget)
+            }
+        }
+
+    @Test
+    fun `duel molkkout - tirage, lancers alternes, victoire au plus gros total`() =
+        runTest {
+            gameId =
+                games.create(
+                    NewGame(
+                        config = GameConfig.Classic.copy(gameMode = GameModeRef.Molkkout),
+                        matchConfig = MatchConfig(setsToWin = 1),
+                        lineup = listOf(TeamLineup(TeamId("A"), listOf(alice)), TeamLineup(TeamId("B"), listOf(bruno))),
+                        teams =
+                            listOf(
+                                GameTeam(TeamId("A"), "Alice", 0, memberKey = memberKey(listOf(alice))),
+                                GameTeam(TeamId("B"), "Bruno", 1, memberKey = memberKey(listOf(bruno))),
+                            ),
+                        players = listOf(GamePlayer(alice, "Alice"), GamePlayer(bruno, "Bruno")),
+                    ),
+                )
+            val vm = viewModel()
+            backgroundScope.launchCollect(vm)
+            val waiting = vm.awaitState { it.duel != null }
+            assertTrue(waiting.duel!!.awaitingDraw)
+            assertTrue(waiting.duel!!.canDraw)
+            assertEquals(MOLKKOUT_FORMATION, waiting.pinFormation)
+            // Aucun lancer avant le tirage.
+            vm.togglePin(6, true)
+            assertFalse(vm.awaitState { it.selection != Selection.None }.canValidate)
+            vm.togglePin(6, false)
+            vm.gameEffects().test {
+                vm.drawStarter(TeamId("B"))
+                assertEquals(GameEffect.StarterDrawn("Bruno", 1), awaitItem())
+                val started = vm.awaitState { it.duel?.awaitingDraw == false }
+                assertEquals("Bruno", started.currentTeam?.name)
+                assertEquals(1, started.duel!!.throwNumber)
+                assertEquals(3, started.duel!!.throwsPerTeam)
+                // B A A B B A : Bruno 6 + 4 + 0 = 10, Alice 12 + 12 + 2 = 26.
+                listOf(
+                    listOf(6),
+                    listOf(12),
+                    listOf(12),
+                    listOf(4),
+                    listOf(),
+                    listOf(6, 8),
+                ).forEach { play(*it.toIntArray()) }
+                val won = vm.awaitState { it.finished }
+                assertEquals("Alice", won.winnerName)
+                assertNull(won.end?.curve)
+                cancelAndIgnoreRemainingEvents()
             }
         }
 

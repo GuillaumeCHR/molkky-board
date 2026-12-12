@@ -15,6 +15,9 @@ import com.yogistudio.molkkyboard.core.designsystem.theme.MBMotion
 /** Formation de départ officielle, vue du lanceur (rangée du fond en haut). */
 val PIN_FORMATION: List<List<Int>> = listOf(listOf(7, 9, 8), listOf(5, 11, 12, 6), listOf(3, 10, 4), listOf(1, 2))
 
+/** Les cinq quilles du Mölkkout, alignées et vues du lanceur : 6, 4, 12, 10, 8 (montrées côte à côte). */
+val MOLKKOUT_FORMATION: List<List<Int>> = listOf(listOf(6, 4, 12, 10, 8))
+
 /** Hauteur d'une quille par rapport à sa largeur, et décalage vertical entre deux rangées (en hauteur de quille). */
 private const val PIN_RATIO = 1.3f
 private const val ROW_STEP = 0.62f
@@ -29,6 +32,7 @@ private val MAX_PIN = 92.dp
  * @param highlighted quilles mises en avant.
  * @param visible quilles affichées (`null` : toutes) ; les autres gardent leur place, invisibles (placement pas à pas).
  * @param pinModifier modificateur propre à chaque quille (description TalkBack de sa position, par exemple).
+ * @param formation quilles par rangée, du fond vers le lanceur ([PIN_FORMATION] par défaut).
  */
 @Composable
 fun PinGrid(
@@ -39,17 +43,18 @@ fun PinGrid(
     highlighted: Set<Int> = emptySet(),
     visible: Set<Int>? = null,
     pinModifier: (Int) -> Modifier = { Modifier },
+    formation: List<List<Int>> = PIN_FORMATION,
 ) {
     // La grille a sa propre taille : elle est centrée dans la place qu'on lui donne.
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val rows = PIN_FORMATION.size
-        val widest = PIN_FORMATION.maxOf { it.size }
+        val rows = formation.size
+        val widest = formation.maxOf { it.size }
         val byWidth = maxWidth / (1 + (widest - 1) * COLUMN_STEP)
         val byHeight = maxHeight / (PIN_RATIO * (1 + (rows - 1) * ROW_STEP))
         val pin: Dp = minOf(byWidth, byHeight).coerceIn(MIN_PIN, MAX_PIN)
         Layout(
             content = {
-                PIN_FORMATION.flatten().forEach { number ->
+                formation.flatten().forEach { number ->
                     val shown = visible == null || number in visible
                     val appear by animateFloatAsState(
                         if (shown) 1f else 0f,
@@ -82,7 +87,7 @@ fun PinGrid(
             val height = pinHeight + (rows - 1) * stepY
             layout(width, height) {
                 var index = 0
-                PIN_FORMATION.forEachIndexed { row, pins ->
+                formation.forEachIndexed { row, pins ->
                     val rowWidth = pinWidth + (pins.size - 1) * stepX
                     pins.indices.forEach { col ->
                         placeables[index++].place((width - rowWidth) / 2 + col * stepX, row * stepY)

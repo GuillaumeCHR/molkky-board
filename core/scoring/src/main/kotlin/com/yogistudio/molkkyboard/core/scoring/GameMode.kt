@@ -4,6 +4,7 @@ import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.MissPenalty
 import com.yogistudio.molkkyboard.core.model.Overshoot
+import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.isExemptFromMissLimit
 import com.yogistudio.molkkyboard.core.model.targetFor
 
@@ -39,8 +40,26 @@ interface GameMode {
     /** Équipes encore en lice classées entre elles à la fin de la manche (score décroissant par défaut). */
     val ranking: Comparator<TeamState> get() = compareByDescending { it.score }
 
-    /** La configuration convient à ce mode (en plus des contrôles communs du moteur). */
-    fun accepts(config: GameConfig): Boolean = true
+    /** La configuration convient à ce mode pour [teams] équipes (en plus des contrôles communs du moteur). */
+    fun accepts(config: GameConfig, teams: Int): Boolean = true
+
+    /**
+     * Contrôle propre au mode d'un événement de jeu, avant son application (gestion des joueurs interdite, lancer
+     * avant le tirage au sort…) ; nul s'il est accepté.
+     */
+    fun checkEvent(state: SetState, event: PlayEvent): ScoringError? = null
+
+    /** Contrôle propre au mode du résultat d'un lancer (quilles autorisées…), après les contrôles communs. */
+    fun checkResult(result: ThrowResult): ScoringError? = null
+
+    /** Équipe qui lance ensuite, si le mode impose son ordre ; nul = la prochaine équipe en lice. */
+    fun nextTeam(state: SetState): TeamId? = null
+
+    /**
+     * Vainqueur désigné par le mode à la fin d'un tour (lancer ou faute), en plus de la cible atteinte ([hasWon]) ;
+     * nul tant que rien n'est décidé.
+     */
+    fun decidedWinner(state: SetState): TeamId? = null
 
     /** État propre au mode d'une équipe qui entre dans la manche (au départ ou en retard). */
     fun initialState(config: GameConfig): ModeState? = null
@@ -68,7 +87,7 @@ interface GameMode {
  * Modes connus de cette version de l'app. Un mode absent ici rend la partie illisible ([ScoringError.UNKNOWN_MODE]).
  */
 object GameModes {
-    val all: List<GameMode> = listOf(ClassicMode, SuddenDeathMode)
+    val all: List<GameMode> = listOf(ClassicMode, SuddenDeathMode, DuelMolkkoutMode)
 
     val supported: List<GameModeRef> get() = all.map { it.ref }
 

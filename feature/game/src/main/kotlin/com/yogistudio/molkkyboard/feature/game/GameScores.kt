@@ -198,7 +198,7 @@ internal fun ScoreboardSheet(state: GameUiState, onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
-                RoundBadge(state.round)
+                if (state.duel == null) RoundBadge(state.round)
             }
             Spacer(Modifier.size(8.dp))
             var rank = 0
@@ -224,6 +224,7 @@ internal fun ScoreboardSheet(state: GameUiState, onDismiss: () -> Unit) {
                         },
                     members = team.members,
                     avatar = team.avatar,
+                    detail = state.duel?.let { duelTeamDetail(it, team.id) },
                 )
             }
         }

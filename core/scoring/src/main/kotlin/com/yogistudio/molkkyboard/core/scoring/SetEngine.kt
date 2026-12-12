@@ -31,6 +31,7 @@ fun checkInput(state: SetState, event: PlayEvent): ScoringError? {
 /** Applique un événement de jeu. Fonction pure : l'état reçu n'est jamais modifié. */
 fun reduce(state: SetState, event: PlayEvent): Outcome<SetState> {
     if (state.status != SetStatus.IN_PROGRESS) return Outcome.Err(ScoringError.SET_FINISHED)
+    state.mode.checkEvent(state, event)?.let { return Outcome.Err(it) }
     val outcome =
         when (event) {
             is Throw -> applyThrow(state, event)
@@ -48,7 +49,12 @@ fun reduce(state: SetState, event: PlayEvent): Outcome<SetState> {
 private fun applyThrow(state: SetState, event: Throw): Outcome<SetState> {
     state.checkResult(event.result)?.let { return Outcome.Err(it) }
     val thrower = state.currentTeam!!.consumeTurn()
-    return Outcome.Ok(state.settle(state.mode.applyThrow(state, thrower, event.result), thrower.id).nextTurn())
+    return Outcome.Ok(
+        state
+            .settle(state.mode.applyThrow(state, thrower, event.result), thrower.id)
+            .decide()
+            .nextTurn(),
+    )
 }
 
 /**
@@ -80,7 +86,7 @@ private fun applyFault(state: SetState, event: Fault): Outcome<SetState> {
         if (by !in current.players) return Outcome.Err(ScoringError.UNKNOWN_PLAYER)
     }
     val penalized = state.mode.afterFault(state.config, current.consumeTurn(), event.kind)
-    return Outcome.Ok(state.withFault(penalized).nextTurn())
+    return Outcome.Ok(state.withFault(penalized).decide().nextTurn())
 }
 
 private fun applyWrongTeam(state: SetState, event: WrongTeam): Outcome<SetState> {
@@ -201,6 +207,12 @@ private fun SetState.reachTarget(id: TeamId): SetState =
         }
     }
 
+/** Fin de manche décidée par le mode (duel mölkkout : fin des lancers sans égalité). */
+private fun SetState.decide(): SetState {
+    if (status != SetStatus.IN_PROGRESS) return this
+    return mode.decidedWinner(this)?.let { finish(listOf(it)) } ?: this
+}
+
 /** S'il ne reste qu'une équipe en lice, elle prend la place suivante et la manche se termine. */
 private fun SetState.finishIfOneLeft(): SetState {
     val active = teams.filter { it.active }
@@ -233,6 +245,7 @@ private fun SetState.finish(leaders: List<TeamId>): SetState {
  */
 private fun SetState.nextTurn(): SetState {
     if (status != SetStatus.IN_PROGRESS) return this
+    mode.nextTeam(this)?.let { return copy(turn = it) }
     val from = teams.indexOfFirst { it.id == turn }
     val next = (1..teams.size).map { teams[(from + it) % teams.size] }.first { it.active }
     val moved = copy(turn = next.id)

@@ -131,6 +131,7 @@ private val PARTS =
             R.string.rules_part_modes,
             listOf(
                 RuleItem(R.string.rules_sudden_death_title, R.string.rules_sudden_death, key = "> 50 ✗"),
+                RuleItem(R.string.rules_duel_title, R.string.rules_duel, key = "6 4 12 10 8") { MolkkoutPlacement() },
             ),
         ),
         RulePart(

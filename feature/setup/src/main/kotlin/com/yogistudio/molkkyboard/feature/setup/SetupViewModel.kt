@@ -487,7 +487,8 @@ class SetupViewModel
                 config = config,
                 matchConfig =
                     when {
-                        setsToWin <= 1 -> MatchConfig(setsToWin = 1)
+                        // Le duel mölkkout se joue en une manche.
+                        setsToWin <= 1 || gameMode == GameModeRef.Molkkout -> MatchConfig(setsToWin = 1)
 
                         // Tournoi IMO : alternance simple, sans Mölkkout.
                         // Sinon : belle aux points, Mölkkout en cas d'égalité.

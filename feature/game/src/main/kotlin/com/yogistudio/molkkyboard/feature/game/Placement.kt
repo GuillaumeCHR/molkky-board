@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.yogistudio.molkkyboard.core.designsystem.component.MBDragHandle
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
+import com.yogistudio.molkkyboard.core.designsystem.component.MOLKKOUT_FORMATION
 import com.yogistudio.molkkyboard.core.designsystem.component.PIN_FORMATION
 import com.yogistudio.molkkyboard.core.designsystem.component.PinGrid
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
@@ -102,7 +103,7 @@ private fun android.content.Context.placementLabel(pin: Int): String {
 /** Placement en surimpression pendant une partie (bouton « Quilles »), sans quitter la saisie. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun PlacementSheet(onDismiss: () -> Unit) {
+internal fun PlacementSheet(onDismiss: () -> Unit, molkkout: Boolean = false) {
     ModalBottomSheet(
         dragHandle = { MBDragHandle() },
         onDismissRequest = onDismiss,
@@ -121,10 +122,28 @@ internal fun PlacementSheet(onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.semantics { heading() },
             )
-            PlacementGuide()
+            if (molkkout) MolkkoutPlacement() else PlacementGuide()
         }
     }
 }
+
+/** Duel mölkkout : les cinq quilles 6, 4, 12, 10, 8 alignées, la première à 3,5 m de la ligne de lancer. */
+@Composable
+internal fun MolkkoutPlacement(modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(MBDimens.SmallGap)) {
+        Text(stringResource(R.string.placement_molkkout), style = MaterialTheme.typography.bodyLarge)
+        Box(Modifier.fillMaxWidth().height(MOLKKOUT_HEIGHT)) {
+            PinGrid(
+                knocked = emptySet(),
+                onToggle = { _, _ -> },
+                formation = MOLKKOUT_FORMATION,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+private val MOLKKOUT_HEIGHT = 120.dp
 
 /** Placement en écran plein (raccourci de l'icône « Placer les quilles »). */
 @Composable

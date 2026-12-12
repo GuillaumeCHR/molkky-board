@@ -707,6 +707,11 @@ private fun RulesSection(state: SetupUiState, actions: SetupActions, onEditPlayf
         FormatSection(state, actions)
         return
     }
+    if (state.gameMode == GameModeRef.Molkkout) {
+        // Règles officielles du Mölkkout, sans option ni match : une seule manche.
+        Hint(R.string.setup_molkkout_hint)
+        return
+    }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         RulesMode.entries.forEachIndexed { index, mode ->
             SegmentedButton(

@@ -15,5 +15,6 @@ fun gameModeLabel(id: String): GameModeLabel? =
     when (id) {
         "classic" -> GameModeLabel(R.string.ds_mode_classic, R.string.ds_mode_classic_summary, houseRule = false)
         "sudden-death" -> GameModeLabel(R.string.ds_mode_sudden_death, R.string.ds_mode_sudden_death_summary, true)
+        "molkkout" -> GameModeLabel(R.string.ds_mode_molkkout, R.string.ds_mode_molkkout_summary, houseRule = false)
         else -> null
     }

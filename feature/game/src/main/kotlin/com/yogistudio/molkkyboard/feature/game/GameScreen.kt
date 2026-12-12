@@ -163,8 +163,12 @@ data class GameActions(
     val onInvite: (() -> Unit)? = null,
     /** Invité : quitter la partie partagée (elle reste consultable sur ce téléphone). */
     val onLeaveSharing: () -> Unit = {},
+    /** Duel mölkkout : équipe qui commence, choisie (ou `null` : tirée au sort). */
+    val onDraw: (TeamId?) -> Unit = {},
 )
 
+// Une branche par effet de jeu (animation, vibration, son) : les éclater rendrait le fil moins lisible.
+@Suppress("CyclomaticComplexMethod")
 @Composable
 fun GameScreen(
     onBack: () -> Unit,
@@ -190,6 +194,7 @@ fun GameScreen(
     var flight by remember { mutableStateOf<ThrowFlightShow?>(null) }
     var elimination by remember { mutableStateOf<EliminationShow?>(null) }
     var victory by remember { mutableStateOf<VictoryShow?>(null) }
+    var starter by remember { mutableStateOf<StarterShow?>(null) }
     val voice = state.voice
     val announcer = rememberVoiceAnnouncer(voice.enabled)
     val currentAnnouncer by rememberUpdatedState(announcer)
@@ -291,6 +296,11 @@ fun GameScreen(
                     }
                 }
 
+                is GameEffect.StarterDrawn -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    starter = StarterShow(effect.name, effect.colorIndex, ++animationKey)
+                }
+
                 is GameEffect.OpenGame -> {
                     onOpenGame(effect.gameId)
                 }
@@ -330,6 +340,7 @@ fun GameScreen(
                 onStartPlaying = viewModel::startPlaying,
                 onInvite = onInvite,
                 onLeaveSharing = onLeaveSharing,
+                onDraw = viewModel::drawStarter,
             ),
         logMessage = logMessage,
         connection = connection,
@@ -344,6 +355,8 @@ fun GameScreen(
         onEliminationDone = { elimination = null },
         victory = victory,
         onVictoryDone = { victory = null },
+        starter = starter,
+        onStarterDone = { starter = null },
     )
 }
 
@@ -422,6 +435,8 @@ fun GameContent(
     playersOpen: Boolean = false,
     logMessage: String? = null,
     connection: ConnectionBadge? = null,
+    starter: StarterShow? = null,
+    onStarterDone: () -> Unit = {},
 ) {
     var showScoreboard by rememberSaveable { mutableStateOf(scoreboardOpen) }
     var showLog by rememberSaveable { mutableStateOf(logOpen) }
@@ -472,6 +487,7 @@ fun GameContent(
                 )
             }
             EliminationOverlay(elimination, onEliminationDone)
+            StarterOverlay(starter, onStarterDone)
             if (twelve == null) VictoryOverlay(victory, onVictoryDone)
             if (twelve == null && elimination == null &&
                 !state.readyCard
@@ -531,13 +547,17 @@ private fun GameBody(
     input: @Composable (Modifier) -> Unit,
     modifier: Modifier,
 ) {
+    // Duel avant le tirage au sort : personne n'est encore au tour.
+    val drawing = state.duel?.awaitingDraw == true
     BoxWithConstraints(modifier) {
         if (maxWidth >= MBDimens.TwoPaneMinWidth && maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     ScoresStrip(state, onOpen = onOpenScoreboard)
-                    ActiveCard(state)
-                    PreviewLine(state, actions)
+                    if (!drawing) {
+                        ActiveCard(state)
+                        PreviewLine(state, actions)
+                    }
                 }
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     input(Modifier.weight(1f))
@@ -547,8 +567,10 @@ private fun GameBody(
         } else {
             Column(Modifier.fillMaxSize()) {
                 ScoresStrip(state, onOpen = onOpenScoreboard)
-                ActiveCard(state)
-                PreviewLine(state, actions)
+                if (!drawing) {
+                    ActiveCard(state)
+                    PreviewLine(state, actions)
+                }
                 input(Modifier.weight(1f))
                 ActionButtons(state, actions, anchors)
             }
@@ -564,6 +586,11 @@ private fun InputArea(
     modifier: Modifier,
     flying: Set<Int> = emptySet(),
 ) {
+    val duel = state.duel
+    if (duel?.awaitingDraw == true) {
+        DuelDrawCard(state, actions.onDraw, modifier)
+        return
+    }
     Box(modifier.padding(horizontal = MBDimens.ScreenPadding), contentAlignment = Alignment.Center) {
         when (state.inputMode) {
             InputMode.PINS -> {
@@ -573,6 +600,7 @@ private fun InputArea(
                     enabled = !state.finished,
                     visible = if (flying.isEmpty()) null else ALL_PINS - flying,
                     modifier = Modifier.fillMaxSize(),
+                    formation = state.pinFormation,
                 )
             }
 
@@ -581,6 +609,7 @@ private fun InputArea(
                     QuickPad(
                         selected = (state.selection as? Selection.Quick)?.value,
                         onSelect = actions.onQuick,
+                        allowed = state.quickValues,
                     )
                 }
             }
@@ -633,10 +662,13 @@ private fun GameTopBar(
                     menu = false
                     onOpenLog()
                 })
-                DropdownMenuItem(text = { Text(stringResource(R.string.game_menu_players)) }, onClick = {
-                    menu = false
-                    onOpenPlayers()
-                })
+                // Pas de gestion des joueurs pendant un duel mölkkout (`RULES_MODES.md` § 2).
+                if (state.duel == null) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.game_menu_players)) }, onClick = {
+                        menu = false
+                        onOpenPlayers()
+                    })
+                }
                 DropdownMenuItem(text = { Text(stringResource(R.string.game_menu_rules)) }, onClick = {
                     menu = false
                     onOpenRules()
@@ -722,7 +754,7 @@ private fun ActiveCard(state: GameUiState) {
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    RoundBadge(state.round)
+                    if (state.duel == null) RoundBadge(state.round)
                 }
                 val player = state.currentPlayerName
                 if (player != null && player != team.name) {
@@ -732,11 +764,20 @@ private fun ActiveCard(state: GameUiState) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                MissIndicator(
-                    team.misses.coerceAtMost(state.missLimit),
-                    limit = state.missLimit,
-                    warning = state.missWarning,
-                )
+                val duel = state.duel
+                if (duel != null) {
+                    Text(
+                        duelThrowText(duel),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                } else {
+                    MissIndicator(
+                        team.misses.coerceAtMost(state.missLimit),
+                        limit = state.missLimit,
+                        warning = state.missWarning,
+                    )
+                }
                 // « Dernière chance : encore un raté = éliminé » (ou « = retour à 0 ») : la sanction qui attend.
                 state.missPenalty?.let { penalty ->
                     WarningBanner(
@@ -791,7 +832,11 @@ private fun previewText(state: GameUiState): String {
         }
 
         PreviewKind.MISS -> {
-            stringResource(R.string.game_preview_miss, preview.misses, state.missLimit)
+            if (state.duel != null) {
+                stringResource(R.string.duel_preview_zero)
+            } else {
+                stringResource(R.string.game_preview_miss, preview.misses, state.missLimit)
+            }
         }
 
         PreviewKind.ELIMINATION -> {
@@ -898,7 +943,7 @@ private fun ActionButtons(state: GameUiState, actions: GameActions, anchors: Gui
             onClick = actions.onMiss,
             kind = if (missSelected) BigActionKind.Miss else BigActionKind.Secondary,
             icon = MBIcons.Cross,
-            enabled = !state.finished,
+            enabled = !state.finished && state.duel?.awaitingDraw != true,
             modifier = Modifier.weight(1f),
         )
         BigActionButton(

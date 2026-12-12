@@ -59,18 +59,19 @@ fun ScoreboardRow(
     members: List<String> = emptyList(),
     /** Emblème au trait du joueur ou de l'équipe (clé de `LineEmblems`) ; l'initiale s'il manque. */
     avatar: String? = null,
+    /**
+     * Ligne propre au mode de jeu (« 2 lancers sur 3 », « 2 vies »…) : elle remplace « reste N » et les ratés, qui
+     * n'ont pas de sens hors du mode classique.
+     */
+    detail: String? = null,
 ) {
     var expanded by rememberSaveable(name) { mutableStateOf(false) }
     val out = status != null
+    // Sous le nom : le statut (éliminé, parti), la ligne du mode, ou ce qu'il reste à marquer.
+    val subtitle = status ?: detail ?: stringResource(R.string.ds_remaining, remaining)
     val background = if (active) MolkkyBoardTheme.colors.saffron.copy(alpha = ACTIVE_ALPHA) else Color.Transparent
-    val description =
-        listOfNotNull(
-            rank?.let { stringResource(R.string.ds_rank, it) },
-            stringResource(R.string.ds_player_score, name, score),
-            if (out) status else stringResource(R.string.ds_remaining, remaining),
-            stringResource(R.string.ds_misses, misses, missLimit),
-            if (active) stringResource(R.string.ds_player_active, name) else null,
-        ).joinToString(", ")
+    val missesText = if (detail == null) stringResource(R.string.ds_misses, misses, missLimit) else null
+    val description = rowDescription(rank, name, score, listOfNotNull(subtitle, missesText), active)
     Column(
         modifier
             .fillMaxWidth()
@@ -105,11 +106,15 @@ fun ScoreboardRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    status ?: stringResource(R.string.ds_remaining, remaining),
+                    subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (out) MolkkyBoardTheme.colors.coralText else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                MissIndicator(misses.coerceAtMost(missLimit), limit = missLimit, dotSize = 10.dp)
+                if (missesText !=
+                    null
+                ) {
+                    MissIndicator(misses.coerceAtMost(missLimit), limit = missLimit, dotSize = 10.dp)
+                }
             }
             Text(score.toString(), style = MolkkyBoardTheme.typography.scoreLarge, maxLines = 1, softWrap = false)
         }
@@ -130,3 +135,13 @@ private const val ACTIVE_ALPHA = 0.32f
 private const val OUT_ALPHA = 0.55f
 
 private val AVATAR_SIZE = 36.dp
+
+/** Ce que TalkBack lit pour une ligne : rang, nom et score, détails, joueur au tour. */
+@Composable
+private fun rowDescription(rank: Int?, name: String, score: Int, details: List<String>, active: Boolean): String =
+    (
+        listOfNotNull(rank?.let { stringResource(R.string.ds_rank, it) }) +
+            stringResource(R.string.ds_player_score, name, score) +
+            details +
+            listOfNotNull(if (active) stringResource(R.string.ds_player_active, name) else null)
+    ).joinToString(", ")

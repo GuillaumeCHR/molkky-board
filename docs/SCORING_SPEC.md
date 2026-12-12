@@ -551,7 +551,7 @@ toute partie), avec deux ajouts au socle : le mode choisit l'équipe qui lance e
 l'alternance simple) et les quilles autorisées ({4, 6, 8, 10, 12}). ⚠ Choix technique : le Mölkkout de fin de match
 garde son moteur et sa table actuels (§ 11) ; il pourra passer sur ce mode plus tard.
 
-Configuration : exactement 2 équipes ; options de règles ignorées. État par équipe : total et lancers faits.
+Configuration : exactement 2 équipes, règles officielles sans option (`INVALID_CONFIG` sinon). État par équipe : total et lancers faits.
 Le premier événement doit être un tirage `Draw(Starter)` ; un lancer avant le tirage est refusé (`INVALID_EVENT`).
 
 | # | Cas | Attendu |
@@ -564,9 +564,9 @@ Le premier événement doit être un tirage `Draw(Starter)` ; un lancer avant le
 | U6 | lancer `{7}` ; pavé rapide 7 ; pavé rapide « 3 » | `INVALID_PIN` ; `INVALID_POINTS` ; accepté (3 quilles) ⚠ le pavé ne distingue pas 4 = « la quille 4 » de 4 = « quatre quilles » : la valeur saisie est les points, ce qui suffit |
 | U7 | totaux 20–14 après les 6 lancers | A gagne ; classement A, B |
 | U8 | totaux 18–18 | tour supplémentaire (1 lancer par joueur, même alternance), comparé à la fin du tour, répété tant que l'égalité dure |
-| U9 | correction d'un lancer qui supprime l'égalité de U8 | le tour supplémentaire disparaît, le vainqueur est désigné à la fin des lancers réglementaires |
-| U10 | `AddPlayer`, `RemovePlayer`, `Reorder` | `INVALID_EVENT` |
-| U11 | fautes (mordu…) | lancer perdu à 0 point, sans autre effet |
+| U9 | correction d'un lancer qui supprime l'égalité de U8, avant tout lancer supplémentaire | le vainqueur est désigné à la fin des lancers réglementaires ; si un lancer du tour supplémentaire est déjà joué, la correction est refusée (`CORRECTION_INVALIDATES_LOG`, comme § 8 U8) : on supprime d'abord ce lancer |
+| U10 | `AddPlayer`, `RemovePlayer`, `Reorder`, `WrongTeam` | `INVALID_EVENT` |
+| U11 | fautes (mordu…) | lancer perdu à 0 point, sans autre effet ; une faute sur le dernier lancer décide aussi du duel |
 
 ## 22. Killer (`Z`, mode `killer` v1, `RULES_MODES.md` § 3)
 

@@ -17,5 +17,11 @@ data class GameModeRef(
 
         /** Mort subite : dépasser la cible élimine (`RULES_MODES.md` § 1). */
         val SuddenDeath = GameModeRef("sudden-death")
+
+        /** Duel mölkkout : deux équipes, cinq quilles, quelques lancers (`RULES_MODES.md` § 2). */
+        val Molkkout = GameModeRef("molkkout")
+
+        /** Killer : une quille et des vies par participant (`RULES_MODES.md` § 3). */
+        val Killer = GameModeRef("killer")
     }
 }

@@ -45,6 +45,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
 import com.yogistudio.molkkyboard.core.designsystem.component.FitToScreen
 import com.yogistudio.molkkyboard.core.designsystem.component.MBDragHandle
+import com.yogistudio.molkkyboard.core.designsystem.component.PIN_FORMATION
 import com.yogistudio.molkkyboard.core.designsystem.component.PinGrid
 import com.yogistudio.molkkyboard.core.designsystem.component.QuickPad
 import com.yogistudio.molkkyboard.core.designsystem.component.RoundBadge
@@ -91,6 +92,8 @@ internal fun LogSheet(
                 },
                 onCancel = { editing = null },
                 onDelete = { deleting = item },
+                formation = state.pinFormation,
+                quickValues = state.quickValues,
             )
         }
     }
@@ -269,6 +272,7 @@ private fun lineTitle(item: LogItemUi): String {
         LogKind.LEFT -> stringResource(R.string.log_left, player.orEmpty())
         LogKind.REORDER -> stringResource(R.string.log_reorder)
         LogKind.ABANDON -> stringResource(R.string.log_abandon)
+        LogKind.DRAW -> stringResource(R.string.log_draw)
         else -> if (player != null && team != null && player != team) "$team · $player" else team ?: player.orEmpty()
     }
 }
@@ -279,6 +283,7 @@ private fun lineDetail(item: LogItemUi): String =
         LogKind.THROW -> throwDetail(item)
         LogKind.FAULT -> stringResource(R.string.log_fault, faultLabel(item.faultKind))
         LogKind.WRONG_TEAM -> stringResource(R.string.log_wrong_team)
+        LogKind.DRAW -> stringResource(R.string.log_draw_starter, item.teamName.orEmpty())
         else -> ""
     }
 
@@ -398,6 +403,8 @@ private fun ThrowEditor(
     onSave: (ThrowResult) -> Unit,
     onCancel: () -> Unit,
     onDelete: () -> Unit,
+    formation: List<List<Int>> = PIN_FORMATION,
+    quickValues: Set<Int>? = null,
 ) {
     var draft by remember(item.id) { mutableStateOf(ThrowDraft.of(item.result)) }
     val chosen = draft.result
@@ -419,7 +426,7 @@ private fun ThrowEditor(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        EditorInput(draft, onChange = { draft = it })
+        EditorInput(draft, formation, quickValues, onChange = { draft = it })
         Row(horizontalArrangement = Arrangement.spacedBy(MBDimens.Gap)) {
             BigActionButton(
                 text = stringResource(R.string.game_miss),
@@ -450,7 +457,12 @@ private fun ThrowEditor(
 
 /** Bascule Quilles / Rapide, puis la grille ou le pavé. */
 @Composable
-private fun EditorInput(draft: ThrowDraft, onChange: (ThrowDraft) -> Unit) {
+private fun EditorInput(
+    draft: ThrowDraft,
+    formation: List<List<Int>>,
+    quickValues: Set<Int>?,
+    onChange: (ThrowDraft) -> Unit,
+) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         InputMode.entries.forEachIndexed { index, entry ->
             SegmentedButton(
@@ -481,6 +493,7 @@ private fun EditorInput(draft: ThrowDraft, onChange: (ThrowDraft) -> Unit) {
                     knocked = if (draft.miss) emptySet() else draft.pins,
                     onToggle = { pin, knocked -> onChange(draft.withPin(pin, knocked)) },
                     modifier = Modifier.matchParentSize(),
+                    formation = formation,
                 )
             }
 
@@ -489,6 +502,7 @@ private fun EditorInput(draft: ThrowDraft, onChange: (ThrowDraft) -> Unit) {
                     QuickPad(
                         selected = if (draft.miss) null else draft.quick,
                         onSelect = { onChange(draft.withQuick(it)) },
+                        allowed = quickValues,
                     )
                 }
             }

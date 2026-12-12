@@ -171,19 +171,35 @@ private fun EndHeadline(state: GameUiState, end: EndUi?) {
         textAlign = TextAlign.Center,
         modifier = Modifier.semantics { heading() },
     )
-    if (winner != null && end.winnerThrows > 0) {
-        Text(
-            // Gagner en restant seul en jeu (les autres éliminés) n'est pas atteindre la cible.
-            if (winner.remaining == 0) {
-                stringResource(R.string.end_key_figure_target, state.target, end.winnerThrows, state.round)
-            } else {
-                stringResource(R.string.end_last_standing, state.round)
-            },
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+    keyFigure(state, end)?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
     if (end?.perfect == true) Pill(stringResource(R.string.victory_perfect))
     if (end?.newRecord == true) Pill(stringResource(R.string.victory_new_record))
+}
+
+/** Chiffre clé sous le titre : « 50 en 12 lancers · tour 6 », « Dernier en jeu », ou le score d'un duel. */
+@Composable
+private fun keyFigure(state: GameUiState, end: EndUi?): String? {
+    val winner = end?.winner ?: return null
+    val runnerUp = state.ranking.getOrNull(1)
+    return when {
+        // Duel mölkkout : ni cible ni tours, le score final suffit.
+        state.duel != null && runnerUp != null -> {
+            stringResource(R.string.duel_winner_line, winner.score, runnerUp.score)
+        }
+
+        end.winnerThrows == 0 -> {
+            null
+        }
+
+        // Gagner en restant seul en jeu (les autres éliminés) n'est pas atteindre la cible.
+        winner.remaining == 0 -> {
+            stringResource(R.string.end_key_figure_target, state.target, end.winnerThrows, state.round)
+        }
+
+        else -> {
+            stringResource(R.string.end_last_standing, state.round)
+        }
+    }
 }
 
 @Composable

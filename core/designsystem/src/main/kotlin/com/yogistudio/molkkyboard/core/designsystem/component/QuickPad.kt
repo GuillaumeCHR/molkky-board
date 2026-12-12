@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -40,24 +41,31 @@ import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 /** Touches plus larges que hautes : le pavé laisse la place aux boutons Raté et Valider. */
 private const val KEY_RATIO = 1.4f
 
+/** Touche impossible dans le mode de jeu : estompée et inactive. */
+private const val DISABLED_ALPHA = 0.3f
+
 private val PAD_ROWS = listOf(listOf(1, 2, 3, 4), listOf(5, 6, 7, 8), listOf(9, 10, 11, 12))
 
 /**
  * Pavé de saisie rapide : 13 gros boutons (0 à 12) dans le style des quilles. Le joueur saisit directement les
  * points de son lancer : il les a comptés lui-même (une quille seule = son numéro, plusieurs = leur nombre).
  * Rien n'est enregistré ici : la sélection attend « Valider ».
+ *
+ * @param allowed valeurs possibles dans le mode de jeu (`null` : toutes) ; les autres touches sont désactivées.
  */
 @Composable
 fun QuickPad(
     selected: Int?,
     onSelect: (Int?) -> Unit,
     modifier: Modifier = Modifier,
+    allowed: Set<Int>? = null,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(MBDimens.SmallGap)) {
         PAD_ROWS.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(MBDimens.SmallGap)) {
                 row.forEach { value ->
-                    PadKey(value, selected == value, onSelect, Modifier.weight(1f))
+                    val enabled = allowed?.contains(value) ?: true
+                    PadKey(value, selected == value, onSelect, Modifier.weight(1f), enabled = enabled)
                 }
             }
         }
@@ -72,6 +80,7 @@ private fun PadKey(
     onSelect: (Int?) -> Unit,
     modifier: Modifier,
     wide: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val colors = MolkkyBoardTheme.colors
     val haptic = LocalHapticFeedback.current
@@ -96,8 +105,10 @@ private fun PadKey(
             haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
             onSelect(if (isSelected) null else value)
         },
+        enabled = enabled,
         modifier =
             modifier
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .heightIn(min = MBDimens.MinTouch)
                 .then(if (wide) Modifier else Modifier.aspectRatio(KEY_RATIO))
                 .scale(scale)

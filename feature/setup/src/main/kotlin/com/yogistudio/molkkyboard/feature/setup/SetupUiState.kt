@@ -140,6 +140,10 @@ data class SetupUiState(
     val config: GameConfig
         get() =
             when {
+                gameMode == GameModeRef.Molkkout -> {
+                    GameConfig.Classic.copy(gameMode = GameModeRef.Molkkout)
+                }
+
                 gameMode == GameModeRef.SuddenDeath -> {
                     val base = if (imo) GameConfig.ImoTournament else GameConfig.Classic
                     base.copy(gameMode = GameModeRef.SuddenDeath, missLimit = suddenDeathMisses)
@@ -176,9 +180,15 @@ data class SetupUiState(
                     ?.name
             }
 
+    /** Joueurs ou équipes possibles dans le mode choisi : exactement deux en duel mölkkout. */
+    val maxUnits: Int get() = if (gameMode == GameModeRef.Molkkout) MIN_PLAYERS else Int.MAX_VALUE
+
+    /** Trop de joueurs ou d'équipes pour le mode choisi. */
+    val tooManyUnits: Boolean get() = units.size > maxUnits
+
     val canStart: Boolean
         get() =
-            units.size >= MIN_PLAYERS && !creating && units.all { it.name.isNotBlank() } &&
+            units.size >= MIN_PLAYERS && !tooManyUnits && !creating && units.all { it.name.isNotBlank() } &&
                 duplicateTeamName == null
     val canAdd: Boolean get() = draftName.isNotBlank()
 
