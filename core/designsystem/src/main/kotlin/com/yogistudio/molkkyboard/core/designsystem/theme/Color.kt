@@ -185,8 +185,9 @@ internal val DarkColorScheme: ColorScheme =
         onPrimaryContainer = Color(0xFFCFE3D6),
         secondary = NordicPalette.SaffronMuted,
         onSecondary = NordicPalette.Ink,
-        secondaryContainer = Color(0xFF5A4010),
-        onSecondaryContainer = Color(0xFFFBE3BC),
+        // Sélection (cartes, sélecteurs) : le vert de la marque. Un safran assombri vire au brun sur ces fonds verts.
+        secondaryContainer = NordicPalette.Forest,
+        onSecondaryContainer = NordicPalette.NightInk,
         tertiary = NordicPalette.CoralMuted,
         onTertiary = NordicPalette.Ink,
         tertiaryContainer = Color(0xFF6B2418),

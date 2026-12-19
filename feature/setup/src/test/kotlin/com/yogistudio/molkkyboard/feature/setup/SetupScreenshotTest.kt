@@ -1,5 +1,7 @@
 package com.yogistudio.molkkyboard.feature.setup
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -36,8 +38,17 @@ class SetupScreenshotTest {
             SetupPlayer(PlayerId(name), name, i, PLAYER_AVATARS[i])
         }
 
-    private fun capture(name: String, state: SetupUiState) {
-        compose.setContent { MolkkyBoardTheme(reducedMotion = true) { SetupContent(state, SetupActions()) } }
+    private fun capture(name: String, state: SetupUiState, dark: Boolean = false) {
+        compose.setContent {
+            MolkkyBoardTheme(darkTheme = dark, reducedMotion = true) {
+                // En sombre, le fond de l'app : sans lui, les textes clairs seraient sur du blanc.
+                if (dark) {
+                    Surface(color = MaterialTheme.colorScheme.background) { SetupContent(state, SetupActions()) }
+                } else {
+                    SetupContent(state, SetupActions())
+                }
+            }
+        }
         compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
         compose.onRoot().assertAccessible()
     }
@@ -106,6 +117,14 @@ class SetupScreenshotTest {
         capture(
             "creation_killer",
             SetupUiState(players = players.take(3), gameMode = GameModeRef.Killer),
+        )
+
+    @Test
+    fun killerSombre() =
+        capture(
+            "creation_killer_sombre",
+            SetupUiState(players = players.take(3), gameMode = GameModeRef.Killer),
+            dark = true,
         )
 
     @Test
