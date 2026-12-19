@@ -16,6 +16,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 
 /** Bouton de lancement, toujours visible en bas : évident dès deux joueurs, avec la raison s'il est désactivé. */
 @Composable
@@ -34,7 +35,15 @@ internal fun LaunchFooter(state: SetupUiState, actions: SetupActions) {
             )
         } else if (state.tooManyUnits) {
             Text(
-                stringResource(R.string.setup_molkkout_two),
+                stringResource(
+                    if (state.gameMode ==
+                        GameModeRef.Killer
+                    ) {
+                        R.string.setup_killer_twelve
+                    } else {
+                        R.string.setup_molkkout_two
+                    },
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MolkkyBoardTheme.colors.coralText,
             )

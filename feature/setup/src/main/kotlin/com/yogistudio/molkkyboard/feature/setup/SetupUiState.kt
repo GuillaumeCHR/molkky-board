@@ -5,12 +5,14 @@ import com.yogistudio.molkkyboard.core.data.PlayerProfile
 import com.yogistudio.molkkyboard.core.designsystem.icon.PLAYER_AVATARS
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
+import com.yogistudio.molkkyboard.core.model.KillerOptions
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamLineup
 import com.yogistudio.molkkyboard.core.model.TeamOverride
 import com.yogistudio.molkkyboard.core.model.nameKey
+import com.yogistudio.molkkyboard.core.scoring.KillerMode
 
 /** Partie en solo (chacun pour soi) ou en équipes nommées. */
 enum class PlayMode { SOLO, TEAMS }
@@ -88,6 +90,8 @@ data class SetupUiState(
     val gameMode: GameModeRef = GameModeRef.Classic,
     /** Mort subite : ratés de suite avant élimination (1 à 3). */
     val suddenDeathMisses: Int = 3,
+    /** Killer : vies et « se blesser ». */
+    val killer: KillerOptions = KillerOptions(),
     /** Mode choisi pour cette partie ; Officiel par défaut (`RULES.md` § 8.1). */
     val mode: RulesMode = RulesMode.OFFICIAL,
     /** Mode Officiel : règlement de tournoi IMO. */
@@ -144,6 +148,10 @@ data class SetupUiState(
                     GameConfig.Classic.copy(gameMode = GameModeRef.Molkkout)
                 }
 
+                gameMode == GameModeRef.Killer -> {
+                    GameConfig.Classic.copy(gameMode = GameModeRef.Killer, killer = killer)
+                }
+
                 gameMode == GameModeRef.SuddenDeath -> {
                     val base = if (imo) GameConfig.ImoTournament else GameConfig.Classic
                     base.copy(gameMode = GameModeRef.SuddenDeath, missLimit = suddenDeathMisses)
@@ -180,8 +188,17 @@ data class SetupUiState(
                     ?.name
             }
 
-    /** Joueurs ou équipes possibles dans le mode choisi : exactement deux en duel mölkkout. */
-    val maxUnits: Int get() = if (gameMode == GameModeRef.Molkkout) MIN_PLAYERS else Int.MAX_VALUE
+    /** Joueurs ou équipes possibles dans le mode choisi : deux en duel mölkkout, une quille chacun en Killer. */
+    val maxUnits: Int
+        get() =
+            when (gameMode) {
+                GameModeRef.Molkkout -> MIN_PLAYERS
+                GameModeRef.Killer -> KillerMode.maxTeams
+                else -> Int.MAX_VALUE
+            }
+
+    /** Le mode se joue toujours en une manche (duel mölkkout, Killer) : pas de match. */
+    val singleSetOnly: Boolean get() = gameMode == GameModeRef.Molkkout || gameMode == GameModeRef.Killer
 
     /** Trop de joueurs ou d'équipes pour le mode choisi. */
     val tooManyUnits: Boolean get() = units.size > maxUnits

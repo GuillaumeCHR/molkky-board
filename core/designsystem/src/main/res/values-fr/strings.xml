@@ -47,4 +47,11 @@
     <string name="ds_mode_sudden_death_summary">Dépasser 50 élimine sur-le-champ.</string>
     <string name="ds_mode_molkkout">Duel mölkkout</string>
     <string name="ds_mode_molkkout_summary">À deux, sur cinq quilles : le plus gros total en quelques lancers gagne.</string>
+    <string name="ds_mode_killer">Killer</string>
+    <string name="ds_mode_killer_summary">Une quille et des vies chacun : faites tomber votre quille, puis visez celles des autres.</string>
+    <string name="ds_pin_owner">%1$s, quille de %2$s</string>
+    <plurals name="ds_lives">
+        <item quantity="one">%1$d vie sur %2$d</item>
+        <item quantity="other">%1$d vies sur %2$d</item>
+    </plurals>
 </resources>

@@ -35,7 +35,7 @@ internal fun start(config: GameConfig, teams: List<TeamLineup>, mode: GameMode):
             TeamState(
                 id = it.id,
                 players = it.players,
-                score = config.startScoreFor(it.id),
+                score = mode.initialScore(config, it.id),
                 modeState = mode.initialState(config),
             )
         }

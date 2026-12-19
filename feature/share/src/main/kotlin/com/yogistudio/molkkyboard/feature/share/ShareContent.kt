@@ -50,6 +50,8 @@ data class ShareContent(
     val round: Int,
     val playedAt: Long,
     val place: String?,
+    /** Le vainqueur a atteint la cible ; sinon il est resté seul en jeu, ou le mode n'a pas de cible. */
+    val reachedTarget: Boolean = true,
     val photo: ImageBitmap? = null,
 )
 
@@ -108,10 +110,18 @@ fun GameSnapshot.shareContent(
         moment = moment,
         teams = teams,
         hero = teams.firstOrNull { it.id == moment.team },
-        target = config.targetFor(moment.team),
+        // Sans cible (Killer, duel mölkkout), les jauges se mesurent au meilleur score.
+        target =
+            if (state.mode.hasScoreCurve) {
+                config.targetFor(moment.team)
+            } else {
+                teams.maxOf { it.score }.coerceAtLeast(1)
+            },
         throws = victory?.throws ?: 0,
         round = victory?.round ?: state.round,
         playedAt = createdAt,
         place = place,
+        reachedTarget =
+            state.mode.hasScoreCurve && state.winner?.let { state.team(it)?.score == config.targetFor(it) } != false,
     )
 }

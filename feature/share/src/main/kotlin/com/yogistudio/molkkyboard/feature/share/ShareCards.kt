@@ -119,13 +119,37 @@ private fun momentTitle(moment: Moment): String =
 @Composable
 internal fun keyFigure(content: ShareContent): String =
     when (val moment = content.moment) {
-        is Moment.Victory -> stringResource(R.string.card_key_victory, content.target, content.throws, content.round)
-        is Moment.Perfect -> stringResource(R.string.card_key_perfect)
-        is Moment.Record -> stringResource(R.string.card_key_record, moment.throws)
-        is Moment.Comeback -> stringResource(R.string.card_key_comeback, moment.deficit)
-        is Moment.Twelve -> stringResource(if (moment.strike) R.string.card_key_strike else R.string.card_key_twelve)
-        is Moment.ResetFrom49 -> stringResource(R.string.card_key_reset)
-        is Moment.Eliminated -> stringResource(R.string.card_key_eliminated)
+        is Moment.Victory -> {
+            if (content.reachedTarget) {
+                stringResource(R.string.card_key_victory, content.target, content.throws, content.round)
+            } else {
+                stringResource(R.string.card_key_victory_other, content.throws, content.round)
+            }
+        }
+
+        is Moment.Perfect -> {
+            stringResource(R.string.card_key_perfect)
+        }
+
+        is Moment.Record -> {
+            stringResource(R.string.card_key_record, moment.throws)
+        }
+
+        is Moment.Comeback -> {
+            stringResource(R.string.card_key_comeback, moment.deficit)
+        }
+
+        is Moment.Twelve -> {
+            stringResource(if (moment.strike) R.string.card_key_strike else R.string.card_key_twelve)
+        }
+
+        is Moment.ResetFrom49 -> {
+            stringResource(R.string.card_key_reset)
+        }
+
+        is Moment.Eliminated -> {
+            stringResource(R.string.card_key_eliminated)
+        }
     }
 
 /**

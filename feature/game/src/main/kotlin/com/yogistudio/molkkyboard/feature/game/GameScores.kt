@@ -156,14 +156,22 @@ internal fun ScoresStrip(state: GameUiState, onOpen: () -> Unit) {
             val others = state.teams.filterNot { it.active }
             (others.filterNot { it.out } + others.filter { it.out }).forEach { team ->
                 val color = colors[team.colorIndex % colors.size]
+                val mark = team.killer
+                val killer = state.killer
                 PlayerChip(
                     name = team.name,
                     color = color,
                     score = team.score,
-                    badge = { AvatarBadge(team, color.onFill) },
+                    // Killer : la quille à viser, puis les vies à la place du score.
+                    badge = { if (mark != null) PinBadge(mark.pin, color.onFill) else AvatarBadge(team, color.onFill) },
+                    trailing = killer?.let { { KillerChipStatus(team, it.lives) } },
+                    trailingDescription = killer?.let { killerDescription(team) },
                     onClick = onOpen,
                     // Largeur bornée : dans un bandeau qui défile, le nom s'abrège au lieu de disparaître.
-                    modifier = Modifier.widthIn(max = CHIP_MAX_WIDTH).alpha(if (team.out) OUT_ALPHA else 1f),
+                    modifier =
+                        Modifier
+                            .widthIn(max = if (killer == null) CHIP_MAX_WIDTH else KILLER_CHIP_MAX_WIDTH)
+                            .alpha(if (team.out) OUT_ALPHA else 1f),
                 )
             }
         }
@@ -224,7 +232,10 @@ internal fun ScoreboardSheet(state: GameUiState, onDismiss: () -> Unit) {
                         },
                     members = team.members,
                     avatar = team.avatar,
-                    detail = state.duel?.let { duelTeamDetail(it, team.id) },
+                    detail =
+                        state.duel?.let { duelTeamDetail(it, team.id) }
+                            ?: state.killer?.let { killerDetail(team) },
+                    scoreDescription = state.killer?.let { killerDescription(team) },
                 )
             }
         }
@@ -240,3 +251,6 @@ private fun AvatarBadge(team: TeamUi, onFill: Color) {
 private const val OUT_ALPHA = 0.45f
 private val BADGE_SIZE = 32.dp
 private val CHIP_MAX_WIDTH = 200.dp
+
+/** Plus large en Killer : les vies (cinq au plus) prennent plus de place qu'un score. */
+private val KILLER_CHIP_MAX_WIDTH = 340.dp

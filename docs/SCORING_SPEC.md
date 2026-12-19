@@ -586,8 +586,13 @@ attribue une quille distincte (1 à 12) à chaque équipe.
 | Z8 | trois ratés de A (3 vies) | A à 2 vies, ratés remis à 0 |
 | Z9 | B à 1 vie touché par A tueur (3 équipes) | B éliminé ; sa quille devient neutre |
 | Z10 | dernier adversaire éliminé | A gagne ; classement par élimination inverse |
-| Z11 | A tueur à 1 vie fait tomber {5, 7}, B à 1 vie | A puis B éliminés : B gagne (coup double fatal) |
+| Z11 | A tueur à 1 vie fait tomber {5, 7}, B à 1 vie | A éliminé d'abord : B, seul encore en vie, garde sa dernière vie et gagne (coup double fatal) |
 | Z12 | correction du lancer qui avait armé A (Z3 : {5} → {6}) | A n'est plus tueur ; les vies retirées ensuite par A sont rendues |
 | Z13 | nouveau participant (`AddPlayer` d'une nouvelle équipe) | `INVALID_EVENT` ; un joueur rejoint une équipe existante sans problème |
 | Z14 | équipe partie | sa quille devient neutre ; si un seul participant reste, il gagne |
 | Z15 | classement final des participants restants | par vies restantes décroissantes |
+| Z16 | lancer saisi au pavé rapide | `INPUT_NOT_ALLOWED` |
+| Z17 | A tueur à 1 vie fait tomber sa quille et celles de tous les adversaires restants, tous à 1 vie | A éliminé, puis les adversaires dans l'ordre de passage ; le dernier de cet ordre reste seul en vie et gagne ⚠ |
+
+Les vies restantes sont le **score** de l'équipe (`TeamState.score`) : classement, bandeau, historique et notification
+les montrent sans cas particulier. Aucun tour de score n'est tracé (pas de courbe).

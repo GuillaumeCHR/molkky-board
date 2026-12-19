@@ -161,4 +161,9 @@
     <string name="setup_sudden_death_misses">Misses in a row before you are out</string>
     <string name="setup_molkkout_hint">Official rule: five pins (6, 4, 12, 10, 8) lined up 3.5 m away and stood back in place after each throw. 3 throws for a single player, 2 each in a pair, 1 each beyond that; the highest total wins, and everyone throws once more while it is a tie. The app draws who starts. Duels count towards wins, not records.</string>
     <string name="setup_molkkout_two">A duel is for two: keep two players, or make two teams.</string>
+    <string name="setup_killer_hint">House rule, adapt it among yourselves: the app gives everyone a pin. Knock down your own to become a killer, then every opponent\'s pin you knock down costs its owner a life. Three misses in a row also cost a life. The last one alive wins. Killer games count for wins, not for records.</string>
+    <string name="setup_killer_lives">Lives at the start</string>
+    <string name="setup_killer_self">Self-inflicted wounds</string>
+    <string name="setup_killer_self_hint">A killer who knocks down their own pin loses a life.</string>
+    <string name="setup_killer_twelve">One pin per player or team: twelve at most.</string>
 </resources>

@@ -17,6 +17,7 @@ import com.yogistudio.molkkyboard.core.nearby.NearbyState
 import com.yogistudio.molkkyboard.core.nearby.NetworkMode
 import com.yogistudio.molkkyboard.core.scoring.AddPlayer
 import com.yogistudio.molkkyboard.core.scoring.EventId
+import com.yogistudio.molkkyboard.core.scoring.GameModes
 import com.yogistudio.molkkyboard.core.sync.CommandOutcome
 import com.yogistudio.molkkyboard.core.sync.ConnectionId
 import com.yogistudio.molkkyboard.core.sync.DeviceId
@@ -69,6 +70,13 @@ class NearbyViewModel
                         .filter { it.id !in taken }
                         .map { PartyPlayer(it.id, it.name) }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
+
+        /** Un téléphone peut entrer comme nouveau joueur : pas en duel mölkkout ni en Killer. */
+        val acceptsNewcomers: StateFlow<Boolean> =
+            nearby.state
+                .flatMapLatest { s -> s.gameId?.let(games::observe) ?: flowOf(null) }
+                .map { it == null || GameModes.resolve(it.config.gameMode)?.acceptsNewcomers != false }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), true)
 
         /** Pseudo proposé à l'invité : le premier joueur habituel, sinon rien. */
         suspend fun suggestedNickname(): String =

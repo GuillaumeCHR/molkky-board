@@ -64,6 +64,8 @@ fun ScoreboardRow(
      * n'ont pas de sens hors du mode classique.
      */
     detail: String? = null,
+    /** Ce que TalkBack lit à la place de « Léa : 12 points », quand le score n'est pas en points (vies du Killer). */
+    scoreDescription: String? = null,
 ) {
     var expanded by rememberSaveable(name) { mutableStateOf(false) }
     val out = status != null
@@ -71,7 +73,14 @@ fun ScoreboardRow(
     val subtitle = status ?: detail ?: stringResource(R.string.ds_remaining, remaining)
     val background = if (active) MolkkyBoardTheme.colors.saffron.copy(alpha = ACTIVE_ALPHA) else Color.Transparent
     val missesText = if (detail == null) stringResource(R.string.ds_misses, misses, missLimit) else null
-    val description = rowDescription(rank, name, score, listOfNotNull(subtitle, missesText), active)
+    val description =
+        rowDescription(
+            rank,
+            name,
+            scoreDescription ?: stringResource(R.string.ds_player_score, name, score),
+            listOfNotNull(subtitle, missesText),
+            active,
+        )
     Column(
         modifier
             .fillMaxWidth()
@@ -138,10 +147,10 @@ private val AVATAR_SIZE = 36.dp
 
 /** Ce que TalkBack lit pour une ligne : rang, nom et score, détails, joueur au tour. */
 @Composable
-private fun rowDescription(rank: Int?, name: String, score: Int, details: List<String>, active: Boolean): String =
+private fun rowDescription(rank: Int?, name: String, score: String, details: List<String>, active: Boolean): String =
     (
         listOfNotNull(rank?.let { stringResource(R.string.ds_rank, it) }) +
-            stringResource(R.string.ds_player_score, name, score) +
+            score +
             details +
             listOfNotNull(if (active) stringResource(R.string.ds_player_active, name) else null)
     ).joinToString(", ")

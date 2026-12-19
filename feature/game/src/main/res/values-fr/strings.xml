@@ -330,4 +330,40 @@
     <string name="placement_molkkout">Les cinq quilles 6, 4, 12, 10 et 8, dans cet ordre, alignées l\'une derrière l\'autre et espacées d\'une longueur de mölkky ; la première (le 6) à 3,5 m de la ligne de lancer. Une quille renversée est remise debout à sa place.</string>
     <string name="rules_duel_title">Duel mölkkout (règle officielle)</string>
     <string name="rules_duel">Un défi rapide à deux joueurs ou deux équipes, sur les cinq quilles du Mölkkout (6, 4, 12, 10, 8) alignées à 3,5 m et remises debout après chaque lancer. Un tirage au sort désigne qui commence, puis l\'ordre est A B B A A B… Chaque équipe lance 3 fois pour un joueur seul, 2 fois chacun à deux, une fois chacun à trois et plus. Décompte habituel, sans objectif de 50 ni élimination : le plus gros total gagne. Égalité : chaque joueur relance une fois, jusqu\'au départage. À choisir dans « Mode de jeu » à la création de la partie.</string>
+    <!-- Killer (RULES_MODES.md § 3) -->
+    <string name="killer_draw_title">À chacun sa quille</string>
+    <string name="killer_draw_hint">Le tirage au sort attribue une quille à chaque joueur ou équipe. Faites tomber la vôtre pour devenir tueur, puis visez celles des autres.</string>
+    <string name="killer_draw_assign">ou attribuez-les vous-même :</string>
+    <string name="killer_draw_choose">Choisir</string>
+    <string name="killer_draw_choose_for">Choisir la quille de %1$s</string>
+    <string name="killer_draw_save">Valider l\'attribution</string>
+    <string name="killer_waiting_draw">L\'organisateur attribue les quilles…</string>
+    <string name="killer_drawn">🎲 Les quilles sont tirées !</string>
+    <string name="killer_pin">Quille %1$d</string>
+    <string name="killer_badge">Tueur</string>
+    <string name="killer_armed">🎯 Tueur !</string>
+    <string name="killer_hint_pins">Touchez les quilles tombées (le Killer doit savoir lesquelles)</string>
+    <string name="killer_miss_life">1 raté = 1 vie en moins</string>
+    <string name="killer_effect_lives">−1 vie : %1$s</string>
+    <string name="killer_effect_self">−1 vie (blessé)</string>
+    <string name="killer_effect_none">Aucun effet</string>
+    <string name="killer_effect_win">victoire !</string>
+    <string name="killer_life_lost">−1 vie</string>
+    <string name="killer_throw_pins">Quilles %1$s</string>
+    <string name="killer_log_pins">Quilles : %1$s</string>
+    <string name="killer_out_rule">Killer : à zéro vie, on sort de la manche. Une vie se perd quand un tueur fait tomber votre quille, quand vous faites tomber la vôtre en étant tueur (selon l\'option choisie), ou après trois ratés de suite.</string>
+    <string name="killer_no_newcomer">Pas de nouveau participant pendant un Killer : il n\'aurait pas de quille. Il entrera dans la partie suivante.</string>
+    <string name="killer_end_line">Quille %1$d · %2$s</string>
+    <plurals name="killer_taken">
+        <item quantity="one">%1$d vie retirée</item>
+        <item quantity="other">%1$d vies retirées</item>
+    </plurals>
+    <plurals name="killer_lives">
+        <item quantity="one">%1$d vie</item>
+        <item quantity="other">%1$d vies</item>
+    </plurals>
+    <string name="announce_life_lost">%1$s perd une vie</string>
+    <string name="announce_armed">%1$s passe en mode tueur</string>
+    <string name="rules_killer_title">Killer (règle maison)</string>
+    <string name="rules_killer">De 2 à 12 joueurs ou équipes. Un tirage au sort attribue une quille à chacun, et tout le monde part avec 3 vies (réglable de 1 à 5). Faites tomber votre quille, seule ou avec d\'autres, pour devenir tueur ; ce lancer-là ne retire encore rien. Ensuite, chaque quille adverse que vous faites tomber coûte une vie à son propriétaire. Attention : un tueur qui fait tomber sa propre quille perd une vie (option). Trois ratés de suite coûtent aussi une vie. À zéro vie, on est éliminé et sa quille devient neutre ; le dernier en vie gagne. Si vous perdez votre dernière vie en éliminant votre dernier adversaire, c\'est lui qui gagne. Les quilles se placent et se relèvent comme d\'habitude. Règle maison, à adapter entre vous ; à choisir dans « Mode de jeu » à la création de la partie.</string>
 </resources>

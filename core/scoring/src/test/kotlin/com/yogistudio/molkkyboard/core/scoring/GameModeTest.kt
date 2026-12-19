@@ -26,11 +26,11 @@ class GameModeTest {
     // --- Mode enregistré avec la partie (A-1) ---
 
     @Test
-    fun `M1 la configuration par defaut est le mode classique, seul mode connu`() {
+    fun `M1 la configuration par defaut est le mode classique`() {
         assertEquals(GameModeRef.Classic, GameConfig().gameMode)
         assertTrue(GameConfig.Classic.isClassicMode)
         assertEquals(
-            listOf(GameModeRef.Classic, GameModeRef.SuddenDeath, GameModeRef.Molkkout),
+            listOf(GameModeRef.Classic, GameModeRef.SuddenDeath, GameModeRef.Molkkout, GameModeRef.Killer),
             GameModes.supported,
         )
         assertEquals(ClassicMode, GameModes.resolve(GameModeRef.Classic))

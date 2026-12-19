@@ -75,6 +75,7 @@ fun InviteScreen(gameId: String, onBack: () -> Unit, viewModel: NearbyViewModel 
     ObscuredTouchGuard()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val players by viewModel.freePlayers.collectAsStateWithLifecycle()
+    val newcomers by viewModel.acceptsNewcomers.collectAsStateWithLifecycle()
     var mode by rememberSaveable { mutableStateOf(NetworkMode.HOTSPOT) }
     val permissions =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -92,7 +93,7 @@ fun InviteScreen(gameId: String, onBack: () -> Unit, viewModel: NearbyViewModel 
         actions =
             InviteActions(
                 accept = viewModel::accept,
-                acceptAsNewPlayer = viewModel::acceptAsNewPlayer,
+                acceptAsNewPlayer = if (newcomers) viewModel::acceptAsNewPlayer else null,
                 acceptAsReferee = viewModel::acceptAsReferee,
                 refuse = viewModel::refuse,
                 exclude = viewModel::exclude,
@@ -105,7 +106,8 @@ fun InviteScreen(gameId: String, onBack: () -> Unit, viewModel: NearbyViewModel 
 /** Actions de l'organisateur sur l'écran « Inviter » (sans valeur : rien ne se passe, pour les captures). */
 internal class InviteActions(
     val accept: (JoinCandidate, PlayerId) -> Unit = { _, _ -> },
-    val acceptAsNewPlayer: (JoinCandidate) -> Unit = {},
+    /** `null` : le mode de jeu n'accepte pas de nouveau participant en cours de partie. */
+    val acceptAsNewPlayer: ((JoinCandidate) -> Unit)? = {},
     val acceptAsReferee: (JoinCandidate) -> Unit = {},
     val refuse: (JoinCandidate) -> Unit = {},
     val exclude: (DeviceId) -> Unit = {},
@@ -276,10 +278,12 @@ private fun CandidateCard(candidate: JoinCandidate, players: List<PartyPlayer>, 
                         Text(stringResource(R.string.invite_is_player, player.name))
                     }
                 }
-                OutlinedButton(onClick = {
-                    actions.acceptAsNewPlayer(candidate)
-                }, modifier = Modifier.heightIn(min = MBDimens.MinTouch)) {
-                    Text(stringResource(R.string.invite_new_player))
+                actions.acceptAsNewPlayer?.let { acceptNew ->
+                    OutlinedButton(onClick = {
+                        acceptNew(candidate)
+                    }, modifier = Modifier.heightIn(min = MBDimens.MinTouch)) {
+                        Text(stringResource(R.string.invite_new_player))
+                    }
                 }
                 // Arbitre : compte les points de tout le monde sans jouer.
                 OutlinedButton(onClick = {

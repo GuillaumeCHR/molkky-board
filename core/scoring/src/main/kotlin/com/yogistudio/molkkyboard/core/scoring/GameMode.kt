@@ -6,6 +6,7 @@ import com.yogistudio.molkkyboard.core.model.MissPenalty
 import com.yogistudio.molkkyboard.core.model.Overshoot
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.isExemptFromMissLimit
+import com.yogistudio.molkkyboard.core.model.startScoreFor
 import com.yogistudio.molkkyboard.core.model.targetFor
 
 /** Saisie qu'un mode exige pour un lancer. */
@@ -37,6 +38,9 @@ interface GameMode {
     /** La courbe de la partie a un sens (il y a un score qui progresse vers une cible). */
     val hasScoreCurve: Boolean get() = true
 
+    /** Un nouveau joueur ou une nouvelle équipe peut entrer dans la manche en cours. */
+    val acceptsNewcomers: Boolean get() = true
+
     /** Équipes encore en lice classées entre elles à la fin de la manche (score décroissant par défaut). */
     val ranking: Comparator<TeamState> get() = compareByDescending { it.score }
 
@@ -60,6 +64,9 @@ interface GameMode {
      * nul tant que rien n'est décidé.
      */
     fun decidedWinner(state: SetState): TeamId? = null
+
+    /** Score d'une équipe au début de la manche (celui du mode famille en classique, les vies en Killer). */
+    fun initialScore(config: GameConfig, team: TeamId): Int = config.startScoreFor(team)
 
     /** État propre au mode d'une équipe qui entre dans la manche (au départ ou en retard). */
     fun initialState(config: GameConfig): ModeState? = null
@@ -87,7 +94,7 @@ interface GameMode {
  * Modes connus de cette version de l'app. Un mode absent ici rend la partie illisible ([ScoringError.UNKNOWN_MODE]).
  */
 object GameModes {
-    val all: List<GameMode> = listOf(ClassicMode, SuddenDeathMode, DuelMolkkoutMode)
+    val all: List<GameMode> = listOf(ClassicMode, SuddenDeathMode, DuelMolkkoutMode, KillerMode)
 
     val supported: List<GameModeRef> get() = all.map { it.ref }
 

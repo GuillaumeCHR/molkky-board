@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
+import com.yogistudio.molkkyboard.core.designsystem.component.LifeIndicator
 import com.yogistudio.molkkyboard.core.designsystem.component.PinGrid
 import com.yogistudio.molkkyboard.core.designsystem.component.PinView
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
@@ -264,7 +265,12 @@ private fun RankingCard(state: GameUiState, end: EndUi?) {
                             color = MolkkyBoardTheme.colors.coralText,
                         )
                     }
-                    Text(team.score.toString(), style = MolkkyBoardTheme.typography.scoreSmall)
+                    val lives = state.killer?.lives
+                    if (lives != null) {
+                        LifeIndicator(team.score, lives)
+                    } else {
+                        Text(team.score.toString(), style = MolkkyBoardTheme.typography.scoreSmall)
+                    }
                 }
                 stats[team.id]?.let { line ->
                     Text(
@@ -273,6 +279,18 @@ private fun RankingCard(state: GameUiState, end: EndUi?) {
                             pluralStringResource(R.plurals.end_throws, line.throws, line.throws),
                             pluralStringResource(R.plurals.end_misses, line.misses, line.misses),
                             line.average.oneDecimal(),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 22.dp),
+                    )
+                }
+                team.killer?.let { mark ->
+                    Text(
+                        stringResource(
+                            R.string.killer_end_line,
+                            mark.pin,
+                            pluralStringResource(R.plurals.killer_taken, mark.taken, mark.taken),
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

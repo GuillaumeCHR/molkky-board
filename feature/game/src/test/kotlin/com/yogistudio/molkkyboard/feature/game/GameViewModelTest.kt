@@ -20,11 +20,14 @@ import com.yogistudio.molkkyboard.core.designsystem.component.MOLKKOUT_FORMATION
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.InputMode
+import com.yogistudio.molkkyboard.core.model.KillerOptions
 import com.yogistudio.molkkyboard.core.model.MissPenalty
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamLineup
 import com.yogistudio.molkkyboard.core.model.UserSettings
+import com.yogistudio.molkkyboard.core.scoring.Draw
+import com.yogistudio.molkkyboard.core.scoring.DrawResult
 import com.yogistudio.molkkyboard.core.scoring.EventId
 import com.yogistudio.molkkyboard.core.scoring.MatchConfig
 import com.yogistudio.molkkyboard.core.scoring.NextStarter
@@ -510,6 +513,112 @@ class GameViewModelTest {
                 assertNull(won.end?.curve)
                 cancelAndIgnoreRemainingEvents()
             }
+        }
+
+    /** Partie de Killer à deux vies : Alice a la quille 5, Bruno la 7. */
+    private suspend fun killerGame() {
+        gameId =
+            games.create(
+                NewGame(
+                    config = GameConfig.Classic.copy(gameMode = GameModeRef.Killer, killer = KillerOptions(lives = 2)),
+                    matchConfig = MatchConfig(setsToWin = 1),
+                    lineup = listOf(TeamLineup(TeamId("A"), listOf(alice)), TeamLineup(TeamId("B"), listOf(bruno))),
+                    teams =
+                        listOf(
+                            GameTeam(TeamId("A"), "Alice", 0, memberKey = memberKey(listOf(alice))),
+                            GameTeam(TeamId("B"), "Bruno", 1, memberKey = memberKey(listOf(bruno))),
+                        ),
+                    players = listOf(GamePlayer(alice, "Alice"), GamePlayer(bruno, "Bruno")),
+                ),
+            )
+    }
+
+    private val killerPins = mapOf(TeamId("A") to 5, TeamId("B") to 7)
+
+    @Test
+    fun `killer - tirage, tueur, vies perdues, dernier en vie`() =
+        runTest {
+            killerGame()
+            settings.setInputMode(InputMode.QUICK)
+            val vm = viewModel()
+            backgroundScope.launchCollect(vm)
+            val waiting = vm.awaitState { it.killer != null }
+            assertTrue(waiting.killer!!.awaitingDraw)
+            assertTrue(waiting.killer!!.canDraw)
+            assertEquals("le Killer impose la grille", InputMode.PINS, waiting.inputMode)
+            vm.togglePin(5, true)
+            assertFalse(vm.awaitState { it.selection != Selection.None }.canValidate)
+            vm.togglePin(5, false)
+            vm.gameEffects().filterNot { it is GameEffect.Validated }.test {
+                vm.drawPins(killerPins)
+                val drawn = awaitItem() as GameEffect.PinsDrawn
+                assertEquals(listOf(5, 7), drawn.teams.map { it.killer?.pin })
+
+                // Alice s'arme : ce lancer ne tue pas encore.
+                play(5, 7)
+                val armed = awaitItem() as GameEffect.KillerStrike
+                assertEquals("Alice", armed.armed?.name)
+                assertEquals(emptyList<TeamUi>(), armed.hurt)
+                play(3)
+
+                // Blessée en touchant Bruno : une vie chacun.
+                play(5, 7)
+                val hurt = awaitItem() as GameEffect.KillerStrike
+                assertNull(hurt.armed)
+                assertEquals(listOf("Alice" to 1, "Bruno" to 1), hurt.hurt.map { it.name to it.score })
+                play(1)
+
+                vm.awaitState { it.currentTeam?.name == "Alice" && it.currentTeam?.score == 1 }
+                vm.togglePin(7, true)
+                val preview = vm.awaitState { it.selection != Selection.None }.preview
+                assertEquals(KillerOutcome(victims = listOf("Bruno"), win = true), preview.killer)
+                vm.togglePin(7, false)
+
+                play(7)
+                val out = awaitItem() as GameEffect.Eliminated
+                assertEquals("Bruno", out.team.name)
+                assertTrue(out.outOfLives)
+                assertNull(out.overshootTarget)
+                assertEquals(5, (awaitItem() as GameEffect.Won).target)
+                cancelAndIgnoreRemainingEvents()
+            }
+            val won = vm.awaitState { it.finished }
+            assertEquals("Alice", won.winnerName)
+            assertNull(won.end?.curve)
+            assertEquals(
+                2,
+                won.teams
+                    .first { it.name == "Alice" }
+                    .killer
+                    ?.taken,
+            )
+        }
+
+    @Test
+    fun `killer - trois rates coutent une vie, le deroule montre l'effet de chaque lancer`() =
+        runTest {
+            killerGame()
+            games.append(gameId, Draw(EventId("draw"), DrawResult.Pins(killerPins)))
+            play()
+            play(7)
+            play()
+            play(5)
+            val vm = viewModel()
+            backgroundScope.launchCollect(vm)
+            assertTrue(vm.awaitState { it.currentTeam?.misses == 2 }.missWarning)
+            vm.toggleMiss()
+            val preview = vm.awaitState { it.selection == Selection.Miss }.preview
+            assertEquals(KillerOutcome(misses = 3, missedLife = true), preview.killer)
+            play()
+            val log = vm.awaitState { s -> s.log.sumOf { it.items.size } == 6 }.log.flatMap { it.items }
+            val draw = log.first { it.kind == LogKind.DRAW }
+            assertEquals(listOf("Alice" to 5, "Bruno" to 7), draw.drawnPins)
+            assertEquals(KillerOutcome(misses = 3, missedLife = true), log.last { it.kind == LogKind.THROW }.killer)
+            // Bruno s'est armé, puis a fait tomber la quille d'Alice.
+            assertEquals(
+                listOf(KillerOutcome(armed = true), KillerOutcome(victims = listOf("Alice"))),
+                log.filter { it.teamName == "Bruno" }.map { it.killer },
+            )
         }
 
     @Test

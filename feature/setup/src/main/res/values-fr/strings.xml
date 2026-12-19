@@ -161,4 +161,9 @@
     <string name="setup_sudden_death_misses">Ratés de suite avant élimination</string>
     <string name="setup_molkkout_hint">Règle officielle : cinq quilles (6, 4, 12, 10, 8) alignées à 3,50 m et relevées à leur place après chaque lancer. 3 lancers pour un joueur seul, 2 chacun à deux, 1 chacun au-delà ; le plus gros total gagne, et chacun relance une fois tant qu\'il y a égalité. L\'app tire au sort qui commence. Les duels comptent dans les victoires, pas dans les records.</string>
     <string name="setup_molkkout_two">Le duel se joue à deux : gardez deux joueurs, ou formez deux équipes.</string>
+    <string name="setup_killer_hint">Règle maison, à adapter entre vous : l\'app attribue une quille à chacun. Faites tomber la vôtre pour devenir tueur, puis chaque quille adverse qui tombe coûte une vie à son propriétaire. Trois ratés de suite coûtent aussi une vie. Le dernier en vie gagne. Les parties de Killer comptent dans les victoires, pas dans les records.</string>
+    <string name="setup_killer_lives">Vies au départ</string>
+    <string name="setup_killer_self">Se blesser</string>
+    <string name="setup_killer_self_hint">Un tueur qui fait tomber sa propre quille perd une vie.</string>
+    <string name="setup_killer_twelve">Une quille par joueur ou par équipe : douze au plus.</string>
 </resources>

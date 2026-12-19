@@ -61,6 +61,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -165,6 +166,8 @@ data class GameActions(
     val onLeaveSharing: () -> Unit = {},
     /** Duel mölkkout : équipe qui commence, choisie (ou `null` : tirée au sort). */
     val onDraw: (TeamId?) -> Unit = {},
+    /** Killer : quilles attribuées à la main (ou `null` : tirées au sort). */
+    val onDrawPins: (Map<TeamId, Int>?) -> Unit = {},
 )
 
 // Une branche par effet de jeu (animation, vibration, son) : les éclater rendrait le fil moins lisible.
@@ -192,7 +195,10 @@ fun GameScreen(
     var overshoot by remember { mutableStateOf<OvershootShow?>(null) }
     var twelve by remember { mutableStateOf<TwelveShow?>(null) }
     var flight by remember { mutableStateOf<ThrowFlightShow?>(null) }
-    var elimination by remember { mutableStateOf<EliminationShow?>(null) }
+    // Un lancer de Killer peut en éliminer plusieurs : les animations se suivent.
+    val eliminations = remember { mutableStateListOf<EliminationShow>() }
+    val elimination = eliminations.firstOrNull()
+    var killer by remember { mutableStateOf<KillerShow?>(null) }
     var victory by remember { mutableStateOf<VictoryShow?>(null) }
     var starter by remember { mutableStateOf<StarterShow?>(null) }
     val voice = state.voice
@@ -249,24 +255,26 @@ fun GameScreen(
                 }
 
                 is GameEffect.EliminationCancelled -> {
-                    elimination =
+                    eliminations +=
                         EliminationShow(
                             effect.team,
                             effect.missLimit,
                             reverse = true,
                             key = ++animationKey,
                             overshootTarget = effect.overshootTarget,
+                            outOfLives = effect.outOfLives,
                         )
                 }
 
                 is GameEffect.Eliminated -> {
-                    elimination =
+                    eliminations +=
                         EliminationShow(
                             effect.team,
                             effect.missLimit,
                             reverse = false,
                             key = ++animationKey,
                             overshootTarget = effect.overshootTarget,
+                            outOfLives = effect.outOfLives,
                         )
                     currentSounds?.play(Sound.ELIMINATED)
                     scope.launch {
@@ -299,6 +307,16 @@ fun GameScreen(
                 is GameEffect.StarterDrawn -> {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                     starter = StarterShow(effect.name, effect.colorIndex, ++animationKey)
+                }
+
+                is GameEffect.PinsDrawn -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                    killer = KillerShow.Drawn(effect.teams, ++animationKey)
+                }
+
+                is GameEffect.KillerStrike -> {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    killer = KillerShow.Strike(effect.armed, effect.hurt, effect.lives, ++animationKey)
                 }
 
                 is GameEffect.OpenGame -> {
@@ -341,6 +359,7 @@ fun GameScreen(
                 onInvite = onInvite,
                 onLeaveSharing = onLeaveSharing,
                 onDraw = viewModel::drawStarter,
+                onDrawPins = viewModel::drawPins,
             ),
         logMessage = logMessage,
         connection = connection,
@@ -352,11 +371,13 @@ fun GameScreen(
         flight = flight,
         onFlightDone = { flight = null },
         elimination = elimination,
-        onEliminationDone = { elimination = null },
+        onEliminationDone = { elimination?.let(eliminations::remove) },
         victory = victory,
         onVictoryDone = { victory = null },
         starter = starter,
         onStarterDone = { starter = null },
+        killer = killer,
+        onKillerDone = { killer = null },
     )
 }
 
@@ -437,6 +458,8 @@ fun GameContent(
     connection: ConnectionBadge? = null,
     starter: StarterShow? = null,
     onStarterDone: () -> Unit = {},
+    killer: KillerShow? = null,
+    onKillerDone: () -> Unit = {},
 ) {
     var showScoreboard by rememberSaveable { mutableStateOf(scoreboardOpen) }
     var showLog by rememberSaveable { mutableStateOf(logOpen) }
@@ -486,13 +509,14 @@ fun GameContent(
                     celebrating = victory != null,
                 )
             }
+            // Une animation à la fois : le « 12 ! », les éliminations, puis les vies perdues et la victoire.
+            val calm = twelve == null && elimination == null
+            if (calm) KillerOverlay(killer, onKillerDone)
             EliminationOverlay(elimination, onEliminationDone)
             StarterOverlay(starter, onStarterDone)
-            if (twelve == null) VictoryOverlay(victory, onVictoryDone)
-            if (twelve == null && elimination == null &&
-                !state.readyCard
-            ) {
-                GameGuide(state, anchors, actions.onGuideDone)
+            if (calm) {
+                VictoryOverlay(victory, onVictoryDone)
+                if (!state.readyCard) GameGuide(state, anchors, actions.onGuideDone)
             }
         }
     }
@@ -547,8 +571,8 @@ private fun GameBody(
     input: @Composable (Modifier) -> Unit,
     modifier: Modifier,
 ) {
-    // Duel avant le tirage au sort : personne n'est encore au tour.
-    val drawing = state.duel?.awaitingDraw == true
+    // Avant le tirage au sort (duel, Killer) : personne n'est encore au tour.
+    val drawing = state.awaitingDraw
     BoxWithConstraints(modifier) {
         if (maxWidth >= MBDimens.TwoPaneMinWidth && maxWidth > maxHeight) {
             Row(Modifier.fillMaxSize()) {
@@ -591,6 +615,10 @@ private fun InputArea(
         DuelDrawCard(state, actions.onDraw, modifier)
         return
     }
+    if (state.killer?.awaitingDraw == true) {
+        KillerDrawCard(state, actions.onDrawPins, modifier)
+        return
+    }
     Box(modifier.padding(horizontal = MBDimens.ScreenPadding), contentAlignment = Alignment.Center) {
         when (state.inputMode) {
             InputMode.PINS -> {
@@ -601,6 +629,8 @@ private fun InputArea(
                     visible = if (flying.isEmpty()) null else ALL_PINS - flying,
                     modifier = Modifier.fillMaxSize(),
                     formation = state.pinFormation,
+                    owners = pinOwners(state),
+                    highlighted = setOfNotNull(state.currentTeam?.killer?.pin),
                 )
             }
 
@@ -730,15 +760,7 @@ private fun ActiveCard(state: GameUiState) {
                 .scale(beat.value),
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            ScoreRing(
-                team.score,
-                colors[team.colorIndex % colors.size].fill,
-                target = state.target,
-                size = 150.dp,
-                strokeWidth = 13.dp,
-            ) {
-                FitRollingNumber(team.score, MolkkyBoardTheme.typography.scoreHero)
-            }
+            ActiveGauge(team, state.target)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 // La pastille passe sous le nom quand la place manque (grandes polices) : le nom n'est jamais coupé.
@@ -764,20 +786,8 @@ private fun ActiveCard(state: GameUiState) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                val duel = state.duel
-                if (duel != null) {
-                    Text(
-                        duelThrowText(duel),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                } else {
-                    MissIndicator(
-                        team.misses.coerceAtMost(state.missLimit),
-                        limit = state.missLimit,
-                        warning = state.missWarning,
-                    )
-                }
+                ActiveProgress(state, team)
+                state.killer?.let { KillerStatus(team, it, missWarning = state.missWarning) }
                 // « Dernière chance : encore un raté = éliminé » (ou « = retour à 0 ») : la sanction qui attend.
                 state.missPenalty?.let { penalty ->
                     WarningBanner(
@@ -801,7 +811,7 @@ private fun ActiveCard(state: GameUiState) {
 
 /** Bandeau corail de la tension avant la sanction : un titre et la sanction qui attend le joueur. */
 @Composable
-private fun WarningBanner(title: String, text: String) {
+internal fun WarningBanner(title: String, text: String) {
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MolkkyBoardTheme.colors.coral,
@@ -819,7 +829,12 @@ private fun WarningBanner(title: String, text: String) {
 private fun previewText(state: GameUiState): String {
     val preview = state.preview
     return when (preview.kind) {
+        PreviewKind.KILLER -> {
+            preview.killer?.let { killerOutcomeText(it) }.orEmpty()
+        }
+
         PreviewKind.NONE -> {
+            if (state.killer != null) return stringResource(R.string.killer_hint_pins)
             stringResource(
                 if (state.inputMode ==
                     InputMode.PINS
@@ -876,7 +891,7 @@ private fun previewColor(kind: PreviewKind) =
             MaterialTheme.colorScheme.primary
         }
 
-        PreviewKind.POINTS -> {
+        PreviewKind.POINTS, PreviewKind.KILLER -> {
             MaterialTheme.colorScheme.onSurface
         }
     }
@@ -885,27 +900,35 @@ private fun previewColor(kind: PreviewKind) =
 private fun PreviewLine(state: GameUiState, actions: GameActions) {
     val preview = state.preview
     val text = previewText(state)
-    val color = previewColor(preview.kind)
+    val color = if (preview.killer?.bad == true) MolkkyBoardTheme.colors.coralText else previewColor(preview.kind)
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = MBDimens.ScreenPadding, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PreviewText(text, preview.kind, color, Modifier.weight(1f))
         // Bascule discrète entre la grille de quilles et le pavé rapide.
-        InputModeSwitch(state, actions)
+        // En Killer, il faut savoir quelles quilles tombent : pas de pavé rapide (l'invite l'explique).
+        if (state.killer == null) InputModeSwitch(state, actions)
     }
 }
 
 @Composable
 private fun PreviewText(text: String, kind: PreviewKind, color: Color, modifier: Modifier) {
     val idle = kind == PreviewKind.NONE
+    // L'effet d'un lancer de Killer peut citer plusieurs noms : plus petit, sur deux lignes au besoin.
+    val killer = kind == PreviewKind.KILLER
     Text(
         text,
-        style = if (idle) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineMedium,
+        style =
+            when {
+                idle -> MaterialTheme.typography.titleMedium
+                killer -> MaterialTheme.typography.titleLarge
+                else -> MaterialTheme.typography.headlineMedium
+            },
         fontWeight = if (idle) null else FontWeight.ExtraBold,
         color = color,
         modifier = modifier,
-        maxLines = 1,
+        maxLines = if (kind == PreviewKind.NONE || killer) 2 else 1,
     )
 }
 
@@ -943,7 +966,7 @@ private fun ActionButtons(state: GameUiState, actions: GameActions, anchors: Gui
             onClick = actions.onMiss,
             kind = if (missSelected) BigActionKind.Miss else BigActionKind.Secondary,
             icon = MBIcons.Cross,
-            enabled = !state.finished && state.duel?.awaitingDraw != true,
+            enabled = !state.finished && !state.awaitingDraw,
             modifier = Modifier.weight(1f),
         )
         BigActionButton(

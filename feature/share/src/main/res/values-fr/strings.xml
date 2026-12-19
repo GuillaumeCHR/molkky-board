@@ -61,4 +61,5 @@
     <string name="photo_stat_score">SCORE</string>
     <string name="photo_stat_throws">LANCERS</string>
     <string name="photo_stat_round">TOUR</string>
+    <string name="card_key_victory_other">Victoire en %1$d lancers · tour %2$d</string>
 </resources>

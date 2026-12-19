@@ -32,6 +32,8 @@ data class TeamUi(
     val memberIds: List<PlayerId> = emptyList(),
     /** Avatar affiché : l'emoji du joueur seul, ou l'emblème de l'équipe ; `null` → initiale. */
     val avatar: String? = null,
+    /** Killer : quille attribuée, tueur, vies retirées ; `null` dans les autres modes et avant le tirage. */
+    val killer: KillerTeamUi? = null,
 )
 
 /** Nature d'une ligne du déroulé. */
@@ -53,6 +55,10 @@ data class LogItemUi(
     val scoreBefore: Int? = null,
     val scoreAfter: Int? = null,
     val faultKind: FaultKind? = null,
+    /** Killer : effet du lancer ou de la faute (les points n'y comptent pas). */
+    val killer: KillerOutcome? = null,
+    /** Tirage des quilles du Killer : nom et quille de chacun. */
+    val drawnPins: List<Pair<String, Int>> = emptyList(),
 ) {
     val editable: Boolean get() = kind == LogKind.THROW
     val deletable: Boolean get() = kind == LogKind.THROW || kind == LogKind.FAULT
@@ -81,7 +87,7 @@ sealed interface Selection {
     ) : Selection
 }
 
-enum class PreviewKind { NONE, MISS, ELIMINATION, POINTS, OVERSHOOT, OVERSHOOT_ELIMINATION, WIN }
+enum class PreviewKind { NONE, MISS, ELIMINATION, POINTS, OVERSHOOT, OVERSHOOT_ELIMINATION, WIN, KILLER }
 
 /** Aperçu en direct du lancer sélectionné : « +7 → 38 ». */
 data class Preview(
@@ -89,6 +95,8 @@ data class Preview(
     val points: Int = 0,
     val newScore: Int = 0,
     val misses: Int = 0,
+    /** Effet du lancer en Killer ([PreviewKind.KILLER]). */
+    val killer: KillerOutcome? = null,
 )
 
 /** Duel mölkkout (`RULES_MODES.md` § 2) : tirage au sort, lancer en cours, tour supplémentaire. */
@@ -153,12 +161,17 @@ data class GameUiState(
     val inputLocked: Boolean = false,
     /** Duel mölkkout en cours ; `null` dans les autres modes. */
     val duel: DuelUi? = null,
+    /** Killer en cours ; `null` dans les autres modes. */
+    val killer: KillerUi? = null,
 ) {
+    /** Un tirage au sort est attendu (équipe qui commence, quilles attribuées) : aucun lancer possible. */
+    val awaitingDraw: Boolean get() = duel?.awaitingDraw == true || killer?.awaitingDraw == true
+
     /** Le déroulé se modifie tant que la partie n'est pas abandonnée (même terminée : la victoire peut changer). */
     val canEditLog: Boolean get() = !abandoned
 
     val canValidate: Boolean get() =
-        selection != Selection.None && !finished && !abandoned && !inputLocked && duel?.awaitingDraw != true
+        selection != Selection.None && !finished && !abandoned && !inputLocked && !awaitingDraw
 
     /** Quilles de la grille : les cinq du Mölkkout en duel, sinon la formation de départ. */
     val pinFormation: List<List<Int>> get() = if (duel != null) MOLKKOUT_FORMATION else PIN_FORMATION
@@ -221,6 +234,8 @@ sealed interface GameEffect {
         val missLimit: Int,
         /** Éliminée par un dépassement de cette cible (Mort subite) plutôt que par les ratés. */
         val overshootTarget: Int? = null,
+        /** Éliminée en Killer : plus aucune vie. */
+        val outOfLives: Boolean = false,
     ) : GameEffect
 
     /** Une annulation ou une correction a défait une élimination : la séquence se rejoue à l'envers. */
@@ -228,6 +243,19 @@ sealed interface GameEffect {
         val team: TeamUi,
         val missLimit: Int,
         val overshootTarget: Int? = null,
+        val outOfLives: Boolean = false,
+    ) : GameEffect
+
+    /** Quilles du Killer attribuées par tirage au sort. */
+    data class PinsDrawn(
+        val teams: List<TeamUi>,
+    ) : GameEffect
+
+    /** Killer : une équipe devient tueuse ([armed]), ou des équipes encore en vie perdent une vie ([hurt]). */
+    data class KillerStrike(
+        val armed: TeamUi?,
+        val hurt: List<TeamUi>,
+        val lives: Int,
     ) : GameEffect
 
     /** Lancer de 12 points : la quille 12 seule, ou les 12 quilles d'un coup ([strike]). */
@@ -313,4 +341,13 @@ sealed interface Announcement {
     ) : Announcement
 
     data object Twelve : Announcement
+
+    /** Killer : « Léa perd une vie », « Tom devient tueur ». */
+    data class LifeLost(
+        val name: String,
+    ) : Announcement
+
+    data class Armed(
+        val name: String,
+    ) : Announcement
 }

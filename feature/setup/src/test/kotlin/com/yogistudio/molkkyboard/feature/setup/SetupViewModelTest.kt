@@ -15,6 +15,7 @@ import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.InputMode
+import com.yogistudio.molkkyboard.core.model.KillerOptions
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
 import com.yogistudio.molkkyboard.core.model.TeamOverride
@@ -245,6 +246,23 @@ class SetupViewModelTest {
         assertFalse(vm.state.value.canStart)
         vm.setGameMode(GameModeRef.Classic)
         assertTrue(vm.state.value.canStart)
+    }
+
+    @Test
+    fun `killer - vies et blessure reglables, douze participants au plus, une seule manche`() {
+        vm.setMode(RulesMode.PLAYFUL)
+        vm.setGameMode(GameModeRef.Killer)
+        vm.setKiller(KillerOptions(lives = 9, selfHit = false))
+        assertEquals(
+            GameConfig.Classic.copy(gameMode = GameModeRef.Killer, killer = KillerOptions(lives = 5, selfHit = false)),
+            vm.state.value.config,
+        )
+        repeat(12) { add("Joueur ${it + 1}") }
+        assertTrue(vm.state.value.canStart)
+        assertTrue(vm.state.value.singleSetOnly)
+        add("Joueur 13")
+        assertTrue(vm.state.value.tooManyUnits)
+        assertFalse(vm.state.value.canStart)
     }
 
     @Test

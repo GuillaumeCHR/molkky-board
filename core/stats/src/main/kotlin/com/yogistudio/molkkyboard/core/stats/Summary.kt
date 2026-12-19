@@ -154,9 +154,13 @@ private class Tally(
         lines[player] = (lines[player] ?: PlayerLine()).plus(event.result, streak, reset)
     }
 
-    /** Un lancer qui marque mais fait baisser le score : la cible a été dépassée. */
+    /**
+     * Un lancer qui marque mais fait baisser le score : la cible a été dépassée. Sans cible (Killer : le score est
+     * le nombre de vies), il n'y a pas de retour en arrière.
+     */
     private fun isReset(before: SetState, team: TeamId, points: Int): Boolean =
-        points > 0 && (state.team(team)?.score ?: 0) < (before.team(team)?.score ?: 0)
+        before.mode.hasScoreCurve &&
+            points > 0 && (state.team(team)?.score ?: 0) < (before.team(team)?.score ?: 0)
 
     private fun trackDeficits() {
         val leader = state.teams.maxOfOrNull { it.score } ?: return

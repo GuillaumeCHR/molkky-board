@@ -13,6 +13,7 @@ data class TeamState(
     val id: TeamId,
     val players: List<PlayerId>,
     val nextPlayerIdx: Int = 0,
+    /** Points de la manche ; en Killer, les vies restantes. */
     val score: Int = 0,
     val misses: Int = 0,
     val eliminated: Boolean = false,

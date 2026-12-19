@@ -102,6 +102,13 @@ class SetupScreenshotTest {
         )
 
     @Test
+    fun killer() =
+        capture(
+            "creation_killer",
+            SetupUiState(players = players.take(3), gameMode = GameModeRef.Killer),
+        )
+
+    @Test
     fun mortSubite() =
         capture(
             "creation_mort_subite",

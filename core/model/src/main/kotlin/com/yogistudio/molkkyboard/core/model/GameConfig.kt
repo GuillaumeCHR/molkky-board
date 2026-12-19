@@ -27,6 +27,8 @@ data class GameConfig(
      * les autres modes leur sont fermés autrement (version de sauvegarde, modes annoncés à l'arrivée d'un invité).
      */
     val gameMode: GameModeRef = GameModeRef.Classic,
+    /** Options du mode Killer, sans effet dans les autres modes. */
+    val killer: KillerOptions = KillerOptions(),
 ) {
     companion object {
         const val STANDARD_TARGET = 50
@@ -48,6 +50,15 @@ data class GameConfig(
             )
     }
 }
+
+/** Options du mode Killer (`RULES_MODES.md` § 3). */
+@Serializable
+data class KillerOptions(
+    /** Vies de chaque participant au départ (1 à 5). */
+    val lives: Int = 3,
+    /** Un tueur qui fait tomber sa propre quille perd une vie. */
+    val selfHit: Boolean = true,
+)
 
 /** Mode de règles (`RULES.md` § 8.1), déduit de la configuration et jamais stocké. */
 enum class RulesMode {

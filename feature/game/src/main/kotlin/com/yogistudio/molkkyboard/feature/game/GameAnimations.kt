@@ -74,6 +74,8 @@ data class EliminationShow(
     val key: Int,
     /** Éliminée par un dépassement de cette cible (Mort subite) : tampon « Dépassé ! », sans ratés. */
     val overshootTarget: Int? = null,
+    /** Éliminée en Killer : plus aucune vie, sans ratés à montrer. */
+    val outOfLives: Boolean = false,
 )
 
 /**
@@ -322,8 +324,11 @@ private fun EliminationShow.stampText(): String =
 /** Règle expliquée par « Pourquoi ? ». */
 @Composable
 private fun EliminationShow.ruleText(): String =
-    overshootTarget?.let { stringResource(R.string.game_overshoot_rule, it) }
-        ?: stringResource(R.string.game_eliminated_rule, missLimit)
+    when {
+        outOfLives -> stringResource(R.string.killer_out_rule)
+        overshootTarget != null -> stringResource(R.string.game_overshoot_rule, overshootTarget)
+        else -> stringResource(R.string.game_eliminated_rule, missLimit)
+    }
 
 /**
  * Élimination au 3e raté (≈ 1,8 s, passable d'un tap) : les points de ratés claquent, la carte tremble, la
@@ -383,7 +388,7 @@ fun EliminationOverlay(
                         AvatarGlyph(show.team.avatar, show.team.name, color.onFill, FALLING_AVATAR)
                     }
                     Text(show.team.name, style = MaterialTheme.typography.headlineMedium, maxLines = 2)
-                    if (show.overshootTarget == null) {
+                    if (show.overshootTarget == null && !show.outOfLives) {
                         MissIndicator(
                             if (show.reverse) show.missLimit - 1 else show.missLimit,
                             limit = show.missLimit,

@@ -128,7 +128,7 @@ internal fun PlayersSheet(
                 )
                 TextButton(onClick = { order = original }) { Text(stringResource(R.string.log_cancel)) }
             }
-            if (editable) LatePlayerField(state, actions.onAddPlayer)
+            if (editable) LateArrival(state, actions)
         }
     }
     if (confirmOrder) {
@@ -320,6 +320,20 @@ private fun LatePlayerField(state: GameUiState, onAdd: (String) -> Unit) {
     }
     Text(
         stringResource(R.string.players_add_hint),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/** Joueur en retard ; en Killer, un nouveau participant n'aurait pas de quille : la phrase l'explique. */
+@Composable
+private fun LateArrival(state: GameUiState, actions: GameActions) {
+    if (state.killer == null) {
+        LatePlayerField(state, actions.onAddPlayer)
+        return
+    }
+    Text(
+        stringResource(R.string.killer_no_newcomer),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

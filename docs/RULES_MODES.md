@@ -110,6 +110,8 @@ des autres.
 - **Élimination** : à 0 vie. **Victoire** : le dernier en vie.
 - ⚠ **Coup double fatal** : si le lanceur perd sa dernière vie (en se blessant) dans le lancer qui élimine son
   dernier adversaire, c'est **l'adversaire qui gagne** : le lanceur est éliminé le premier.
+- ⚠ **Tous touchés d'un coup** : si le même lancer enlève aussi la dernière vie de plusieurs adversaires, ils sortent
+  dans l'ordre de passage ; le dernier de cet ordre reste seul en vie et gagne.
 - Il n'y a pas de score à 50 ; les points du lancer ne servent qu'aux statistiques.
 
 **Options de règles** : nombre de vies (1 à 5), « Se blesser » (oui par défaut). Les options de la partie classique
@@ -133,4 +135,4 @@ sont masquées.
 **Corrections** : tout est recalculé. Si une correction fait qu'un participant n'était finalement pas encore tueur,
 les vies qu'il a retirées ensuite sont rendues.
 
-**Classements propres** : victoires en Killer ; plus grand nombre de vies retirées en une partie.
+**Classements propres** *(pas encore faits)* : victoires en Killer ; plus grand nombre de vies retirées en une partie.

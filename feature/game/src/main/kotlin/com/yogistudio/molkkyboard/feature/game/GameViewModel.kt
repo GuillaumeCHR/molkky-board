@@ -24,6 +24,7 @@ import com.yogistudio.molkkyboard.core.model.TeamLineup
 import com.yogistudio.molkkyboard.core.model.UserSettings
 import com.yogistudio.molkkyboard.core.model.isExemptFromMissLimit
 import com.yogistudio.molkkyboard.core.model.targetFor
+import com.yogistudio.molkkyboard.core.scoring.ALL_PINS
 import com.yogistudio.molkkyboard.core.scoring.Abandon
 import com.yogistudio.molkkyboard.core.scoring.AddPlayer
 import com.yogistudio.molkkyboard.core.scoring.Correct
@@ -33,6 +34,8 @@ import com.yogistudio.molkkyboard.core.scoring.DrawResult
 import com.yogistudio.molkkyboard.core.scoring.DuelMolkkoutMode
 import com.yogistudio.molkkyboard.core.scoring.EventId
 import com.yogistudio.molkkyboard.core.scoring.Fault
+import com.yogistudio.molkkyboard.core.scoring.InputRequirement
+import com.yogistudio.molkkyboard.core.scoring.KillerMode
 import com.yogistudio.molkkyboard.core.scoring.LogEntry
 import com.yogistudio.molkkyboard.core.scoring.MatchStatus
 import com.yogistudio.molkkyboard.core.scoring.MolkkoutThrow
@@ -271,12 +274,13 @@ class GameViewModel
                 )
                 emitConsequences(snapshot, before, after, team, result)
             } else if (event is Draw) {
-                drawn(snapshot, event)
+                drawn(snapshot, after, event)
             } else {
                 // Une faute ou un départ peut aussi éliminer, ou désigner le vainqueur.
                 after.teams
                     .filter { it.eliminated && before.team(it.id)?.eliminated != true }
                     .forEach { eliminated(snapshot, after, it) }
+                killerStrike(snapshot, before, after)
                 if (after.status == SetStatus.FINISHED) celebrate(snapshot)
             }
             if (event is Throw) {
@@ -285,8 +289,27 @@ class GameViewModel
             }
         }
 
-        /** Tirage au sort journalisé (ici ou chez l'hôte) : « Léa commence ! ». */
-        private suspend fun drawn(snapshot: GameSnapshot, event: Draw) {
+        /** Killer : qui s'arme, et qui perd une vie sans être éliminé (l'élimination a sa propre animation). */
+        private suspend fun killerStrike(snapshot: GameSnapshot, before: SetState, after: SetState) {
+            if (after.mode != KillerMode) return
+            val armed =
+                after.teams.firstOrNull { team ->
+                    val was = before.team(team.id)?.let(KillerMode::killerState)
+                    was?.killer == false && KillerMode.killerState(team)?.killer == true
+                }
+            val hurt = after.teams.filter { !it.eliminated && it.score < (before.team(it.id)?.score ?: 0) }
+            if (armed == null && hurt.isEmpty()) return
+            val ui = { team: TeamState -> snapshot.teamUi(team, faces = avatars.value) }
+            effects.send(GameEffect.KillerStrike(armed?.let(ui), hurt.map(ui), after.config.killer.lives))
+            armed?.let { announce(Announcement.Armed(ui(it).name)) }
+            hurt.forEach { announce(Announcement.LifeLost(ui(it).name)) }
+        }
+
+        /** Tirage au sort journalisé (ici ou chez l'hôte) : « Léa commence ! », ou les quilles de chacun. */
+        private suspend fun drawn(snapshot: GameSnapshot, after: SetState, event: Draw) {
+            if (event.result is DrawResult.Pins) {
+                effects.send(GameEffect.PinsDrawn(after.teams.map { snapshot.teamUi(it, faces = avatars.value) }))
+            }
             val starter = (event.result as? DrawResult.Starter)?.team ?: return
             val info = snapshot.team(starter)
             effects.send(GameEffect.StarterDrawn(info?.name ?: starter.value, info?.colorIndex ?: 0))
@@ -323,10 +346,14 @@ class GameViewModel
                     announce(Announcement.Reset(updated.score))
                 }
 
-                updated.eliminated && !team.eliminated -> {
-                    eliminated(snapshot, after, updated)
+                else -> {
+                    // Le lanceur, ou en Killer ceux dont la dernière quille-vie vient de tomber.
+                    after.teams
+                        .filter { it.eliminated && before.team(it.id)?.eliminated != true }
+                        .forEach { eliminated(snapshot, after, it) }
                 }
             }
+            killerStrike(snapshot, before, after)
             if (after.status == SetStatus.FINISHED) celebrate(snapshot)
         }
 
@@ -336,6 +363,7 @@ class GameViewModel
                     snapshot.teamUi(team, faces = avatars.value),
                     after.config.missLimit,
                     overshootTarget = after.overshootTargetOf(team),
+                    outOfLives = after.mode == KillerMode,
                 ),
             )
             announce(Announcement.Eliminated(snapshot.team(team.id)?.name ?: team.id.value))
@@ -355,19 +383,23 @@ class GameViewModel
                 GameEffect.Won(
                     name = info?.name ?: winner.value,
                     colorIndex = info?.colorIndex ?: 0,
-                    // Duel mölkkout : pas de cible, c'est le total du vainqueur qui explose.
-                    target =
-                        if (state.mode == DuelMolkkoutMode) {
-                            state.team(winner)?.score ?: 0
-                        } else {
-                            snapshot.config.targetFor(winner)
-                        },
+                    target = snapshot.burstNumber(state, winner),
                     newRecord = record,
                     perfect = added?.standard == true && throws in 1..PERFECT_GAME_THROWS,
                 ),
             )
             val team = (state.team(winner)?.players?.size ?: 1) > 1
             announce(Announcement.Victory(info?.name ?: winner.value, team))
+        }
+
+        /** Nombre qui « explose » à la victoire : la cible, le total d'un duel, ou la quille du dernier en vie. */
+        private fun GameSnapshot.burstNumber(state: SetState, winner: TeamId): Int {
+            val team = state.team(winner)
+            return when (state.mode) {
+                DuelMolkkoutMode -> team?.score ?: 0
+                KillerMode -> team?.let(KillerMode::killerState)?.pin ?: 0
+                else -> config.targetFor(winner)
+            }
         }
 
         /** Partie close quand le match est fini (ou abandonnée) ; rouverte si une correction défait la fin. */
@@ -477,6 +509,7 @@ class GameViewModel
                             snapshot.teamUi(it, faces = avatars.value),
                             before.config.missLimit,
                             overshootTarget = before.team(it.id)?.let(before::overshootTargetOf),
+                            outOfLives = before.mode == KillerMode,
                         ),
                     )
                 }
@@ -635,6 +668,29 @@ class GameViewModel
             }
         }
 
+        /**
+         * Killer : la quille de chaque équipe, choisie à la main par l'organisateur ([pins]) ou tirée au sort (`null`),
+         * puis journalisée : tous les téléphones voient la même attribution.
+         */
+        fun drawPins(pins: Map<TeamId, Int>? = null) {
+            viewModelScope.launch {
+                val state =
+                    games
+                        .observe(gameId)
+                        .first()
+                        ?.currentSet
+                        ?.replay
+                        ?.state ?: return@launch
+                val drawn =
+                    pins ?: state.teams
+                        .map { it.id }
+                        .zip(ALL_PINS.shuffled())
+                        .toMap()
+                (play(Draw(EventId(ids.newId()), DrawResult.Pins(drawn))) as? CommandOutcome.Rejected)
+                    ?.let { refused(it) }
+            }
+        }
+
         fun abandon() {
             viewModelScope.launch {
                 if (play(Abandon(EventId(ids.newId()))) == CommandOutcome.Applied) games.close(gameId)
@@ -669,14 +725,16 @@ class GameViewModel
                 round = setState.round,
                 betweenRounds = setState.betweenRounds,
                 missWarning = warning,
+                missLimit = config.missLimit,
                 gameMode = config.gameMode.id,
                 overshootWarning =
                     current != null &&
                         setState.mode == SuddenDeathMode &&
                         SuddenDeathMode.canOvershoot(config, current),
                 joined = origin == GameOrigin.JOINED,
-                missPenalty = config.onMissLimit.takeIf { warning },
-                inputMode = prefs.inputMode,
+                missPenalty = config.onMissLimit.takeIf { warning && setState.mode != KillerMode },
+                // Le mode peut exiger les quilles (Killer) : le pavé rapide est alors indisponible.
+                inputMode = if (setState.mode.input == InputRequirement.PINS) InputMode.PINS else prefs.inputMode,
                 selection = sel,
                 preview = current?.let { preview(setState, it, sel) } ?: Preview(),
                 canUndo = replay.effectiveLog.isNotEmpty(),
@@ -689,6 +747,7 @@ class GameViewModel
                 voice = VoicePrefs(prefs.voiceAnnouncements, prefs.voiceRate, prefs.voiceVolume),
                 guide = guideStep(prefs, setState, replay.effectiveLog, sel),
                 duel = duelUi(setState),
+                killer = killerUi(setState, canDraw = origin != GameOrigin.JOINED),
             )
         }
 
@@ -738,11 +797,25 @@ class GameViewModel
          * Aperçu du lancer sélectionné, obtenu en le simulant avec le moteur : il suit les règles du mode de jeu,
          * quelles qu'elles soient, sans les recopier ici.
          */
-        private fun preview(state: SetState, team: TeamState, sel: Selection): Preview {
+        private fun GameSnapshot.preview(state: SetState, team: TeamState, sel: Selection): Preview {
             val result = sel.toResult() ?: return Preview()
             val after = reduce(state, Throw(PREVIEW_ID, result)).getOrNull() ?: return Preview()
             val updated = after.team(team.id) ?: return Preview()
             val points = result.points
+            if (state.mode == KillerMode) {
+                return Preview(
+                    PreviewKind.KILLER,
+                    points,
+                    killer =
+                        killerOutcome(
+                            state,
+                            after,
+                            team.id,
+                            missed =
+                                points == 0,
+                        ),
+                )
+            }
             if (points == 0) {
                 val kind = if (updated.eliminated) PreviewKind.ELIMINATION else PreviewKind.MISS
                 return Preview(kind, misses = team.misses + 1)
@@ -798,12 +871,14 @@ internal fun GameSnapshot.teamUi(
         members = team.players.map(::playerName),
         memberIds = team.players,
         avatar = avatar,
+        killer = KillerMode.killerState(team)?.let { KillerTeamUi(it.pin, it.killer, it.taken) },
     )
 }
 
 /** Déroulé de la manche en cours : le journal effectif rejoué et attribué, groupé par tour. */
 internal fun GameSnapshot.logRounds(): List<LogRound> {
     val initial = start(config, currentSet.lineup).getOrNull() ?: return emptyList()
+    if (initial.mode == KillerMode) return killerLog(initial)
     // Score courant de chaque équipe, mis à jour lancer après lancer : donne le récapitulatif de fin de tour.
     val scores = linkedMapOf<TeamId, Int>().apply { initial.teams.forEach { put(it.id, it.score) } }
     return describe(initial, currentSet.replay.effectiveLog)
@@ -821,7 +896,7 @@ internal fun GameSnapshot.logRounds(): List<LogRound> {
         }
 }
 
-private fun GameSnapshot.logItem(entry: LogEntry): LogItemUi {
+internal fun GameSnapshot.logItem(entry: LogEntry): LogItemUi {
     val event = entry.event
     val team = entry.team?.let(::team)
     val base =
@@ -862,7 +937,12 @@ private fun GameSnapshot.logItem(entry: LogEntry): LogItemUi {
 
         is Draw -> {
             val starter = (event.result as? DrawResult.Starter)?.team
-            base.copy(kind = LogKind.DRAW, teamName = starter?.let { team(it)?.name ?: it.value })
+            val pins = (event.result as? DrawResult.Pins)?.pins.orEmpty()
+            base.copy(
+                kind = LogKind.DRAW,
+                teamName = starter?.let { team(it)?.name ?: it.value },
+                drawnPins = pins.map { (id, pin) -> (team(id)?.name ?: id.value) to pin },
+            )
         }
 
         is Abandon -> {
@@ -876,4 +956,4 @@ private fun GameSnapshot.logItem(entry: LogEntry): LogItemUi {
  * pas atteint la limite. `null` pour une élimination par les ratés.
  */
 internal fun SetState.overshootTargetOf(team: TeamState): Int? =
-    config.targetFor(team.id).takeIf { team.eliminated && team.misses < config.missLimit }
+    config.targetFor(team.id).takeIf { mode == SuddenDeathMode && team.eliminated && team.misses < config.missLimit }

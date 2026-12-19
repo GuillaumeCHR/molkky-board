@@ -17,6 +17,7 @@ import com.yogistudio.molkkyboard.core.designsystem.icon.PLAYER_AVATARS
 import com.yogistudio.molkkyboard.core.designsystem.icon.TEAM_EMBLEMS
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
+import com.yogistudio.molkkyboard.core.model.KillerOptions
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
 import com.yogistudio.molkkyboard.core.model.TeamId
@@ -24,6 +25,7 @@ import com.yogistudio.molkkyboard.core.model.TeamOverride
 import com.yogistudio.molkkyboard.core.model.nameKey
 import com.yogistudio.molkkyboard.core.model.nextFreeName
 import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
+import com.yogistudio.molkkyboard.core.scoring.KillerMode
 import com.yogistudio.molkkyboard.core.scoring.MatchConfig
 import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -446,6 +448,11 @@ class SetupViewModel
         fun setSuddenDeathMisses(misses: Int) =
             mutableState.update { it.copy(suddenDeathMisses = misses.coerceIn(SuddenDeathMode.missLimits)) }
 
+        fun setKiller(options: KillerOptions) =
+            mutableState.update {
+                it.copy(killer = options.copy(lives = options.lives.coerceIn(KillerMode.livesRange)))
+            }
+
         fun setSetsToWin(sets: Int) = mutableState.update { it.copy(setsToWin = sets.coerceIn(1, MAX_SETS_TO_WIN)) }
 
         /** Exceptions modifiées pour cette partie seulement (les Réglages ne changent pas). */
@@ -487,8 +494,8 @@ class SetupViewModel
                 config = config,
                 matchConfig =
                     when {
-                        // Le duel mölkkout se joue en une manche.
-                        setsToWin <= 1 || gameMode == GameModeRef.Molkkout -> MatchConfig(setsToWin = 1)
+                        // Le duel mölkkout et le Killer se jouent en une manche.
+                        setsToWin <= 1 || singleSetOnly -> MatchConfig(setsToWin = 1)
 
                         // Tournoi IMO : alternance simple, sans Mölkkout.
                         // Sinon : belle aux points, Mölkkout en cas d'égalité.

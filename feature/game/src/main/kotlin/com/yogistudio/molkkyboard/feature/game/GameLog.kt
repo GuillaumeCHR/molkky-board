@@ -94,6 +94,7 @@ internal fun LogSheet(
                 onDelete = { deleting = item },
                 formation = state.pinFormation,
                 quickValues = state.quickValues,
+                pinsOnly = state.killer != null,
             )
         }
     }
@@ -280,16 +281,39 @@ private fun lineTitle(item: LogItemUi): String {
 @Composable
 private fun lineDetail(item: LogItemUi): String =
     when (item.kind) {
-        LogKind.THROW -> throwDetail(item)
-        LogKind.FAULT -> stringResource(R.string.log_fault, faultLabel(item.faultKind))
-        LogKind.WRONG_TEAM -> stringResource(R.string.log_wrong_team)
-        LogKind.DRAW -> stringResource(R.string.log_draw_starter, item.teamName.orEmpty())
-        else -> ""
+        LogKind.THROW -> {
+            throwDetail(item)
+        }
+
+        LogKind.FAULT -> {
+            val fault = stringResource(R.string.log_fault, faultLabel(item.faultKind))
+            if (item.killer?.missedLife == true) "$fault · ${stringResource(R.string.killer_life_lost)}" else fault
+        }
+
+        LogKind.WRONG_TEAM -> {
+            stringResource(R.string.log_wrong_team)
+        }
+
+        LogKind.DRAW -> {
+            if (item.drawnPins.isEmpty()) {
+                stringResource(R.string.log_draw_starter, item.teamName.orEmpty())
+            } else {
+                stringResource(
+                    R.string.killer_log_pins,
+                    item.drawnPins.joinToString(" · ") { (name, pin) -> "$name $pin" },
+                )
+            }
+        }
+
+        else -> {
+            ""
+        }
     }
 
 @Composable
 private fun throwDetail(item: LogItemUi): String {
     val result = item.result ?: return ""
+    item.killer?.let { return killerThrowText(result, it) }
     if (item.points == 0) return stringResource(R.string.log_miss)
     val what =
         when (result) {
@@ -405,6 +429,8 @@ private fun ThrowEditor(
     onDelete: () -> Unit,
     formation: List<List<Int>> = PIN_FORMATION,
     quickValues: Set<Int>? = null,
+    /** Le mode de jeu exige les quilles tombées : pas de pavé rapide. */
+    pinsOnly: Boolean = false,
 ) {
     var draft by remember(item.id) { mutableStateOf(ThrowDraft.of(item.result)) }
     val chosen = draft.result
@@ -426,7 +452,7 @@ private fun ThrowEditor(
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        EditorInput(draft, formation, quickValues, onChange = { draft = it })
+        EditorInput(draft, formation, quickValues, pinsOnly, onChange = { draft = it })
         Row(horizontalArrangement = Arrangement.spacedBy(MBDimens.Gap)) {
             BigActionButton(
                 text = stringResource(R.string.game_miss),
@@ -461,28 +487,31 @@ private fun EditorInput(
     draft: ThrowDraft,
     formation: List<List<Int>>,
     quickValues: Set<Int>?,
+    pinsOnly: Boolean,
     onChange: (ThrowDraft) -> Unit,
 ) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        InputMode.entries.forEachIndexed { index, entry ->
-            SegmentedButton(
-                selected = draft.mode == entry,
-                onClick = { onChange(draft.withMode(entry)) },
-                shape = SegmentedButtonDefaults.itemShape(index, InputMode.entries.size),
-                modifier = Modifier.heightIn(min = MBDimens.MinTouch),
-                icon = {},
-            ) {
-                Text(
-                    stringResource(
-                        if (entry ==
-                            InputMode.PINS
-                        ) {
-                            R.string.game_switch_to_pins
-                        } else {
-                            R.string.game_switch_to_quick
-                        },
-                    ),
-                )
+    if (!pinsOnly) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            InputMode.entries.forEachIndexed { index, entry ->
+                SegmentedButton(
+                    selected = draft.mode == entry,
+                    onClick = { onChange(draft.withMode(entry)) },
+                    shape = SegmentedButtonDefaults.itemShape(index, InputMode.entries.size),
+                    modifier = Modifier.heightIn(min = MBDimens.MinTouch),
+                    icon = {},
+                ) {
+                    Text(
+                        stringResource(
+                            if (entry ==
+                                InputMode.PINS
+                            ) {
+                                R.string.game_switch_to_pins
+                            } else {
+                                R.string.game_switch_to_quick
+                            },
+                        ),
+                    )
+                }
             }
         }
     }

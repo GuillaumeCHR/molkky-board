@@ -8,7 +8,8 @@ Date : 2026-12-11. Version auditée : 1.0.0 (build 17).
 > reste 2 (chaque invité annonce les modes qu'il connaît, les téléphones en 1.0 restent compatibles en classique) ;
 > la sauvegarde ne passe en version 2 que si elle contient une partie non classique.
 >
-> **Étape B** : Mort subite faite le 2026-12-11 ; Duel mölkkout puis Killer à suivre.
+> **Étape B** : Mort subite faite le 2026-12-11, Duel mölkkout le 2026-12-12, Killer le 2026-12-19. Les trois sont à
+> tester sur téléphone.
 
 Référence : `CLAUDE.md`, section « Modes de jeu (variantes) — après la V1 ».
 

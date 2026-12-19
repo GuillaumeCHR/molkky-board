@@ -244,6 +244,68 @@ class GameScreenshotTest {
             ),
         )
 
+    /** Killer : Alice est tueuse, Bruno n'a plus qu'une vie. */
+    private val killerTeams =
+        listOf(
+            teams[0].copy(score = 2, misses = 0, killer = KillerTeamUi(5, armed = true, taken = 2)),
+            teams[1].copy(score = 1, killer = KillerTeamUi(7)),
+            teams[2].copy(score = 3, misses = 0, killer = KillerTeamUi(12, armed = true, taken = 1)),
+        )
+    private val killer =
+        playing.copy(
+            gameMode = "killer",
+            teams = killerTeams,
+            currentTeam = killerTeams[0],
+            killer = KillerUi(lives = 3),
+            selection = Selection.Pins(setOf(7, 12)),
+            preview = Preview(PreviewKind.KILLER, 2, killer = KillerOutcome(victims = listOf("Bruno", "Chloé"))),
+        )
+    private val killerDraw =
+        killer.copy(
+            teams = killerTeams.map { it.copy(score = 3, killer = null) },
+            killer = KillerUi(awaitingDraw = true, canDraw = true, lives = 3),
+            selection = Selection.None,
+            preview = Preview(),
+        )
+
+    @Test
+    fun killerTirage() = capture("jeu_killer_tirage", killerDraw)
+
+    @Test
+    fun killerTirageGrandePolice() = capture("jeu_killer_tirage_police_200", killerDraw, fontScale = 2f)
+
+    @Test
+    fun killerEnCours() = capture("jeu_killer", killer)
+
+    @Test
+    fun killerEnCoursSombre() = capture("jeu_killer_sombre", killer, dark = true)
+
+    @Test
+    fun killerEnCoursGrandePolice() = capture("jeu_killer_police_200", killer, fontScale = 2f)
+
+    @Test
+    fun killerTableau() {
+        compose.setContent { MolkkyBoardTheme(reducedMotion = true) { ScoreboardSheet(killer, onDismiss = {}) } }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/tableau_killer.png")
+    }
+
+    @Test
+    fun killerQuillesTirees() =
+        capture("jeu_killer_quilles_tirees", killer, overlay = {
+            GameContent(killer, GameActions(), killer = KillerShow.Drawn(killerTeams, key = 1))
+        })
+
+    @Test
+    fun killerViePerdue() =
+        capture("jeu_killer_vie_perdue", killer, overlay = {
+            GameContent(
+                killer,
+                GameActions(),
+                killer = KillerShow.Strike(null, killerTeams.drop(1), total = 3, key = 1),
+            )
+        })
+
     @Test
     fun mortSubiteDepasse() =
         capture(
@@ -396,6 +458,22 @@ class GameScreenshotTest {
 
     @Test
     fun finDePartiePolice200() = capture("fin_de_partie_police_200", finished, fontScale = 2f)
+
+    @Test
+    fun finDeKiller() {
+        val out = killerTeams.drop(1).map { it.copy(score = 0, active = false, out = true, eliminated = true) }
+        val ranking = listOf(killerTeams[0].copy(active = false)) + out
+        capture(
+            "fin_de_killer",
+            finished.copy(
+                gameMode = "killer",
+                killer = KillerUi(lives = 3),
+                ranking = ranking,
+                teams = ranking,
+                end = end.copy(winner = ranking.first(), curve = null, series = null, newRecord = false),
+            ),
+        )
+    }
 
     @Test
     fun finDeMancheMolkkout() {

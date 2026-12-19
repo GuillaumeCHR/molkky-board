@@ -16,6 +16,8 @@ object DuelMolkkoutMode : GameMode {
 
     override val hasScoreCurve: Boolean = false
 
+    override val acceptsNewcomers: Boolean = false
+
     /** Points possibles au pavé rapide : 0, 1 à 5 quilles, ou une seule des quilles 6, 8, 10, 12. */
     val quickPadValues: Set<Int> = (0..MOLKKOUT_PINS.size).toSet() + MOLKKOUT_PINS
 

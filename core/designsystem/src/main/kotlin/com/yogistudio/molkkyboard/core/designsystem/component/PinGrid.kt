@@ -33,6 +33,7 @@ private val MAX_PIN = 92.dp
  * @param visible quilles affichées (`null` : toutes) ; les autres gardent leur place, invisibles (placement pas à pas).
  * @param pinModifier modificateur propre à chaque quille (description TalkBack de sa position, par exemple).
  * @param formation quilles par rangée, du fond vers le lanceur ([PIN_FORMATION] par défaut).
+ * @param owners propriétaire de chaque quille attribuée (Killer) ; les autres gardent la couleur du bois.
  */
 @Composable
 fun PinGrid(
@@ -44,6 +45,7 @@ fun PinGrid(
     visible: Set<Int>? = null,
     pinModifier: (Int) -> Modifier = { Modifier },
     formation: List<List<Int>> = PIN_FORMATION,
+    owners: Map<Int, PinOwner> = emptyMap(),
 ) {
     // La grille a sa propre taille : elle est centrée dans la place qu'on lui donne.
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
@@ -74,6 +76,7 @@ fun PinGrid(
                         enabled = enabled && shown,
                         highlighted = number in highlighted,
                         size = pin,
+                        owner = owners[number],
                     )
                 }
             },

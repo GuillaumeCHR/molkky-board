@@ -84,6 +84,7 @@ import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.designsystem.theme.TeamColor
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
+import com.yogistudio.molkkyboard.core.model.KillerOptions
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.RulesMode
 import com.yogistudio.molkkyboard.core.model.TeamId
@@ -122,6 +123,7 @@ data class SetupActions(
     val onMode: (RulesMode) -> Unit = {},
     val onImo: (Boolean) -> Unit = {},
     val onGameMode: (GameModeRef) -> Unit = {},
+    val onKiller: (KillerOptions) -> Unit = {},
     val onSuddenDeathMisses: (Int) -> Unit = {},
     val onSetsToWin: (Int) -> Unit = {},
     val onSkipGuide: () -> Unit = {},
@@ -177,6 +179,7 @@ fun SetupScreen(
                 onMode = viewModel::setMode,
                 onImo = viewModel::setImo,
                 onGameMode = viewModel::setGameMode,
+                onKiller = viewModel::setKiller,
                 onSuddenDeathMisses = viewModel::setSuddenDeathMisses,
                 onSetsToWin = viewModel::setSetsToWin,
                 onSkipGuide = viewModel::skipGuide,
@@ -705,6 +708,10 @@ private fun RulesSection(state: SetupUiState, actions: SetupActions, onEditPlayf
     if (state.gameMode == GameModeRef.SuddenDeath) {
         SuddenDeathRules(state, actions)
         FormatSection(state, actions)
+        return
+    }
+    if (state.gameMode == GameModeRef.Killer) {
+        KillerRules(state, actions)
         return
     }
     if (state.gameMode == GameModeRef.Molkkout) {

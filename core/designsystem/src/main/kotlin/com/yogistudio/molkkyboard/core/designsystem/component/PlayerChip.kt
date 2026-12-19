@@ -49,6 +49,9 @@ fun PlayerChip(
     modifier: Modifier = Modifier,
     active: Boolean = false,
     score: Int? = null,
+    /** Remplace le score (vies du Killer) ; [trailingDescription] dit à TalkBack ce que la puce affiche. */
+    trailing: (@Composable () -> Unit)? = null,
+    trailingDescription: String? = null,
     onClick: (() -> Unit)? = null,
     onRemove: (() -> Unit)? = null,
     badge: @Composable () -> Unit = {
@@ -69,7 +72,7 @@ fun PlayerChip(
     )
     val borderWidth = if (active) 3.dp else colors.outlineWidth
     val activeState = if (active) stringResource(R.string.ds_player_active, name) else ""
-    val scoreDescription = score?.let { stringResource(R.string.ds_player_score, name, it) }
+    val scoreDescription = trailingDescription ?: score?.let { stringResource(R.string.ds_player_score, name, it) }
     val content: @Composable () -> Unit = {
         Row(
             modifier =
@@ -90,9 +93,7 @@ fun PlayerChip(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            if (score != null) {
-                Text(score.toString(), style = MolkkyBoardTheme.typography.scoreSmall, maxLines = 1, softWrap = false)
-            }
+            ChipTrailing(score, trailing)
             if (onRemove != null) {
                 val label = stringResource(R.string.ds_remove, name)
                 IconButton(onClick = onRemove, modifier = Modifier.size(MBDimens.MinTouch)) {
@@ -126,5 +127,15 @@ fun PlayerChip(
             border = border,
             content = content,
         )
+    }
+}
+
+/** Fin de la puce : le contenu fourni, sinon le score. */
+@Composable
+private fun ChipTrailing(score: Int?, trailing: (@Composable () -> Unit)?) {
+    if (trailing != null) {
+        trailing()
+    } else if (score != null) {
+        Text(score.toString(), style = MolkkyBoardTheme.typography.scoreSmall, maxLines = 1, softWrap = false)
     }
 }

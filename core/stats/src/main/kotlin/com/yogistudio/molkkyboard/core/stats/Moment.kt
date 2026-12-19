@@ -129,6 +129,8 @@ private class MomentScanner(
         if (event is Throw && team != null) throwMoments(event, team, entry, before.team(team)?.score ?: 0)
         state.teams
             .filter { it.eliminated && before.team(it.id)?.eliminated == false }
+            // Le moment raconte trois ratés : un dépassement (Mort subite) ou une vie perdue (Killer) n'en est pas un.
+            .filter { it.misses >= state.config.missLimit }
             .forEach { found += Moment.Eliminated(it.id) }
         val best = state.teams.maxOf { it.score }
         state.teams.forEach { t -> worstDeficit[t.id] = maxOf(worstDeficit[t.id] ?: 0, best - t.score) }

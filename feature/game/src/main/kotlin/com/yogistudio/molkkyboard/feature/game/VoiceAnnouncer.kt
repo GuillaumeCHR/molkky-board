@@ -101,6 +101,14 @@ internal fun Announcement.text(context: Context): String =
             context.getString(if (team) R.string.announce_victory_team else R.string.announce_victory, name)
         }
 
+        is Announcement.LifeLost -> {
+            context.getString(R.string.announce_life_lost, name)
+        }
+
+        is Announcement.Armed -> {
+            context.getString(R.string.announce_armed, name)
+        }
+
         Announcement.Twelve -> {
             context.getString(R.string.announce_twelve)
         }

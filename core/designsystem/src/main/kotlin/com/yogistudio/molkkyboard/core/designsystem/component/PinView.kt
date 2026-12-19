@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,12 +24,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -37,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.yogistudio.molkkyboard.core.designsystem.R
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBMotion
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.designsystem.theme.TeamColor
 
 /** Inclinaison d'une quille couchée. */
 private const val KNOCKED_TILT = 16f
@@ -47,6 +52,16 @@ private const val BEVEL_LOW = 0.24f
 private const val BEVEL_HIGH = 0.10f
 private const val BEVEL_THICKNESS = 0.07f
 private const val BOTTOM = 0.90f
+private const val OWNER_FONT = 0.17f
+private const val OWNER_LETTERS = 3
+private const val OWNER_TOP = 0.70f
+
+/** À qui la quille est attribuée (Killer). */
+@Immutable
+data class PinOwner(
+    val name: String,
+    val color: TeamColor,
+)
 
 /**
  * Une quille stylisée : cylindre au sommet biseauté, numérotée. Un tap la couche (elle bascule et
@@ -54,6 +69,7 @@ private const val BOTTOM = 0.90f
  *
  * @param onToggle `null` pour une quille en lecture seule.
  * @param highlighted mise en avant (quille désignée, par exemple dans le placement).
+ * @param owner joueur ou équipe à qui la quille est attribuée (Killer) : sa couleur, et le début de son nom.
  */
 @Composable
 fun PinView(
@@ -64,6 +80,7 @@ fun PinView(
     enabled: Boolean = true,
     highlighted: Boolean = false,
     size: Dp = 64.dp,
+    owner: PinOwner? = null,
 ) {
     val colors = MolkkyBoardTheme.colors
     val reduced = MolkkyBoardTheme.reducedMotion
@@ -74,7 +91,7 @@ fun PinView(
         label = "tilt",
     )
     val body by animateColorAsState(
-        if (knocked) colors.pinKnocked else colors.pinWood,
+        bodyColor(knocked, owner),
         MBMotion.gentle(),
         label = "body",
     )
@@ -86,7 +103,7 @@ fun PinView(
     val measurer = rememberTextMeasurer()
     val numberStyle =
         MolkkyBoardTheme.typography.pinNumber.copy(
-            color = colors.pinNumber,
+            color = if (owner != null && !knocked) owner.color.onFill else colors.pinNumber,
             fontSize =
                 (
                     size.value *
@@ -94,7 +111,9 @@ fun PinView(
                 ).sp,
         )
     val highlight = MaterialTheme.colorScheme.primary
-    val description = stringResource(if (knocked) R.string.ds_pin_knocked else R.string.ds_pin_standing, number)
+    // Proportionnel à la quille, pas à la taille de police : le nom ne doit pas en sortir (TalkBack le lit en entier).
+    val ownerStyle = numberStyle.copy(fontSize = with(LocalDensity.current) { (size * OWNER_FONT).toSp() })
+    val description = pinDescription(number, knocked, owner)
     val state = stringResource(if (knocked) R.string.ds_pin_state_knocked else R.string.ds_pin_state_standing)
 
     val interaction =
@@ -125,9 +144,32 @@ fun PinView(
                 val label = measurer.measure(number.toString(), numberStyle)
                 val center = Offset(this.size.width / 2, this.size.height * 0.58f)
                 drawText(label, topLeft = center - Offset(label.size.width / 2f, label.size.height / 2f))
+                if (owner != null) drawOwner(owner, measurer, ownerStyle)
             }
         }
     }
+}
+
+@Composable
+private fun bodyColor(knocked: Boolean, owner: PinOwner?): Color =
+    when {
+        knocked -> MolkkyBoardTheme.colors.pinKnocked
+        owner != null -> owner.color.fill
+        else -> MolkkyBoardTheme.colors.pinWood
+    }
+
+/** « Quille 7 debout », « Quille 7 debout, quille de Léa ». */
+@Composable
+private fun pinDescription(number: Int, knocked: Boolean, owner: PinOwner?): String {
+    val pin = stringResource(if (knocked) R.string.ds_pin_knocked else R.string.ds_pin_standing, number)
+    return if (owner == null) pin else stringResource(R.string.ds_pin_owner, pin, owner.name)
+}
+
+/** La couleur n'est jamais le seul repère : le début du nom du propriétaire, sous le numéro. */
+private fun DrawScope.drawOwner(owner: PinOwner, measurer: TextMeasurer, style: TextStyle) {
+    val label = owner.name.take(OWNER_LETTERS).uppercase()
+    val text = measurer.measure(label, style, maxLines = 1, softWrap = false)
+    drawText(text, topLeft = Offset((size.width - text.size.width) / 2, size.height * OWNER_TOP))
 }
 
 private fun DrawScope.bodyPath(): Path {
