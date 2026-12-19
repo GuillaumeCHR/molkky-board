@@ -277,6 +277,19 @@ class GameScreenshotTest {
     @Test
     fun killerEnCours() = capture("jeu_killer", killer)
 
+    private val killerUnarmed =
+        killer.copy(
+            teams = listOf(killerTeams[0].copy(killer = KillerTeamUi(5))) + killerTeams.drop(1),
+            currentTeam = killerTeams[0].copy(killer = KillerTeamUi(5)),
+            preview = Preview(PreviewKind.KILLER, 2, killer = KillerOutcome(unarmed = true)),
+        )
+
+    @Test
+    fun killerPasEncoreTueur() = capture("jeu_killer_pas_tueur", killerUnarmed)
+
+    @Test
+    fun killerPasEncoreTueurGrandePolice() = capture("jeu_killer_pas_tueur_police_200", killerUnarmed, fontScale = 2f)
+
     @Test
     fun killerEnCoursSombre() = capture("jeu_killer_sombre", killer, dark = true)
 

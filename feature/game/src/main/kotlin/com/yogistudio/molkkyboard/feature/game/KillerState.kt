@@ -41,6 +41,8 @@ data class KillerOutcome(
     /** Adversaires qui perdent une vie. */
     val victims: List<String> = emptyList(),
     val win: Boolean = false,
+    /** Le lanceur n'est pas encore tueur : il ne peut retirer aucune vie. */
+    val unarmed: Boolean = false,
 ) {
     /** Mauvaise nouvelle pour le lanceur : affichée en corail. */
     val bad: Boolean get() = selfHit || misses != null
@@ -63,8 +65,9 @@ internal fun GameSnapshot.killerOutcome(
     val old = before.team(thrower)!!
     val new = after.team(thrower)!!
     val lostLife = new.score < old.score
+    val mark = KillerMode.killerState(new)
     return KillerOutcome(
-        armed = KillerMode.killerState(old)?.killer == false && KillerMode.killerState(new)?.killer == true,
+        armed = KillerMode.killerState(old)?.killer == false && mark?.killer == true,
         selfHit = lostLife && !missed,
         misses = if (missed) old.misses + 1 else null,
         missedLife = lostLife && missed,
@@ -73,6 +76,7 @@ internal fun GameSnapshot.killerOutcome(
                 .filter { it.id != thrower && it.score < (before.team(it.id)?.score ?: 0) }
                 .map { team(it.id)?.name ?: it.id.value },
         win = after.winner == thrower,
+        unarmed = mark?.killer == false && !missed,
     )
 }
 

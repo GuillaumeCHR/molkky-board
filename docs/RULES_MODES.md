@@ -127,7 +127,9 @@ sont masquées.
   désactivée, avec une phrase d'explication.
 - Chaque carte montre la quille attribuée, les vies restantes (petites quilles-vies) et un badge **« Tueur »**.
 - Sur la grille, les quilles attribuées prennent la couleur de leur propriétaire.
-- Aperçu avant « Valider » : « −1 vie Léa, −1 vie Tom », « Tueur ! », « −1 vie (blessé) ».
+- Aperçu avant « Valider » : « −1 vie Léa, −1 vie Tom », « Tueur ! », « −1 vie (blessé) ». Tant que le lanceur n'est
+  pas tueur : « Pas encore tueur : aucun effet », et sa carte rappelle
+  « Faites tomber la quille 7 pour devenir tueur » (retour du test).
 - Animations : tirage au sort des quilles, « Tueur ! » quand un participant s'arme, une petite quille-vie qui tombe
   de la carte à chaque vie perdue, élimination habituelle à 0 vie.
 - Pas de courbe de la partie (il n'y a pas de score) ; l'écran de fin montre les vies retirées par chacun.

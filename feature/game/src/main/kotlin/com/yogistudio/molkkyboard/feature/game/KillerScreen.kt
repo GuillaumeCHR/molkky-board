@@ -200,7 +200,17 @@ internal fun KillerPin(team: TeamUi, mark: KillerTeamUi) {
 internal fun ColumnScope.KillerStatus(team: TeamUi, killer: KillerUi, missWarning: Boolean) {
     // Une autre équipe n'est pas une vie perdue : l'animation ne joue que pour la même.
     key(team.id) { LifeIndicator(team.score, killer.lives, pinHeight = 30.dp) }
-    if (team.killer?.armed == true) KillerPill(Modifier.align(Alignment.Start))
+    val mark = team.killer
+    if (mark?.armed == true) {
+        KillerPill(Modifier.align(Alignment.Start))
+    } else if (mark != null) {
+        // Sans ce rappel, toucher la quille d'un adversaire sans effet passe pour un défaut (retour du test).
+        Text(
+            stringResource(R.string.killer_to_arm, mark.pin),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (missWarning) {
         WarningBanner(
             stringResource(R.string.game_last_chance),
@@ -264,7 +274,11 @@ internal fun killerDescription(team: TeamUi): String = "${team.name}, ${killerDe
 
 /** Effet d'un lancer en clair : « 🎯 Tueur ! », « −1 vie : Léa, Tom », « Raté · 2/3 ». */
 @Composable
-internal fun killerOutcomeText(outcome: KillerOutcome): String {
+internal fun killerOutcomeText(outcome: KillerOutcome, brief: Boolean = false): String {
+    // Pas encore tueur : aucun adversaire ne peut perdre de vie, on dit pourquoi (en bref dans le déroulé).
+    if (outcome.unarmed) {
+        return stringResource(if (brief) R.string.killer_unarmed else R.string.killer_unarmed_preview)
+    }
     val parts =
         listOfNotNull(
             outcome.misses?.let { stringResource(R.string.game_preview_miss, it, MISS_LIMIT) },
@@ -283,7 +297,7 @@ internal fun killerOutcomeText(outcome: KillerOutcome): String {
 @Composable
 internal fun killerThrowText(result: ThrowResult, outcome: KillerOutcome): String {
     val pins = (result as? ThrowResult.Pins)?.pins.orEmpty()
-    val effect = killerOutcomeText(outcome)
+    val effect = killerOutcomeText(outcome, brief = true)
     return when (pins.size) {
         0 -> effect
         1 -> "${stringResource(R.string.killer_pin, pins.first())} · $effect"

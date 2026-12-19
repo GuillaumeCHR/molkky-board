@@ -595,6 +595,30 @@ class GameViewModelTest {
         }
 
     @Test
+    fun `killer - toucher un adversaire sans etre tueur - l'apercu et le deroule disent pourquoi`() =
+        runTest {
+            killerGame()
+            games.append(gameId, Draw(EventId("draw"), DrawResult.Pins(killerPins)))
+            val vm = viewModel()
+            backgroundScope.launchCollect(vm)
+            vm.awaitState { it.currentTeam?.killer != null }
+            vm.togglePin(7, true)
+            val preview = vm.awaitState { it.selection != Selection.None }.preview
+            assertEquals(KillerOutcome(unarmed = true), preview.killer)
+            vm.togglePin(7, false)
+            play(7)
+            val after = vm.awaitState { it.currentTeam?.name == "Bruno" }
+            assertEquals(2, after.currentTeam?.score)
+            assertEquals(
+                KillerOutcome(unarmed = true),
+                after.log
+                    .flatMap { it.items }
+                    .last { it.kind == LogKind.THROW }
+                    .killer,
+            )
+        }
+
+    @Test
     fun `killer - trois rates coutent une vie, le deroule montre l'effet de chaque lancer`() =
         runTest {
             killerGame()

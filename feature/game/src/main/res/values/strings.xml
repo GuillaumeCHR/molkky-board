@@ -366,4 +366,7 @@
     <string name="announce_armed">%1$s is now a killer</string>
     <string name="rules_killer_title">Killer (house rule)</string>
     <string name="rules_killer">For 2 to 12 players or teams. A draw gives everyone a pin, and everyone starts with 3 lives (1 to 5 if you like). Knock down your own pin, alone or with others, to become a killer; that throw does not take any lives yet. From then on, every opponent\'s pin you knock down costs its owner a life. Careful: a killer who knocks down their own pin loses a life (optional). Three misses in a row also cost a life. With no lives left you are out and your pin becomes neutral; the last one alive wins. If you lose your last life while knocking out your last opponent, they win. Set up and stand the pins back up as usual. House rule, adapt it among yourselves; choose it under “Game mode” when you create the game.</string>
+    <string name="killer_to_arm">Knock down pin %1$d to become a killer</string>
+    <string name="killer_unarmed">Not a killer yet</string>
+    <string name="killer_unarmed_preview">Not a killer yet: no effect</string>
 </resources>
