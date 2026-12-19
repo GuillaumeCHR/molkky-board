@@ -25,8 +25,8 @@ android {
 
     defaultConfig {
         applicationId = "com.yogistudio.molkkyboard"
-        versionCode = 17
-        versionName = "1.0.0"
+        versionCode = 18
+        versionName = "1.1.0"
     }
 
     // Clé d'envoi Play Store (upload key) : jamais dans le dépôt ni dans la CI. Ses coordonnées sont lues dans un

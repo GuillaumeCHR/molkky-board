@@ -36,33 +36,33 @@ RADIUS = 44
 SHOTS = [
     ("game", "game"),
     ("nearby", "invite"),
+    ("game", "killer"),
     ("game", "scoreboard"),
     ("game", "sunlight"),
     ("game", "end"),
     ("stats", "hall_of_fame"),
     ("share", "share_card"),
-    ("game", "dark"),
 ]
 CAPTIONS = {
     "fr": [
         ("Touchez les quilles,", "l'app compte les points."),
         ("Plusieurs téléphones,", "sans compte ni Internet."),
+        ("Quatre façons de jouer,", "dont le Killer."),
         ("Les scores en direct,", "sur chaque téléphone."),
         ("Mode Plein soleil,", "lisible en plein jour."),
         ("Chaque victoire compte.", "Revanche en un tap."),
         ("Hall of Fame,", "records et badges."),
         ("Partagez le moment.", "Aucune pub, aucun traceur."),
-        ("Thème sombre,", "pour les soirées d'été."),
     ],
     "en": [
         ("Tap the pins.", "The app keeps score."),
         ("Several phones,", "no account, no internet."),
+        ("Four ways to play,", "including Killer."),
         ("Live scoreboard,", "on every phone."),
         ("Sunlight mode,", "readable in full sun."),
         ("Every win counts.", "Rematch in one tap."),
         ("Hall of Fame,", "records and badges."),
         ("Share the moment.", "No ads. No trackers."),
-        ("Dark theme,", "for summer evenings."),
     ],
 }
 # Image de présentation (1024 x 500) : logotype, accroche, et le haut de l'écran de jeu.
@@ -146,7 +146,7 @@ def main() -> None:
             old.unlink()
         for index, ((module, name), (line1, line2)) in enumerate(zip(SHOTS, captions, strict=True), start=1):
             source = ROOT / f"feature/{module}/src/test/screenshots/store/{name}_{lang}.png"
-            background = DARK if name == "dark" else FOREST
+            background = DARK if name == "killer" else FOREST
             target = folder / f"{index:02d}-{name}.png"
             compose(source, line1, line2, background).save(target, optimize=True)
             print(target)

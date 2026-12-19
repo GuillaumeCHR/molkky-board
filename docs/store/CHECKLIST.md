@@ -1,6 +1,6 @@
 # Checklist de publication sur le Google Play Store
 
-Mise à jour : 2026-12-11 (version 1.0.0, build 17, en production). Statuts : ✅ fait · 🟡 en cours · ⬜ à faire · 👤 action du porteur
+Mise à jour : 2026-12-19 (1.0.0, build 17, en production ; 1.1.0, build 18, construite, à envoyer). Statuts : ✅ fait · 🟡 en cours · ⬜ à faire · 👤 action du porteur
 du projet (compte, identité, décision). Décisions : V1 **sans compte** (phase 4 en V2), **modes de jeu après la
 publication**, **F-Droid après le Play Store**.
 
@@ -73,7 +73,7 @@ publication**, **F-Droid après le Play Store**.
 ## Fiche du Play Store
 | Point | Statut | Note |
 |---|---|---|
-| Textes en anglais (défaut) et en français | ✅ | `docs/store/listing/en-US.md`, `fr-FR.md` ; réécrits le 2026-11-08 (mots-clés « score keeper », « Finnish skittles », « quilles finlandaises ») ; à recopier dans la Play Console si ce n'est pas fait 👤 |
+| Textes en anglais (défaut) et en français | ✅ | `docs/store/listing/en-US.md`, `fr-FR.md` ; réécrits le 2026-11-08 (mots-clés « score keeper », « Finnish skittles », « quilles finlandaises ») ; section « Quatre façons de jouer » ajoutée pour la 1.1.0, captures refaites (Killer en 3e) ; à recopier dans la Play Console 👤 |
 | Icône 512 × 512 | ✅ | `docs/store/icon-512.png` |
 | Image de présentation 1 024 × 500 | ✅ | `docs/store/screenshots/<langue>/feature-graphic.png` |
 | Captures (8, en et fr) | ✅ | régénérées avec la 0.8.8 le 2026-11-10 (courbe de la partie sur l'écran de fin, image de présentation) ; `tools/store/compose_screenshots.py` ; **05-end et feature-graphic à remplacer dans la Play Console** 👤 |

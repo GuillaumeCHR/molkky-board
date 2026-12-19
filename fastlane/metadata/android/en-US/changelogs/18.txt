@@ -1,0 +1,6 @@
+Three new game modes!
+- Sudden death: going over 50 knocks you out on the spot
+- Mölkkout duel: two sides, five pins, a few throws
+- Killer: a pin and lives for everyone, aim at the others' pins
+Modes also work across several phones: every phone needs version 1.1.
+Also: a more harmonious dark theme, and the end-of-game series no longer mixes modes.

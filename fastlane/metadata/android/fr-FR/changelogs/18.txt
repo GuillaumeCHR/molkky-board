@@ -1,0 +1,6 @@
+Trois nouveaux modes de jeu !
+- Mort subite : dépasser 50 élimine sur-le-champ
+- Duel mölkkout : à deux, sur cinq quilles, en quelques lancers
+- Killer : une quille et des vies chacun, visez celles des autres
+Les modes se jouent aussi à plusieurs téléphones : chacun doit avoir la version 1.1.
+Aussi : mode sombre plus harmonieux, et la série de fin de partie ne mélange plus les modes.

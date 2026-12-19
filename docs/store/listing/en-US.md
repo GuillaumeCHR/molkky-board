@@ -10,7 +10,7 @@ Molkky Board: Mölkky Scorer
 
 Mölkky score keeper on one or several phones, no account or internet needed
 
-## Full description (4000 max) — 3470 characters
+## Full description (4000 max) — 3824 characters
 
 Molkky Board is the score keeper for your Mölkky games, the Finnish skittles lawn game: the app runs the scoreboard so everyone can keep their eyes on the pins. The app applies the rules, fixes mistakes without fuss and brings every throw to life.
 
@@ -33,6 +33,12 @@ Every rule, applied for you
 • Advanced rules: target score, what happens when you go over, what happens after three misses, and a family mode to balance skill levels.
 • The round number is always on screen, and the full scoreboard is one tap away.
 • Two-set matches with the official tie-break, the Mölkkout.
+
+Four ways to play
+• Classic: the official rules, or your own variants.
+• Sudden death: going over 50 knocks you out on the spot.
+• Mölkkout duel: two sides, five pins, a few throws. Perfect for a quick challenge.
+• Killer: everyone gets a pin and a few lives. Knock down your own pin to become a killer, then aim at the others'. Last one standing wins.
 
 New to the game?
 • Built-in help with search: using the app, rules with simple animated diagrams, and frequently asked questions.
@@ -64,7 +70,7 @@ Molkky Board is an independent app published by Yogi Studio. It is not affiliate
 
 - App icon 512 × 512: `docs/store/icon-512.png`
 - Feature graphic 1024 × 500: `docs/store/screenshots/en/feature-graphic.png`
-- Phone screenshots (1080 × 1920): `docs/store/screenshots/en/01-game.png` … `08-dark.png`
+- Phone screenshots (1080 × 1920): `docs/store/screenshots/en/01-game.png` … `08-share_card.png`
 
 ## Category and contact
 

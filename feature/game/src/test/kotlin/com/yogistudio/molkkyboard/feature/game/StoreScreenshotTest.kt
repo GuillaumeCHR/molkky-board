@@ -81,7 +81,27 @@ class StoreScreenshotTest {
     private fun sunlight(n: Names) =
         capture("sunlight", n, sunlight = true) { GameContent(playing(n), GameActions(), connection = threePhones) }
 
-    private fun dark(n: Names) = capture("dark", n, dark = true) { GameContent(playing(n), GameActions()) }
+    /** Une partie de Killer, en thème sombre : les modes de jeu et le thème sur une seule capture. */
+    private fun killer(n: Names) {
+        val teams =
+            teams(n).let {
+                listOf(
+                    it[0].copy(score = 2, misses = 0, killer = KillerTeamUi(5, armed = true, taken = 2)),
+                    it[1].copy(score = 1, killer = KillerTeamUi(7)),
+                    it[2].copy(score = 3, misses = 0, killer = KillerTeamUi(12, armed = true, taken = 1)),
+                )
+            }
+        val state =
+            playing(n).copy(
+                gameMode = "killer",
+                teams = teams,
+                currentTeam = teams.first(),
+                killer = KillerUi(lives = 3),
+                selection = Selection.Pins(setOf(7, 12)),
+                preview = Preview(PreviewKind.KILLER, 2, killer = KillerOutcome(victims = listOf("Bruno", n.chloe))),
+            )
+        capture("killer", n, dark = true) { GameContent(state, GameActions()) }
+    }
 
     private fun scoreboard(n: Names) {
         val eliminated =
@@ -157,11 +177,11 @@ class StoreScreenshotTest {
 
     @Test
     @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
-    fun darkFrancais() = dark(fr)
+    fun killerFrancais() = killer(fr)
 
     @Test
     @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
-    fun darkAnglais() = dark(en)
+    fun killerAnglais() = killer(en)
 
     @Test
     @Config(qualifiers = "fr-w411dp-h891dp-xxhdpi")
