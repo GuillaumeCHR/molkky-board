@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.yogistudio.molkkyboard.core.designsystem.R
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 
 /**
  * Pastille discrète « Tour 3 ». Au changement de tour, le numéro bascule avec un ressort (le nouveau monte,
@@ -37,7 +38,7 @@ fun RoundBadge(
     val reduced = MolkkyBoardTheme.reducedMotion
     Surface(
         shape = CircleShape,
-        color = MolkkyBoardTheme.colors.saffron.copy(alpha = BADGE_ALPHA),
+        color = MolkkyBoardTheme.colors.highlight(BADGE_ALPHA),
         contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.clearAndSetSemantics { contentDescription = description },
     ) {

@@ -41,6 +41,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.MBDragHandle
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 import kotlinx.coroutines.launch
 import java.text.Normalizer
 import java.util.Locale
@@ -278,7 +279,7 @@ private fun Rule(rule: RuleItem) {
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
                 if (rule.key != null) {
-                    Surface(shape = CircleShape, color = MolkkyBoardTheme.colors.saffron.copy(alpha = KEY_ALPHA)) {
+                    Surface(shape = CircleShape, color = MolkkyBoardTheme.colors.highlight(KEY_ALPHA)) {
                         Text(
                             rule.key,
                             style = MolkkyBoardTheme.typography.scoreSmall,

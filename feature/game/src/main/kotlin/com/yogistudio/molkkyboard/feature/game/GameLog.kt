@@ -52,6 +52,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.RoundBadge
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.scoring.FaultKind
 import com.yogistudio.molkkyboard.core.scoring.PointsKind
@@ -136,7 +137,7 @@ private fun LogList(state: GameUiState, message: String?, onEdit: (LogItemUi) ->
         if (message != null) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = MolkkyBoardTheme.colors.saffron.copy(alpha = MESSAGE_ALPHA),
+                color = MolkkyBoardTheme.colors.highlight(MESSAGE_ALPHA),
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
             ) {
                 Text(message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))

@@ -47,6 +47,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
 import com.yogistudio.molkkyboard.core.designsystem.component.MBDragHandle
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.nameKey
@@ -258,7 +259,7 @@ private fun SectionLabel(text: Int) {
 internal fun MessageBanner(message: String) {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MolkkyBoardTheme.colors.saffron.copy(alpha = BANNER_ALPHA),
+        color = MolkkyBoardTheme.colors.highlight(BANNER_ALPHA),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Text(message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(12.dp))

@@ -75,6 +75,8 @@ data class MBColors(
     /** Joueur actif, validation. */
     val saffron: Color,
     val onSaffron: Color,
+    /** Fond plein des mises en avant, ou `null` : safran transparent (voir [highlight]). */
+    val highlightFill: Color?,
     /** Raté, dépassement de 50, élimination. */
     val coral: Color,
     val onCoral: Color,
@@ -93,10 +95,17 @@ data class MBColors(
     val teams: List<TeamColor>,
 )
 
+/**
+ * Fond des cartes et pastilles mises en avant (demande d'un téléphone, message, joueur actif du tableau). Clair :
+ * safran à [alpha] ; sombre : vert forêt, car un safran transparent vire au brun sur les fonds verts.
+ */
+fun MBColors.highlight(alpha: Float): Color = highlightFill ?: saffron.copy(alpha = alpha)
+
 internal val LightMBColors =
     MBColors(
         saffron = NordicPalette.Saffron,
         onSaffron = NordicPalette.Ink,
+        highlightFill = null,
         coral = NordicPalette.Coral,
         onCoral = NordicPalette.Ink,
         coralText = NordicPalette.CoralDeep,
@@ -116,6 +125,7 @@ internal val DarkMBColors =
     MBColors(
         saffron = NordicPalette.SaffronMuted,
         onSaffron = NordicPalette.Ink,
+        highlightFill = NordicPalette.Forest,
         coral = NordicPalette.CoralMuted,
         onCoral = NordicPalette.Ink,
         coralText = NordicPalette.CoralMuted,

@@ -7,6 +7,7 @@ import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.component.ObscuredTouchGuard
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.nearby.NearbyError
 import com.yogistudio.molkkyboard.core.nearby.NearbyRole
@@ -74,7 +76,7 @@ fun InviteScreen(gameId: String, onBack: () -> Unit, viewModel: NearbyViewModel 
     // On accepte ici des téléphones dans la partie : aucun toucher à travers une fenêtre qui recouvre l'écran.
     ObscuredTouchGuard()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val players by viewModel.freePlayers.collectAsStateWithLifecycle()
+    val players by viewModel.partyPlayers.collectAsStateWithLifecycle()
     val newcomers by viewModel.acceptsNewcomers.collectAsStateWithLifecycle()
     var mode by rememberSaveable { mutableStateOf(NetworkMode.HOTSPOT) }
     val permissions =
@@ -182,7 +184,9 @@ private fun Sharing(state: NearbyState, players: List<PartyPlayer>, actions: Inv
         return
     }
     KeepBright()
-    state.candidates.forEach { CandidateCard(it, players, actions) }
+    // On ne propose pas un joueur qui a déjà son téléphone.
+    val taken = state.guests.mapNotNull { it.player }
+    state.candidates.forEach { CandidateCard(it, players.filterNot { player -> player.id in taken }, actions) }
     Section(R.string.invite_section_invite) {
         Text(stringResource(R.string.invite_scan), style = MaterialTheme.typography.bodyLarge)
         val description = stringResource(R.string.invite_qr_description)
@@ -262,7 +266,7 @@ private fun Section(title: Int, content: @Composable ColumnScope.() -> Unit) {
 private fun CandidateCard(candidate: JoinCandidate, players: List<PartyPlayer>, actions: InviteActions) {
     Surface(
         shape = MaterialTheme.shapes.large,
-        color = MolkkyBoardTheme.colors.saffron.copy(alpha = CANDIDATE_ALPHA),
+        color = MolkkyBoardTheme.colors.highlight(CANDIDATE_ALPHA),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -270,35 +274,41 @@ private fun CandidateCard(candidate: JoinCandidate, players: List<PartyPlayer>, 
                 stringResource(R.string.invite_candidate, candidate.nickname),
                 style = MaterialTheme.typography.titleMedium,
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 players.forEach { player ->
-                    OutlinedButton(onClick = {
+                    ChoiceButton(stringResource(R.string.invite_is_player, player.name)) {
                         actions.accept(candidate, player.id)
-                    }, modifier = Modifier.heightIn(min = MBDimens.MinTouch)) {
-                        Text(stringResource(R.string.invite_is_player, player.name))
                     }
                 }
                 actions.acceptAsNewPlayer?.let { acceptNew ->
-                    OutlinedButton(onClick = {
-                        acceptNew(candidate)
-                    }, modifier = Modifier.heightIn(min = MBDimens.MinTouch)) {
-                        Text(stringResource(R.string.invite_new_player))
-                    }
+                    ChoiceButton(stringResource(R.string.invite_new_player)) { acceptNew(candidate) }
                 }
                 // Arbitre : compte les points de tout le monde sans jouer.
-                OutlinedButton(onClick = {
-                    actions.acceptAsReferee(candidate)
-                }, modifier = Modifier.heightIn(min = MBDimens.MinTouch)) {
-                    Text(stringResource(R.string.invite_referee))
-                }
+                ChoiceButton(stringResource(R.string.invite_referee)) { actions.acceptAsReferee(candidate) }
+                // Pas de corail ici : il serait trop peu lisible sur la carte verte du mode sombre.
                 TextButton(
                     onClick = { actions.refuse(candidate) },
                     modifier = Modifier.heightIn(min = MBDimens.MinTouch),
                 ) {
-                    Text(stringResource(R.string.invite_refuse), color = MolkkyBoardTheme.colors.coralText)
+                    Text(stringResource(R.string.invite_refuse), color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }
+    }
+}
+
+/** Choix de la carte de demande : texte et contour assez contrastés pour son fond de couleur. */
+@Composable
+private fun ChoiceButton(text: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant),
+        modifier = Modifier.heightIn(min = MBDimens.MinTouch),
+    ) {
+        Text(text, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 

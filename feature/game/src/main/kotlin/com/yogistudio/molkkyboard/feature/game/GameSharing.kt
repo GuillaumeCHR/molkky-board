@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 
 /**
  * Partie à côté : « Inviter des téléphones » (ou « Téléphones de la partie » une fois le partage lancé) chez
@@ -148,9 +149,7 @@ internal fun ConnectionPill(badge: ConnectionBadge, onClick: (() -> Unit)?) {
         shape = RoundedCornerShape(50),
         color =
             if (badge.online) {
-                MolkkyBoardTheme.colors.saffron.copy(
-                    alpha = PILL_ALPHA,
-                )
+                MolkkyBoardTheme.colors.highlight(PILL_ALPHA)
             } else {
                 MolkkyBoardTheme.colors.coral
             },

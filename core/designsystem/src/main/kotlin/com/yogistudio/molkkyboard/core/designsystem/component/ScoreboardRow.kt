@@ -35,6 +35,7 @@ import com.yogistudio.molkkyboard.core.designsystem.R
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.designsystem.theme.TeamColor
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 
 /**
  * Une ligne du tableau des scores : rang, médaillon, nom, points restants et ratés, score en grands chiffres
@@ -71,7 +72,7 @@ fun ScoreboardRow(
     val out = status != null
     // Sous le nom : le statut (éliminé, parti), la ligne du mode, ou ce qu'il reste à marquer.
     val subtitle = status ?: detail ?: stringResource(R.string.ds_remaining, remaining)
-    val background = if (active) MolkkyBoardTheme.colors.saffron.copy(alpha = ACTIVE_ALPHA) else Color.Transparent
+    val background = if (active) MolkkyBoardTheme.colors.highlight(ACTIVE_ALPHA) else Color.Transparent
     val missesText = if (detail == null) stringResource(R.string.ds_misses, misses, missLimit) else null
     val description =
         rowDescription(

@@ -82,6 +82,7 @@ import com.yogistudio.molkkyboard.core.designsystem.icon.emblemLabel
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.designsystem.theme.TeamColor
+import com.yogistudio.molkkyboard.core.designsystem.theme.highlight
 import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.KillerOptions
@@ -521,7 +522,7 @@ private fun TeamCard(
             team.known?.let { known ->
                 Surface(
                     shape = MaterialTheme.shapes.medium,
-                    color = MolkkyBoardTheme.colors.saffron.copy(alpha = KNOWN_ALPHA),
+                    color = MolkkyBoardTheme.colors.highlight(KNOWN_ALPHA),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                 ) {
                     Column(Modifier.padding(12.dp)) {
@@ -889,9 +890,7 @@ private fun AvatarSheet(player: SetupPlayer, actions: SetupActions, onDismiss: (
                             .clip(CircleShape)
                             .background(
                                 if (chosen) {
-                                    MolkkyBoardTheme.colors.saffron.copy(
-                                        alpha = KNOWN_ALPHA,
-                                    )
+                                    MolkkyBoardTheme.colors.highlight(KNOWN_ALPHA)
                                 } else {
                                     MaterialTheme.colorScheme.surface
                                 },

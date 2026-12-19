@@ -57,19 +57,12 @@ class NearbyViewModel
     ) : ViewModel() {
         val state: StateFlow<NearbyState> = nearby.state
 
-        /** Joueurs de la partie partagée, sauf ceux déjà associés à un téléphone. */
-        val freePlayers: StateFlow<List<PartyPlayer>> =
+        /** Joueurs de la partie partagée. Ceux déjà associés à un téléphone y restent : leur nom sert à l'afficher. */
+        val partyPlayers: StateFlow<List<PartyPlayer>> =
             nearby.state
-                .flatMapLatest { s -> s.gameId?.let { id -> games.observe(id).map { it to s } } ?: flowOf(null) }
-                .map { pair ->
-                    val (snapshot, s) = pair ?: return@map emptyList()
-                    val taken = s.guests.mapNotNull { it.player }.toSet()
-                    snapshot
-                        ?.players
-                        .orEmpty()
-                        .filter { it.id !in taken }
-                        .map { PartyPlayer(it.id, it.name) }
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
+                .flatMapLatest { s -> s.gameId?.let(games::observe) ?: flowOf(null) }
+                .map { game -> game?.players.orEmpty().map { PartyPlayer(it.id, it.name) } }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MS), emptyList())
 
         /** Un téléphone peut entrer comme nouveau joueur : pas en duel mölkkout ni en Killer. */
         val acceptsNewcomers: StateFlow<Boolean> =
