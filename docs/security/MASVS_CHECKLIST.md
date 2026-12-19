@@ -73,3 +73,16 @@
 1. Analyse statique MobSF / mobsfscan (non lancée : outil externe à installer, voir `CHECKLIST.md`).
 2. Test d'intrusion léger par le porteur du projet, en particulier sur la partie à côté (scénarios N1–N11 du modèle de
    menaces).
+
+## Revue complémentaire du 2026-12-19 — modes de jeu (branche `feature/modes-de-jeu`)
+
+| Vérification | Résultat |
+|---|---|
+| Vulnérabilités connues (osv-scanner 2.7.0, SBOM de release) | 0 sur 265 composants |
+| Traceurs (signatures Exodus, APK debug) | 0 |
+| Permissions de l'APK de release | inchangées, liste blanche respectée, aucune localisation |
+| Composants exportés | activité principale, et `ProfileInstallReceiver` (protégé par `DUMP`) |
+| Secrets | aucun fichier de clé suivi ni motif de secret dans le code ; 0 alerte GitHub |
+| Tirages au sort (`Draw`) | réservés à l'organisateur, revalidés par le moteur ; saisie rapide refusée en Killer |
+| Sauvegarde contenant un mode | journaux rejoués à la restauration, mode inconnu refusé |
+| Jeton d'invitation à usage unique | 🛠️ **corrigé** : le contrôle du mode lisait la base entre la vérification et la consommation du jeton, ce qui laissait deux demandes simultanées utiliser le même jeton (l'organisateur validait tout de même chacune). Le mode est maintenant connu d'avance et `HostSession.join` ne se suspend plus ; testé (`SessionTest`). Défaut jamais publié. |

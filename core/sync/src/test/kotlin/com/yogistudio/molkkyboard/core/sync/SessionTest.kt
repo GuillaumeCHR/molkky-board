@@ -11,7 +11,10 @@ import com.yogistudio.molkkyboard.core.scoring.MatchConfig
 import com.yogistudio.molkkyboard.core.scoring.SetEvent
 import com.yogistudio.molkkyboard.core.scoring.Throw
 import com.yogistudio.molkkyboard.core.scoring.ThrowResult
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -30,9 +33,6 @@ class SessionTest {
     private inner class FakeAuthority : Authority {
         val log = mutableListOf<SetEvent>()
 
-        /** Configuration annoncée aux arrivants (le mode de jeu de la partie). */
-        var config: GameConfig = GameConfig.Classic
-
         override suspend fun apply(command: GameCommand, author: Author): CommandOutcome {
             if (!command.allowedFor(author)) return CommandOutcome.Rejected(RejectCode.FORBIDDEN)
             val play = command as? GameCommand.Play ?: return CommandOutcome.Applied
@@ -50,11 +50,13 @@ class SessionTest {
             }
         }
 
-        override suspend fun snapshot() =
-            SharedGame(
+        /** Comme la vraie lecture de la base : elle rend la main avant de répondre. */
+        override suspend fun snapshot(): SharedGame {
+            yield()
+            return SharedGame(
                 id = "partie",
                 createdAt = 1L,
-                config = config,
+                config = GameConfig.Classic,
                 matchConfig = MatchConfig(setsToWin = 1),
                 teams =
                     listOf(
@@ -64,6 +66,7 @@ class SessionTest {
                 players = listOf(SharedPlayer(alice, "Alice"), SharedPlayer(bruno, "Bruno")),
                 sets = listOf(SharedSet(lineup, log.toList())),
             )
+        }
     }
 
     private class FakeStore : GuestStore {
@@ -81,7 +84,7 @@ class SessionTest {
     }
 
     private val authority = FakeAuthority()
-    private val host = HostSession(authority, clock = { now })
+    private val host = HostSession(authority, GameModeRef.Classic, clock = { now })
     private val aliceStore = FakeStore()
     private val brunoStore = FakeStore()
     private val aliceGuest = GuestSession(aliceStore) { "a-${ids++}" }
@@ -176,10 +179,25 @@ class SessionTest {
         }
 
     @Test
+    fun `deux demandes simultanees avec le meme jeton - une seule est mise en attente`() =
+        runTest {
+            val token = host.newInvite()
+            val answers =
+                listOf(aliceConn, brunoConn)
+                    .map { async { host.receive(it, aliceGuest.joinRequest(token, "Alice", null)) } }
+                    .awaitAll()
+            assertEquals(1, host.candidates.size)
+            assertEquals(
+                listOf(Message.JoinPending, Message.JoinRejected(JoinRejection.TOKEN_INVALID)),
+                answers.map { it.first().message },
+            )
+        }
+
+    @Test
     fun `un telephone qui ne connait pas le mode de la partie est refuse, avec le mode en cause`() =
         runTest {
             val killer = GameModeRef("killer")
-            authority.config = GameConfig(gameMode = killer)
+            val host = HostSession(authority, killer, clock = { now })
             // Un téléphone en 1.0 n'annonce aucun mode : il ne connaît que le classique.
             val token = host.newInvite()
             val legacy =

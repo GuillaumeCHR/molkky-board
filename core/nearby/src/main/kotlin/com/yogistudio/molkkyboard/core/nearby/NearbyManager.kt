@@ -197,7 +197,7 @@ class NearbyManager
                     runCatching {
                         val certificate = PartyCertificate.keystore()
                         val gameAuthority = GameAuthority(games, gameId) { avatars() }
-                        val hostSession = HostSession(gameAuthority)
+                        val hostSession = HostSession(gameAuthority, gameAuthority.snapshot().config.gameMode)
                         val nearby =
                             NearbyServer(
                                 InetSocketAddress(address, 0),

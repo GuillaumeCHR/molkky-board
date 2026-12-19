@@ -1,5 +1,6 @@
 package com.yogistudio.molkkyboard.core.sync
 
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
 import java.security.MessageDigest
@@ -65,6 +66,8 @@ data class GuestDevice(
  */
 class HostSession(
     private val authority: Authority,
+    /** Mode de la partie, fixe : connu d'avance, pour décider d'une arrivée sans lecture ni pause (voir [join]). */
+    private val mode: GameModeRef,
     private val clock: () -> Long = System::currentTimeMillis,
     private val random: SecureRandom = SecureRandom(),
 ) {
@@ -197,7 +200,11 @@ class HostSession(
     /** Connexions des invités acceptés et connectés : les destinataires d'une diffusion. */
     val connectedGuests: List<ConnectionId> get() = devices.values.mapNotNull { it.connection }
 
-    private suspend fun join(connection: ConnectionId, request: Message.JoinRequest): List<Outgoing> {
+    /**
+     * Jamais suspendue : entre le contrôle du jeton et sa consommation, aucune autre connexion ne doit passer, sinon un
+     * jeton à usage unique servirait deux fois.
+     */
+    private fun join(connection: ConnectionId, request: Message.JoinRequest): List<Outgoing> {
         val now = clock()
         // Comparaison à temps constant avec chacun des jetons encore valables (deux au plus).
         val matched =
@@ -227,7 +234,6 @@ class HostSession(
             return listOf(Outgoing.To(connection, Message.JoinRejected(rejection)), Outgoing.Close(connection))
         }
         // Un téléphone qui ne connaît pas le mode de la partie ne la jouerait pas avec les bonnes règles.
-        val mode = authority.snapshot().config.gameMode
         if (mode !in request.modes) {
             return listOf(
                 Outgoing.To(connection, Message.JoinRejected(JoinRejection.VERSION, mode)),

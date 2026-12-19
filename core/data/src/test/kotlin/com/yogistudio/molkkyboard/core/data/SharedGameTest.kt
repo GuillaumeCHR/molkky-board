@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamLineup
@@ -103,7 +104,7 @@ class SharedGameTest {
         hostGames.append(id, pins(12))
         hostGames.setOrigin(id, GameOrigin.HOSTED)
         authority = GameAuthority(hostGames, id) { mapOf("profil-alice" to "leaf") }
-        host = HostSession(authority, clock = { clock.get().toLong() })
+        host = HostSession(authority, GameModeRef.Classic, clock = { clock.get().toLong() })
         deliver(host.receive(connection, guest.joinRequest(host.newInvite(), "Bruno", null)))
         deliver(host.accept(connection, bruno))
         return id
