@@ -18,8 +18,8 @@ data class Series(
 
 /**
  * Série qui se termine par la manche ([gameId], [setIndex]) : les manches terminées précédentes, consécutives,
- * jouées par exactement les mêmes équipes. `null` s'il n'y a qu'une manche. Les lignes sont triées par victoires
- * puis par total de points.
+ * jouées par exactement les mêmes équipes dans le même mode de jeu. `null` s'il n'y a qu'une manche. Les lignes
+ * sont triées par victoires puis par total de points.
  */
 fun series(summaries: List<SetSummary>, gameId: String, setIndex: Int): Series? {
     val finished =
@@ -28,9 +28,8 @@ fun series(summaries: List<SetSummary>, gameId: String, setIndex: Int): Series? 
             .sortedWith(compareBy({ it.playedAt }, { it.gameId }, { it.setIndex }))
     val end = finished.indexOfFirst { it.gameId == gameId && it.setIndex == setIndex }
     if (end < 0) return null
-    val keys = finished[end].teams.map { it.memberKey }.toSet()
     var start = end
-    while (start > 0 && finished[start - 1].teams.map { it.memberKey }.toSet() == keys) start--
+    while (start > 0 && finished[start - 1].continues(finished[end])) start--
     val sets = finished.subList(start, end + 1)
     if (sets.size < 2) return null
     val rows =
@@ -44,3 +43,7 @@ fun series(summaries: List<SetSummary>, gameId: String, setIndex: Int): Series? 
         }
     return Series(sets, rows.sortedWith(compareByDescending<SeriesRow> { it.wins }.thenByDescending { it.total }))
 }
+
+/** Mêmes équipes et même mode : les scores des deux manches peuvent s'additionner. */
+private fun SetSummary.continues(other: SetSummary): Boolean =
+    mode == other.mode && teams.map { it.memberKey }.toSet() == other.teams.map { it.memberKey }.toSet()

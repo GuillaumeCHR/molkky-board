@@ -1,6 +1,7 @@
 package com.yogistudio.molkkyboard.core.stats
 
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamOverride
@@ -294,6 +295,20 @@ class StatsTest {
         fun `Z4 à égalité de victoires, le total départage`() {
             val s = summaries(game("g1", 1, ab, perfectLog()), game("g2", 2, ba, slowLog()))
             assertEquals(listOf("A", "B"), series(s, "g2", 0)!!.rows.map { it.memberKey })
+        }
+
+        @Test
+        fun `Z5 un autre mode de jeu coupe la série`() {
+            val suddenDeath = GameConfig().copy(gameMode = GameModeRef.SuddenDeath)
+            val s =
+                summaries(
+                    game("g1", 1, ab, perfectLog()),
+                    game("g2", 2, ab, perfectLog(), config = suddenDeath),
+                    game("g3", 3, ab, perfectLog(), config = suddenDeath),
+                    game("g4", 4, ab, perfectLog()),
+                )
+            assertEquals(listOf("g2", "g3"), series(s, "g3", 0)!!.sets.map { it.gameId })
+            assertNull(series(s, "g4", 0))
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.yogistudio.molkkyboard.core.stats
 
 import com.yogistudio.molkkyboard.core.model.GameConfig
+import com.yogistudio.molkkyboard.core.model.GameModeRef
 import com.yogistudio.molkkyboard.core.model.PlayerId
 import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamLineup
@@ -90,6 +91,8 @@ data class SetSummary(
     val standard: Boolean,
     val players: Map<PlayerId, PlayerLine>,
     val playerNames: Map<PlayerId, String> = emptyMap(),
+    /** Identifiant du mode de jeu : des vies de Killer et des points ne s'additionnent pas. */
+    val mode: String = GameModeRef.Classic.id,
 ) {
     /** Partie en solo : chaque équipe n'a qu'un joueur (onglet Joueurs du Hall of Fame). */
     val solo: Boolean get() = teams.all { it.players.size == 1 }
@@ -196,5 +199,6 @@ private fun summarize(game: StatsGame, set: StatsSet): SetSummary? {
         standard = game.config.isStandard,
         players = tally.lines,
         playerNames = game.playerNames,
+        mode = game.config.gameMode.id,
     )
 }

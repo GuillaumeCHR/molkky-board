@@ -83,8 +83,8 @@ victoire la plus rapide = règles officielles seulement.
 
 ## 7. Série (`Z`)
 
-Une série = les manches **terminées** consécutives jouées par exactement les mêmes équipes (revanches et
-manches d'un match), jusqu'à la manche affichée. Pas de série pour une seule manche. Lignes triées par
+Une série = les manches **terminées** consécutives jouées par exactement les mêmes équipes **dans le même mode
+de jeu** (revanches et manches d'un match), jusqu'à la manche affichée. Pas de série pour une seule manche. Lignes triées par
 victoires ↓ puis total de points ↓.
 
 | # | Cas | Attendu |
@@ -93,6 +93,7 @@ victoires ↓ puis total de points ↓.
 | Z2 | une manche à trois équipes au milieu | la série repart après elle |
 | Z3 | une seule manche · manche inconnue | pas de série |
 | Z4 | 1 victoire chacun | le total de points départage |
+| Z5 | Classique, Mort subite ×2, Classique | 2 manches de Mort subite ; pas de série pour la dernière |
 
 ## 8. Moments partageables (`M`, J6)
 
