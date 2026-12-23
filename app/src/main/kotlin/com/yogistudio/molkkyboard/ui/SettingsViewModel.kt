@@ -9,6 +9,8 @@ import com.yogistudio.molkkyboard.core.data.RestoreError
 import com.yogistudio.molkkyboard.core.data.RestoreException
 import com.yogistudio.molkkyboard.core.data.RestoreReport
 import com.yogistudio.molkkyboard.core.data.SettingsRepository
+import com.yogistudio.molkkyboard.core.data.export
+import com.yogistudio.molkkyboard.core.data.restore
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.ThemeMode
 import com.yogistudio.molkkyboard.core.model.UserSettings
