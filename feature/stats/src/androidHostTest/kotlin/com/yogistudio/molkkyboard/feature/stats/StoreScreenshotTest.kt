@@ -54,6 +54,6 @@ class StoreScreenshotTest {
                     ),
             )
         compose.setContent { MolkkyBoardTheme(darkTheme = false, reducedMotion = true) { HallOfFameContent(hall) } }
-        compose.onRoot().captureRoboImage("src/test/screenshots/store/hall_of_fame_$lang.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/store/hall_of_fame_$lang.png")
     }
 }

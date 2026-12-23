@@ -1,6 +1,5 @@
 package com.yogistudio.molkkyboard.feature.stats
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,8 +23,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +44,9 @@ import com.yogistudio.molkkyboard.core.data.PlayerRepository
 import com.yogistudio.molkkyboard.core.data.StatsRepository
 import com.yogistudio.molkkyboard.core.designsystem.component.AvatarGlyph
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
+import com.yogistudio.molkkyboard.core.designsystem.format.DateStyle
+import com.yogistudio.molkkyboard.core.designsystem.format.formatDate
+import com.yogistudio.molkkyboard.core.designsystem.format.oneDecimal
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.model.PlayerId
@@ -55,6 +55,31 @@ import com.yogistudio.molkkyboard.core.stats.EarnedBadge
 import com.yogistudio.molkkyboard.core.stats.PlayerStats
 import com.yogistudio.molkkyboard.core.stats.badges
 import com.yogistudio.molkkyboard.core.stats.playerStats
+import com.yogistudio.molkkyboard.feature.stats.resources.Res
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_first_win
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_first_win_hint
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_perfect
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_perfect_hint
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_phoenix
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_phoenix_hint
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_sniper
+import com.yogistudio.molkkyboard.feature.stats.resources.badge_sniper_hint
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_average
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_badges
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_best_streak
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_chart
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_chart_description
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_empty
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_fastest
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_fastest_none
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_miss_rate
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_records
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_resets
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_throws
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_title
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_twelves
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_wins
+import com.yogistudio.molkkyboard.feature.stats.resources.stats_wins_value
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -67,7 +92,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
-import java.util.Locale
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 data class StatsPlayer(
@@ -131,7 +157,7 @@ fun StatsScreen(onBack: () -> Unit, viewModel: StatsViewModel = metroViewModel()
 @Composable
 fun StatsContent(state: StatsUiState, onBack: () -> Unit = {}, onSelect: (PlayerId) -> Unit = {}) {
     Column(Modifier.fillMaxSize()) {
-        MBTopBar(stringResource(R.string.stats_title), onBack)
+        MBTopBar(stringResource(Res.string.stats_title), onBack)
         Column(
             Modifier
                 .fillMaxSize()
@@ -141,7 +167,7 @@ fun StatsContent(state: StatsUiState, onBack: () -> Unit = {}, onSelect: (Player
         ) {
             if (!state.loading && state.players.isEmpty()) {
                 Text(
-                    stringResource(R.string.stats_empty),
+                    stringResource(Res.string.stats_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -171,15 +197,18 @@ private fun PlayerStatsCards(stats: PlayerStats) {
         horizontalArrangement = Arrangement.spacedBy(MBDimens.SmallGap),
         verticalArrangement = Arrangement.spacedBy(MBDimens.SmallGap),
     ) {
-        StatTile(stringResource(R.string.stats_average), stats.average.oneDecimal())
-        StatTile(stringResource(R.string.stats_miss_rate), "${(stats.missRate * PERCENT).roundToInt()} %")
-        StatTile(stringResource(R.string.stats_wins), stringResource(R.string.stats_wins_value, stats.wins, stats.sets))
-        StatTile(stringResource(R.string.stats_throws), stats.throws.toString())
+        StatTile(stringResource(Res.string.stats_average), stats.average.oneDecimal())
+        StatTile(stringResource(Res.string.stats_miss_rate), "${(stats.missRate * PERCENT).roundToInt()} %")
+        StatTile(
+            stringResource(Res.string.stats_wins),
+            stringResource(Res.string.stats_wins_value, stats.wins, stats.sets),
+        )
+        StatTile(stringResource(Res.string.stats_throws), stats.throws.toString())
     }
     if (stats.averages.size >= 2) AverageChart(stats)
     Text(
         stringResource(
-            R.string.stats_records,
+            Res.string.stats_records,
         ),
         style = MaterialTheme.typography.titleLarge,
         modifier =
@@ -187,12 +216,12 @@ private fun PlayerStatsCards(stats: PlayerStats) {
                 heading()
             },
     )
-    Text(stringResource(R.string.stats_best_streak, stats.bestStreak), style = MaterialTheme.typography.bodyLarge)
-    Text(stringResource(R.string.stats_twelves, stats.twelves), style = MaterialTheme.typography.bodyLarge)
-    Text(stringResource(R.string.stats_resets, stats.resets), style = MaterialTheme.typography.bodyLarge)
+    Text(stringResource(Res.string.stats_best_streak, stats.bestStreak), style = MaterialTheme.typography.bodyLarge)
+    Text(stringResource(Res.string.stats_twelves, stats.twelves), style = MaterialTheme.typography.bodyLarge)
+    Text(stringResource(Res.string.stats_resets, stats.resets), style = MaterialTheme.typography.bodyLarge)
     Text(
-        stats.fastestWin?.let { stringResource(R.string.stats_fastest, it) }
-            ?: stringResource(R.string.stats_fastest_none),
+        stats.fastestWin?.let { stringResource(Res.string.stats_fastest, it) }
+            ?: stringResource(Res.string.stats_fastest_none),
         style = MaterialTheme.typography.bodyLarge,
     )
 }
@@ -201,11 +230,10 @@ private fun PlayerStatsCards(stats: PlayerStats) {
 @Composable
 private fun BadgesSection(earned: List<EarnedBadge>) {
     Text(
-        stringResource(R.string.stats_badges),
+        stringResource(Res.string.stats_badges),
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.semantics { heading() },
     )
-    val context = LocalContext.current
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(MBDimens.SmallGap),
         verticalArrangement = Arrangement.spacedBy(MBDimens.SmallGap),
@@ -230,11 +258,7 @@ private fun BadgesSection(earned: List<EarnedBadge>) {
                     Text("$emoji ${stringResource(name)}", style = MaterialTheme.typography.titleMedium)
                     Text(
                         got?.let {
-                            DateUtils.formatDateTime(
-                                context,
-                                it.playedAt,
-                                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
-                            )
+                            formatDate(it.playedAt, DateStyle.SHORT)
                         } ?: stringResource(hint),
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -244,12 +268,12 @@ private fun BadgesSection(earned: List<EarnedBadge>) {
     }
 }
 
-private fun Badge.texts(): Triple<String, Int, Int> =
+private fun Badge.texts(): Triple<String, StringResource, StringResource> =
     when (this) {
-        Badge.FIRST_WIN -> Triple("🥇", R.string.badge_first_win, R.string.badge_first_win_hint)
-        Badge.PERFECT_GAME -> Triple("✨", R.string.badge_perfect, R.string.badge_perfect_hint)
-        Badge.PHOENIX -> Triple("🐦‍🔥", R.string.badge_phoenix, R.string.badge_phoenix_hint)
-        Badge.SNIPER -> Triple("🎯", R.string.badge_sniper, R.string.badge_sniper_hint)
+        Badge.FIRST_WIN -> Triple("🥇", Res.string.badge_first_win, Res.string.badge_first_win_hint)
+        Badge.PERFECT_GAME -> Triple("✨", Res.string.badge_perfect, Res.string.badge_perfect_hint)
+        Badge.PHOENIX -> Triple("🐦‍🔥", Res.string.badge_phoenix, Res.string.badge_phoenix_hint)
+        Badge.SNIPER -> Triple("🎯", Res.string.badge_sniper, Res.string.badge_sniper_hint)
     }
 
 private const val LOCKED_ALPHA = 0.6f
@@ -278,17 +302,16 @@ private fun AverageChart(stats: PlayerStats) {
         remember(recent) {
             CartesianChartModel(ColumnCartesianLayerModel.build { series(recent.map { it.average }) })
         }
-    val context = LocalContext.current
     val description =
         stringResource(
-            R.string.stats_chart_description,
+            Res.string.stats_chart_description,
             recent.size,
-            DateUtils.formatDateTime(context, recent.first().playedAt, DateUtils.FORMAT_SHOW_DATE),
-            DateUtils.formatDateTime(context, recent.last().playedAt, DateUtils.FORMAT_SHOW_DATE),
+            formatDate(recent.first().playedAt, DateStyle.MEDIUM),
+            formatDate(recent.last().playedAt, DateStyle.MEDIUM),
         )
     Text(
         stringResource(
-            R.string.stats_chart,
+            Res.string.stats_chart,
         ),
         style = MaterialTheme.typography.titleLarge,
         modifier =
@@ -307,8 +330,6 @@ private fun AverageChart(stats: PlayerStats) {
         modifier = Modifier.fillMaxWidth().height(CHART_HEIGHT.dp).semantics { contentDescription = description },
     )
 }
-
-private fun Float.oneDecimal(): String = String.format(Locale.getDefault(), "%.1f", this)
 
 private const val PERCENT = 100
 private const val CHART_SETS = 20

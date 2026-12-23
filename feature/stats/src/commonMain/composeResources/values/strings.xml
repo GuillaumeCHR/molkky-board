@@ -9,14 +9,14 @@
     <string name="hall_size_all">All sizes</string>
     <string name="hall_size">%1$d players</string>
     <string name="hall_wins">Wins</string>
-    <string name="hall_wins_line">%1$s · %2$s · %3$d %%</string>
+    <string name="hall_wins_line">%1$s · %2$s · %3$d %</string>
     <plurals name="hall_wins_count">
-        <item quantity="one">%d win</item>
-        <item quantity="other">%d wins</item>
+        <item quantity="one">%1$d win</item>
+        <item quantity="other">%1$d wins</item>
     </plurals>
     <plurals name="hall_played_count">
-        <item quantity="one">%d game</item>
-        <item quantity="other">%d games</item>
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
     </plurals>
     <string name="hall_fastest">Fastest win</string>
     <string name="hall_fastest_line">%1$d throws · %2$s</string>

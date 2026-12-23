@@ -9,21 +9,21 @@
     <string name="hall_size_all">Toutes tailles</string>
     <string name="hall_size">%1$d joueurs</string>
     <string name="hall_wins">Victoires</string>
-    <string name="hall_wins_line">%1$s · %2$s · %3$d %%</string>
+    <string name="hall_wins_line">%1$s · %2$s · %3$d %</string>
     <plurals name="hall_wins_count">
-        <item quantity="one">%d victoire</item>
-        <item quantity="other">%d victoires</item>
+        <item quantity="one">%1$d victoire</item>
+        <item quantity="other">%1$d victoires</item>
     </plurals>
     <plurals name="hall_played_count">
-        <item quantity="one">%d partie</item>
-        <item quantity="other">%d parties</item>
+        <item quantity="one">%1$d partie</item>
+        <item quantity="other">%1$d parties</item>
     </plurals>
     <string name="hall_fastest">Victoire la plus rapide</string>
     <string name="hall_fastest_line">%1$d lancers · %2$s</string>
     <string name="hall_perfect">Partie parfaite</string>
     <string name="hall_team_size">%1$d j.</string>
-    <string name="hall_empty_players">Aucune victoire en solo pour l\'instant. Seules les parties terminées normalement comptent (ni abandonnées, ni modifiées après la fin).</string>
-    <string name="hall_empty_teams">Aucune victoire en équipe pour l\'instant. Seules les parties terminées normalement comptent (ni abandonnées, ni modifiées après la fin).</string>
+    <string name="hall_empty_players">Aucune victoire en solo pour l'instant. Seules les parties terminées normalement comptent (ni abandonnées, ni modifiées après la fin).</string>
+    <string name="hall_empty_teams">Aucune victoire en équipe pour l'instant. Seules les parties terminées normalement comptent (ni abandonnées, ni modifiées après la fin).</string>
     <string name="hall_fastest_note">Règles officielles seulement (ni mode Ludique, ni mode famille).</string>
     <string name="hall_open">Voir le déroulé</string>
     <string name="hall_stats">Statistiques</string>

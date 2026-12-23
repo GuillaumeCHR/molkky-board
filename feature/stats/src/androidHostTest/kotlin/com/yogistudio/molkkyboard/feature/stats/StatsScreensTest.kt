@@ -20,6 +20,7 @@ import com.yogistudio.molkkyboard.core.stats.HallTab
 import com.yogistudio.molkkyboard.core.stats.PlayerStats
 import com.yogistudio.molkkyboard.core.stats.SetAverage
 import com.yogistudio.molkkyboard.core.stats.WinsEntry
+import kotlinx.datetime.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -37,11 +38,14 @@ class StatsScreensTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val paris = ZoneId.of("Europe/Paris")
+    private val paris = TimeZone.of("Europe/Paris")
+
+    /** Valeurs attendues calculées avec java.time, indépendamment de kotlinx-datetime. */
+    private val parisZone = ZoneId.of("Europe/Paris")
     private val day =
         LocalDateTime
             .of(2026, 10, 27, 15, 0)
-            .atZone(paris)
+            .atZone(parisZone)
             .toInstant()
             .toEpochMilli()
 
@@ -67,7 +71,7 @@ class StatsScreensTest {
         assertEquals(
             LocalDateTime
                 .of(2026, 1, 1, 0, 0)
-                .atZone(paris)
+                .atZone(parisZone)
                 .toInstant()
                 .toEpochMilli(),
             Period.YEAR.since(day, paris),
@@ -75,7 +79,7 @@ class StatsScreensTest {
         assertEquals(
             LocalDateTime
                 .of(2026, 10, 1, 0, 0)
-                .atZone(paris)
+                .atZone(parisZone)
                 .toInstant()
                 .toEpochMilli(),
             Period.MONTH.since(day, paris),
@@ -85,7 +89,7 @@ class StatsScreensTest {
     @Test
     fun `hall of fame joueurs`() {
         compose.setContent { MolkkyBoardTheme(reducedMotion = true) { HallOfFameContent(hall) } }
-        compose.onRoot().captureRoboImage("src/test/screenshots/hall_of_fame_joueurs.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/hall_of_fame_joueurs.png")
         compose.onRoot().assertAccessible()
     }
 
@@ -104,7 +108,7 @@ class StatsScreensTest {
                 MolkkyBoardTheme(darkTheme = true, reducedMotion = true) { HallOfFameContent(teams) }
             }
         }
-        compose.onRoot().captureRoboImage("src/test/screenshots/hall_of_fame_equipes_police_200.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/hall_of_fame_equipes_police_200.png")
         compose.onRoot().assertAccessible()
     }
 
@@ -115,7 +119,7 @@ class StatsScreensTest {
                 reducedMotion = true,
             ) { HallOfFameContent(HallUiState(loading = false)) }
         }
-        compose.onRoot().captureRoboImage("src/test/screenshots/hall_of_fame_vide.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/hall_of_fame_vide.png")
         compose.onRoot().assertAccessible()
     }
 
@@ -137,7 +141,7 @@ class StatsScreensTest {
                 stats = PlayerStats(alice, 6, 3, 42, 5, 228, averages, 9, 7),
             )
         compose.setContent { MolkkyBoardTheme(reducedMotion = true) { StatsContent(state) } }
-        compose.onRoot().captureRoboImage("src/test/screenshots/statistiques.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/statistiques.png")
         compose.onRoot().assertAccessible()
     }
 }

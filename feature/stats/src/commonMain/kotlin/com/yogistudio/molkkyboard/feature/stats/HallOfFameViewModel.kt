@@ -24,8 +24,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import java.time.ZoneId
-import java.time.ZonedDateTime
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 enum class Period { ALL, YEAR, MONTH }
 
@@ -80,7 +83,7 @@ internal fun hallState(
     summaries: List<SetSummary>,
     filters: HallFilters,
     now: Long,
-    zone: ZoneId = ZoneId.systemDefault(),
+    zone: TimeZone = TimeZone.currentSystemDefault(),
 ): HallUiState {
     val since = filters.period.since(now, zone)
     val filter = RankingFilter(filters.tab, since = since, teamSize = filters.teamSize)
@@ -100,13 +103,13 @@ internal fun hallState(
 }
 
 /** Début de la période dans le fuseau local (1er janvier ou 1er du mois, à minuit). */
-internal fun Period.since(now: Long, zone: ZoneId): Long? {
-    val today = ZonedDateTime.ofInstant(java.time.Instant.ofEpochMilli(now), zone).toLocalDate()
+internal fun Period.since(now: Long, zone: TimeZone): Long? {
+    val today = Instant.fromEpochMilliseconds(now).toLocalDateTime(zone).date
     val start =
         when (this) {
             Period.ALL -> return null
-            Period.YEAR -> today.withDayOfYear(1)
-            Period.MONTH -> today.withDayOfMonth(1)
+            Period.YEAR -> LocalDate(today.year, 1, 1)
+            Period.MONTH -> LocalDate(today.year, today.month, 1)
         }
-    return start.atStartOfDay(zone).toInstant().toEpochMilli()
+    return start.atStartOfDayIn(zone).toEpochMilliseconds()
 }
