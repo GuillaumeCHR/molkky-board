@@ -12,15 +12,25 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
  * s'ajoutera ici. Le module ne déclare que son `namespace` (`kotlin { android { namespace = … } }`).
  */
 class KmpAndroidLibraryConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
-        configureKmp()
-        pluginManager.apply("com.android.kotlin.multiplatform.library")
-        extensions.configure<KotlinMultiplatformExtension> {
-            (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
-                compileSdk = libs.version("compileSdk").toInt()
-                minSdk = libs.version("minSdk").toInt()
-                compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
-            }
+    override fun apply(target: Project) = target.configureKmpAndroid(native = true)
+}
+
+internal fun Project.configureKmpAndroid(native: Boolean) {
+    configureKmp(native)
+    pluginManager.apply("com.android.kotlin.multiplatform.library")
+    androidTarget {
+        compileSdk {
+            version =
+                release(libs.version("compileSdk").toInt()) {
+                    minorApiLevel = libs.version("compileSdkMinor").toInt()
+                }
         }
+        minSdk = libs.version("minSdk").toInt()
+        compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
     }
 }
+
+internal fun Project.androidTarget(block: KotlinMultiplatformAndroidLibraryTarget.() -> Unit) =
+    extensions.configure<KotlinMultiplatformExtension> {
+        (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android", block)
+    }

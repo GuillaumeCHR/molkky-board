@@ -1,7 +1,5 @@
 package com.yogistudio.molkkyboard.startup
 
-import android.content.Context
-import androidx.core.content.res.ResourcesCompat
 import com.yogistudio.molkkyboard.core.data.GameRepository
 import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.feature.intro.IntroLoadState
@@ -19,7 +17,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
-import com.yogistudio.molkkyboard.core.designsystem.R as DesignR
 
 /** Ce que le démarrage a appris : état du chargement, réglages lus, partie en cours à reprendre. */
 data class StartupState(
@@ -33,14 +30,13 @@ data class StartupState(
 
 /**
  * Chargement de démarrage, lancé dès `Application.onCreate` et indépendant de l'animation d'intro : réglages
- * (et compteur de lancements), partie en cours à reprendre, polices. Viendront la session et la synchronisation
+ * (et compteur de lancements), partie en cours à reprendre. Viendront la session et la synchronisation
  * (Phase 4). Un échec n'empêche jamais d'ouvrir le menu : l'app passe alors en mode hors ligne.
  */
 @SingleIn(AppScope::class)
 class StartupLoader
     @Inject
     constructor(
-        private val context: Context,
         private val settings: SettingsRepository,
         private val games: GameRepository,
     ) {
@@ -58,9 +54,7 @@ class StartupLoader
                         mutableState.update {
                             it.copy(settingsRead = true, sounds = current.sounds)
                         }
-                        val ongoing = games.observeOngoingGameId().first()
-                        preloadFonts()
-                        ongoing
+                        games.observeOngoingGameId().first()
                     }
                 mutableState.update { state ->
                     result.fold(
@@ -72,16 +66,5 @@ class StartupLoader
                     )
                 }
             }
-        }
-
-        private fun preloadFonts() {
-            listOf(
-                DesignR.font.bricolage_grotesque_bold,
-                DesignR.font.bricolage_grotesque_extrabold,
-                DesignR.font.inter_regular,
-                DesignR.font.inter_medium,
-                DesignR.font.inter_semibold,
-                DesignR.font.inter_bold,
-            ).forEach { ResourcesCompat.getFont(context, it) }
         }
     }

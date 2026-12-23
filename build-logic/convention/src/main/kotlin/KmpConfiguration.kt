@@ -10,15 +10,16 @@ import java.io.File
  * Réglages communs aux modules Kotlin Multiplatform : cible JVM (consommée par Android pour la logique pure,
  * et lieu des tests), tests `commonTest` avec kotlin.test sur JUnit Platform, qualité.
  */
-internal fun Project.configureKmp() {
+internal fun Project.configureKmp(native: Boolean = true) {
     pluginManager.apply("org.jetbrains.kotlin.multiplatform")
     extensions.configure<KotlinMultiplatformExtension> {
         jvm {
             compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
         }
         // Contrôle sans Mac : `-Pmolkky.checkCommon` ajoute une cible Kotlin/Native (Linux) qui refuse, comme
-        // le fera iOS, toute API Java restée dans `commonMain`. Jamais livrée.
-        if (providers.gradleProperty("molkky.checkCommon").isPresent) linuxX64()
+        // le fera iOS, toute API Java restée dans `commonMain`. Jamais livrée. Compose n'existe pas pour Linux
+        // natif : les modules d'interface sont contrôlés par leur cible JVM (Compose Desktop, sans API Android).
+        if (native && providers.gradleProperty("molkky.checkCommon").isPresent) linuxX64()
         sourceSets.getByName("commonTest").dependencies {
             implementation(libs.library("kotlin-test"))
         }

@@ -92,7 +92,6 @@ import com.yogistudio.molkkyboard.core.model.TeamOverride
 import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
 import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.yogistudio.molkkyboard.core.designsystem.R as DsR
 
 /** Actions de l'écran de création (l'écran reste sans état, pour les aperçus et les captures). */
 data class SetupActions(
@@ -208,7 +207,7 @@ fun SetupContent(state: SetupUiState, actions: SetupActions) {
                         .padding(horizontal = MBDimens.ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(MBDimens.Gap),
             ) {
-                Label(R.string.setup_players)
+                Label(stringResource(R.string.setup_players))
                 PlayModeSelector(state.playMode, actions.onPlayMode)
                 // En équipes, on ajoute les joueurs directement dans chaque équipe (retour du test sur téléphone).
                 if (state.playMode == PlayMode.SOLO) {
@@ -705,7 +704,7 @@ private fun ColorPicker(current: Int, onSelect: (Int) -> Unit) {
 
 @Composable
 private fun RulesSection(state: SetupUiState, actions: SetupActions, onEditPlayful: () -> Unit) {
-    Label(R.string.setup_rules)
+    Label(stringResource(R.string.setup_rules))
     if (state.gameMode == GameModeRef.SuddenDeath) {
         SuddenDeathRules(state, actions)
         FormatSection(state, actions)
@@ -765,7 +764,7 @@ private fun RulesSection(state: SetupUiState, actions: SetupActions, onEditPlayf
 /** Une manche, ou un match en 2 manches gagnantes : la belle se départage aux points (Mölkkout si égalité). */
 @Composable
 private fun FormatSection(state: SetupUiState, actions: SetupActions) {
-    Label(R.string.setup_format)
+    Label(stringResource(R.string.setup_format))
     val options = listOf(1 to R.string.setup_format_single, 2 to R.string.setup_format_match)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, (sets, label) ->
@@ -939,9 +938,9 @@ internal fun Hint(text: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun Label(text: Int) {
+internal fun Label(text: String) {
     Text(
-        stringResource(text).uppercase(),
+        text.uppercase(),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),

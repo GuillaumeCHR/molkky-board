@@ -5,9 +5,13 @@ agp = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.16"
 compileSdk = "37"
+# Compose 1.13 (apporté par Compose Multiplatform 1.13) exige la plateforme 37.1 ; targetSdk inchangé.
+compileSdkMinor = "1"
 
 # Kotlin Multiplatform (migration KMP, 2026-12-23)
 compose-multiplatform = "1.13.0"
+# Material 3 de Compose Multiplatform a sa propre numérotation (identique à la 1.13.0 pour l'instant).
+compose-multiplatform-material3 = "1.13.0"
 metro = "1.6.1"
 minSdk = "26"
 targetSdk = "37"
@@ -85,6 +89,12 @@ androidx-benchmark-macro = { module = "androidx.benchmark:benchmark-macro-junit4
 androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "androidx-test-ext" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test-core" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
+jetbrains-compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+jetbrains-compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+jetbrains-compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+jetbrains-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-multiplatform-material3" }
+jetbrains-compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
+jetbrains-compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 metrox-viewmodel-compose = { module = "dev.zacsweers.metro:metrox-viewmodel-compose", version.ref = "metro" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -149,6 +159,7 @@ metro = { id = "dev.zacsweers.metro", version.ref = "metro" }
 # Convention plugins (build-logic)
 molkkyboard-android-application = { id = "molkkyboard.android.application", version = "unspecified" }
 molkkyboard-android-library = { id = "molkkyboard.android.library", version = "unspecified" }
+molkkyboard-kmp-compose = { id = "molkkyboard.kmp.compose", version = "unspecified" }
 molkkyboard-android-compose = { id = "molkkyboard.android.compose", version = "unspecified" }
 molkkyboard-metro = { id = "molkkyboard.metro", version = "unspecified" }
 molkkyboard-android-feature = { id = "molkkyboard.android.feature", version = "unspecified" }

@@ -6,6 +6,8 @@ naming:
   FunctionNaming:
     # Les fonctions @Composable commencent par une majuscule.
     ignoreAnnotated: ['Composable']
+    # Noms de tests en phrases (backticks), y compris dans les dossiers de tests Kotlin Multiplatform.
+    excludes: ['**/test/**', '**/androidTest/**', '**/androidHostTest/**', '**/commonTest/**', '**/jvmTest/**']
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][A-Za-z0-9_]*'
 complexity:

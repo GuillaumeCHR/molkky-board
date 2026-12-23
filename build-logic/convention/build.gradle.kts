@@ -43,6 +43,10 @@ gradlePlugin {
             id = "molkkyboard.kmp.library"
             implementationClass = "KmpLibraryConventionPlugin"
         }
+        register("kmpCompose") {
+            id = "molkkyboard.kmp.compose"
+            implementationClass = "KmpComposeConventionPlugin"
+        }
         register("kmpAndroidLibrary") {
             id = "molkkyboard.kmp.android.library"
             implementationClass = "KmpAndroidLibraryConventionPlugin"

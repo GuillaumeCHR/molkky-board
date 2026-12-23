@@ -4,10 +4,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.graphics.Typeface
-import androidx.core.content.res.ResourcesCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.yogistudio.molkkyboard.core.designsystem.theme.BrandTypefaces
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -15,7 +16,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayOutputStream
-import com.yogistudio.molkkyboard.core.designsystem.R as DesignR
 
 /** Images clés du mini-clip (une par séquence) et GIF animé valide. */
 @RunWith(AndroidJUnit4::class)
@@ -94,8 +94,8 @@ class ReelTest {
     @Test
     fun `aucun texte ne deborde, video et GIF`() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
-        val display = ResourcesCompat.getFont(context, DesignR.font.bricolage_grotesque_extrabold)!!
-        val body = ResourcesCompat.getFont(context, DesignR.font.inter_semibold)!!
+        val display = runBlocking { BrandTypefaces.display(context) }
+        val body = runBlocking { BrandTypefaces.body(context) }
         val long = "Les Grands Bouleaux de".take(22)
         val worst =
             data.copy(

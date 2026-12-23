@@ -87,6 +87,7 @@ fun ShareCard(content: ShareContent, template: ShareTemplate, format: ShareForma
     }
 }
 
+@Composable
 private fun display(size: TextUnit, color: Color = Ink) =
     TextStyle(
         fontFamily = BricolageGrotesque,
@@ -96,6 +97,7 @@ private fun display(size: TextUnit, color: Color = Ink) =
         lineHeight = size,
     )
 
+@Composable
 private fun body(size: TextUnit, color: Color = Ink, weight: FontWeight = FontWeight.Medium) =
     TextStyle(fontFamily = Inter, fontWeight = weight, fontSize = size, color = color)
 

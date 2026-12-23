@@ -208,6 +208,7 @@ private fun StrikeScene(elapsed: MutableLongState) {
     val ink = scheme.onBackground
     val measurer = rememberTextMeasurer()
     val presents = stringResource(R.string.intro_presents)
+    val inter = Inter
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val width = constraints.maxWidth.toFloat()
@@ -224,11 +225,11 @@ private fun StrikeScene(elapsed: MutableLongState) {
             )
         val numbers = remember(simulation, numberStyle) { Array(13) { measurer.measure(it.toString(), numberStyle) } }
         val presentsLayout =
-            remember(presents, ink) {
+            remember(presents, ink, inter) {
                 measurer.measure(
                     presents,
                     TextStyle(
-                        fontFamily = Inter,
+                        fontFamily = inter,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = with(density) { (14f * simulation.unit).toSp() },
                         color = ink,

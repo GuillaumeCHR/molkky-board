@@ -23,7 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.res.ResourcesCompat
+import com.yogistudio.molkkyboard.core.designsystem.theme.BrandTypefaces
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,7 +32,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.coroutines.coroutineContext
-import com.yogistudio.molkkyboard.core.designsystem.R as DesignR
 
 /** Mini-vidéo MP4 ou GIF : génération sur le téléphone avec progression et annulation, puis partage du fichier. */
 @Composable
@@ -88,15 +87,12 @@ internal fun ReelSection(data: ReelData, text: String) {
     }
 }
 
-private fun typefaces(context: Context): Pair<Typeface, Typeface> {
-    val display = ResourcesCompat.getFont(context, DesignR.font.bricolage_grotesque_extrabold) ?: Typeface.DEFAULT_BOLD
-    val body = ResourcesCompat.getFont(context, DesignR.font.inter_semibold) ?: Typeface.DEFAULT
-    return display to body
-}
+private suspend fun typefaces(context: Context): Pair<Typeface, Typeface> =
+    BrandTypefaces.display(context) to BrandTypefaces.body(context)
 
 /** MP4 1 080 × 1 920 à 30 i/s. */
 internal suspend fun encodeVideo(context: Context, data: ReelData, onProgress: (Int) -> Unit): File {
-    val (display, body) = withContext(Dispatchers.IO) { typefaces(context) }
+    val (display, body) = typefaces(context)
     val renderer = ReelRenderer(data, VIDEO_WIDTH, VIDEO_HEIGHT, display, body)
     return ReelEncoder(context).encode(renderer, onProgress)
 }

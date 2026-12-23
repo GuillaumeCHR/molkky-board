@@ -78,6 +78,9 @@ import com.yogistudio.molkkyboard.core.designsystem.component.rememberGuideAncho
 import com.yogistudio.molkkyboard.core.designsystem.icon.PLAYER_AVATARS
 import com.yogistudio.molkkyboard.core.designsystem.icon.TEAM_EMBLEMS
 import com.yogistudio.molkkyboard.core.designsystem.icon.emblemLabel
+import com.yogistudio.molkkyboard.core.designsystem.resources.Res
+import com.yogistudio.molkkyboard.core.designsystem.resources.ds_mode_house_rule
+import com.yogistudio.molkkyboard.core.designsystem.resources.ds_mode_title
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.designsystem.theme.TeamColor
@@ -91,7 +94,7 @@ import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
 import com.yogistudio.molkkyboard.core.scoring.KillerMode
 import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import com.yogistudio.molkkyboard.core.designsystem.R as DsR
+import org.jetbrains.compose.resources.stringResource
 
 /** Modes proposés à la création, dans cet ordre (`RULES_MODES.md`). */
 private val GAME_MODES = listOf(GameModeRef.Classic, GameModeRef.SuddenDeath, GameModeRef.Molkkout, GameModeRef.Killer)
@@ -99,7 +102,7 @@ private val GAME_MODES = listOf(GameModeRef.Classic, GameModeRef.SuddenDeath, Ga
 /** « Mode de jeu » : une carte par mode, avec son résumé ; la règle maison est signalée. */
 @Composable
 internal fun GameModeSection(state: SetupUiState, actions: SetupActions) {
-    Label(DsR.string.ds_mode_title)
+    Label(stringResource(Res.string.ds_mode_title))
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GAME_MODES.forEach { mode ->
             val label = gameModeLabel(mode.id) ?: return@forEach
@@ -131,7 +134,7 @@ internal fun GameModeSection(state: SetupUiState, actions: SetupActions) {
                         )
                         if (label.houseRule) {
                             Text(
-                                stringResource(DsR.string.ds_mode_house_rule),
+                                stringResource(Res.string.ds_mode_house_rule),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                             )
