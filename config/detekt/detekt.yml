@@ -17,6 +17,8 @@ complexity:
     thresholdInInterfaces: 25
     # Les ViewModels d'écran exposent une action par geste de l'utilisateur.
     thresholdInClasses: 20
+    # Valeurs par défaut de detekt, plus les tests d'écrans Kotlin Multiplatform (androidHostTest).
+    excludes: ['**/test/**', '**/androidTest/**', '**/androidHostTest/**', '**/commonTest/**', '**/jvmTest/**']
   LongParameterList:
     functionThreshold: 8
     ignoreDefaultParameters: true

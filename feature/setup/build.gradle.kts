@@ -1,16 +1,31 @@
 plugins {
-    alias(libs.plugins.molkkyboard.android.feature)
+    alias(libs.plugins.molkkyboard.kmp.feature)
     alias(libs.plugins.roborazzi)
 }
 
-android {
-    namespace = "com.yogistudio.molkkyboard.feature.setup"
+kotlin {
+    android {
+        namespace = "com.yogistudio.molkkyboard.feature.setup"
+    }
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.coil.compose)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.androidx.sqlite.framework)
+            implementation(projects.core.database)
+        }
+    }
 }
 
-dependencies {
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.core.ktx)
-    implementation(libs.coil.compose)
-    testImplementation(libs.androidx.sqlite.framework)
-    testImplementation(projects.core.database)
+compose.resources {
+    packageOfResClass = "com.yogistudio.molkkyboard.feature.setup.resources"
+}
+
+roborazzi {
+    outputDir.set(file("src/androidHostTest/screenshots"))
 }
