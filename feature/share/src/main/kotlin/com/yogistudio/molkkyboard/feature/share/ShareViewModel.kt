@@ -3,7 +3,9 @@ package com.yogistudio.molkkyboard.feature.share
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.yogistudio.molkkyboard.core.data.GameRepository
 import com.yogistudio.molkkyboard.core.data.GameSnapshot
 import com.yogistudio.molkkyboard.core.data.PlayerRepository
@@ -14,7 +16,13 @@ import com.yogistudio.molkkyboard.core.stats.Moment
 import com.yogistudio.molkkyboard.core.stats.isNewRecord
 import com.yogistudio.molkkyboard.core.stats.moments
 import com.yogistudio.molkkyboard.core.stats.summarize
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +33,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import javax.inject.Inject
 
 /** Type de moment, pour n'en proposer qu'un de chaque sorte (le strike et le « 12 » seul restent distincts). */
 private val Moment.kind: String get() =
@@ -65,11 +72,10 @@ data class ShareUiState(
  * Partage d'une partie : moments détectés depuis le journal (le plus fort en premier), modèle, format. Le partage
  * est toujours proposé, jamais imposé.
  */
-@HiltViewModel
 class ShareViewModel
-    @Inject
+    @AssistedInject
     constructor(
-        savedStateHandle: SavedStateHandle,
+        @Assisted savedStateHandle: SavedStateHandle,
         games: GameRepository,
         stats: StatsRepository,
         players: PlayerRepository,
@@ -118,6 +124,18 @@ class ShareViewModel
             choices.update {
                 it.copy(text = text.withoutUnsafeChars(keepNewlines = true).take(MAX_TEXT))
             }
+
+        /** Fabrique pour Metro : le `SavedStateHandle` (arguments de navigation) vient de l'écran qui l'ouvre. */
+        @AssistedFactory
+        @ViewModelAssistedFactoryKey(ShareViewModel::class)
+        @ContributesIntoMap(AppScope::class)
+        interface Factory : ViewModelAssistedFactory {
+            override fun create(extras: CreationExtras): ShareViewModel = create(extras.createSavedStateHandle())
+
+            fun create(
+                @Assisted savedStateHandle: SavedStateHandle,
+            ): ShareViewModel
+        }
 
         companion object {
             const val GAME_ID = "gameId"

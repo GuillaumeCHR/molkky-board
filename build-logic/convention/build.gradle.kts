@@ -13,7 +13,6 @@ dependencies {
     compileOnly(libs.kotlin.gradle.plugin)
     compileOnly(libs.compose.gradle.plugin)
     compileOnly(libs.ksp.gradle.plugin)
-    compileOnly(libs.hilt.gradle.plugin)
     implementation(libs.detekt.gradle.plugin)
     implementation(libs.ktlint.gradle.plugin)
 }
@@ -36,9 +35,9 @@ gradlePlugin {
             id = "molkkyboard.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
         }
-        register("hilt") {
-            id = "molkkyboard.hilt"
-            implementationClass = "HiltConventionPlugin"
+        register("metro") {
+            id = "molkkyboard.metro"
+            implementationClass = "MetroConventionPlugin"
         }
         register("kmpLibrary") {
             id = "molkkyboard.kmp.library"

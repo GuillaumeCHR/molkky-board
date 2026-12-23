@@ -6,7 +6,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.molkkyboard.android.application)
     alias(libs.plugins.molkkyboard.android.compose)
-    alias(libs.plugins.molkkyboard.hilt)
+    alias(libs.plugins.molkkyboard.metro)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.aboutlibraries)
     alias(libs.plugins.cyclonedx)
@@ -92,13 +92,16 @@ dependencies {
     implementation(projects.feature.nearby)
     implementation(projects.core.nearby)
     implementation(projects.core.data)
+    // Metro assemble le graphe depuis les modules visibles à la compilation de l'app : core:database y contribue
+    // la base Room (dépendance interne de core:data, invisible sinon).
+    implementation(projects.core.database)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.metrox.viewmodel.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)

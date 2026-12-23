@@ -2,15 +2,16 @@ package com.yogistudio.molkkyboard.core.nearby.di
 
 import com.yogistudio.molkkyboard.core.data.NearbyRouter
 import com.yogistudio.molkkyboard.core.nearby.NearbyManager
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Binds
+import dev.zacsweers.metro.ContributesTo
 
 /** La partie à côté fournit le routage des saisies des parties partagées (voir `CommandGateway`). */
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class NearbyModule {
+@ContributesTo(AppScope::class)
+interface NearbyModule {
     @Binds
-    abstract fun nearbyRouter(impl: NearbyManager): NearbyRouter
+    val NearbyManager.nearbyRouter: NearbyRouter
+
+    /** Lu par le service de premier plan, qu'Android crée lui-même (voir `HostService`). */
+    val nearbyManager: NearbyManager
 }

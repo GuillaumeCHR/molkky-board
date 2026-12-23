@@ -2,7 +2,7 @@
 // partie, service de premier plan, et gestionnaire des sessions (hôte ou invité) branché sur la passerelle.
 plugins {
     alias(libs.plugins.molkkyboard.android.library)
-    alias(libs.plugins.molkkyboard.hilt)
+    alias(libs.plugins.molkkyboard.metro)
 }
 
 android {

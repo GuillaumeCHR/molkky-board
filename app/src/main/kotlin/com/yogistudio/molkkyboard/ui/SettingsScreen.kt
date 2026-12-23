@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.R
 import com.yogistudio.molkkyboard.core.data.RestoreError
@@ -56,6 +55,7 @@ import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.ThemeMode
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import java.time.LocalDate
 import java.util.Locale
 
@@ -87,7 +87,7 @@ internal fun SettingsScreen(
     onPlayfulRules: () -> Unit,
     onHelp: () -> Unit,
     onReplayGuide: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel(),
+    viewModel: SettingsViewModel = metroViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {

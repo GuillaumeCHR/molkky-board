@@ -39,6 +39,9 @@ import com.yogistudio.molkkyboard.core.sync.SharedTeam
 import com.yogistudio.molkkyboard.core.sync.Validation
 import com.yogistudio.molkkyboard.core.sync.allowedFor
 import com.yogistudio.molkkyboard.core.sync.validate
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -46,8 +49,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Parties locales : Room est l'unique source de vérité, l'état de chaque manche est recalculé par rejeu. */
 interface GameRepository {
@@ -107,7 +108,7 @@ interface GameRepository {
 
 // Unique porte d'écriture des parties (locales et partagées) : la découper disperserait la validation.
 @Suppress("TooManyFunctions")
-@Singleton
+@SingleIn(AppScope::class)
 class RoomGameRepository
     @Inject
     constructor(

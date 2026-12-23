@@ -3,20 +3,20 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 
 /**
- * Module d'écran (`feature:*`) : bibliothèque Android + Compose + Hilt, branchée sur le design system et la couche
+ * Module d'écran (`feature:*`) : bibliothèque Android + Compose + Metro, branchée sur le design system et la couche
  * de données. Les features ne dépendent jamais les unes des autres.
  */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("molkkyboard.android.library")
         pluginManager.apply("molkkyboard.android.compose")
-        pluginManager.apply("molkkyboard.hilt")
+        pluginManager.apply("molkkyboard.metro")
         dependencies {
             add("implementation", project(":core:designsystem"))
             add("implementation", project(":core:data"))
             add("implementation", libs.library("androidx-lifecycle-runtime-compose"))
             add("implementation", libs.library("androidx-lifecycle-viewmodel-compose"))
-            add("implementation", libs.library("androidx-hilt-lifecycle-viewmodel-compose"))
+            add("implementation", libs.library("metrox-viewmodel-compose"))
 
             add("testImplementation", libs.library("junit4"))
             add("testImplementation", libs.library("robolectric"))

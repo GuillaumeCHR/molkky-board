@@ -11,7 +11,9 @@ import com.yogistudio.molkkyboard.core.database.entity.MolkkoutThrowEntity
 import com.yogistudio.molkkyboard.core.database.entity.PlayerProfileEntity
 import com.yogistudio.molkkyboard.core.database.entity.TeamEntity
 import com.yogistudio.molkkyboard.core.scoring.SetEvent
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
@@ -20,8 +22,6 @@ import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Bilan d'une restauration : les parties déjà présentes ou invalides sont écartées, jamais écrasées. */
 data class RestoreReport(
@@ -49,14 +49,14 @@ interface BackupRepository {
     suspend fun deleteAll()
 }
 
-@Singleton
+@SingleIn(AppScope::class)
 class RoomBackupRepository
     @Inject
     constructor(
         private val dao: BackupDao,
         private val time: TimeSource,
         private val app: AppInfo,
-        @param:ApplicationContext private val context: Context,
+        private val context: Context,
     ) : BackupRepository {
         override suspend fun export(out: OutputStream) {
             val file = snapshot()

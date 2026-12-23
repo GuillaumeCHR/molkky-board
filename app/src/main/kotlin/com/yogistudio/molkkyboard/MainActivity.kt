@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -22,25 +23,19 @@ import com.yogistudio.molkkyboard.crash.CrashReports
 import com.yogistudio.molkkyboard.navigation.LaunchTarget
 import com.yogistudio.molkkyboard.navigation.MolkkyBoardNavHost
 import com.yogistudio.molkkyboard.startup.StartupLoader
-import dagger.hilt.android.AndroidEntryPoint
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.UUID
-import javax.inject.Inject
 
 /** Activité unique. `AppCompatActivity` pour la langue par application sur les versions d'Android antérieures à 13. */
-@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-    @Inject
-    lateinit var startupLoader: StartupLoader
-
-    @Inject
-    lateinit var settingsRepository: SettingsRepository
-
-    @Inject
-    lateinit var crashReports: CrashReports
+    private val graph get() = (application as MolkkyBoardApp).graph
+    private val startupLoader: StartupLoader get() = graph.startupLoader
+    private val settingsRepository: SettingsRepository get() = graph.settingsRepository
+    private val crashReports: CrashReports get() = graph.crashReports
 
     /** Rapport du dernier plantage, proposé (jamais envoyé) au retour sur l'accueil. */
     private val crashReport = MutableStateFlow<String?>(null)
@@ -86,21 +81,26 @@ class MainActivity : AppCompatActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
-            MolkkyBoardTheme(darkTheme = dark, sunlight = sunlight) {
-                val open by target.collectAsStateWithLifecycle()
-                val crash by crashReport.collectAsStateWithLifecycle()
-                MolkkyBoardNavHost(
-                    startup = startup,
-                    target = open,
-                    onTargetOpened = { target.value = null },
-                    crashReport = crash,
-                    onCrashReportHandled = {
-                        crashReport.value = null
-                        lifecycleScope.launch(Dispatchers.IO) { crashReports.clear() }
-                    },
-                    settings = settings,
-                    onNotificationPrompted = { lifecycleScope.launch { settingsRepository.setNotificationPrompted() } },
-                )
+            // Les ViewModels des écrans viennent du graphe de l'app (Metro).
+            CompositionLocalProvider(LocalMetroViewModelFactory provides graph.metroViewModelFactory) {
+                MolkkyBoardTheme(darkTheme = dark, sunlight = sunlight) {
+                    val open by target.collectAsStateWithLifecycle()
+                    val crash by crashReport.collectAsStateWithLifecycle()
+                    MolkkyBoardNavHost(
+                        startup = startup,
+                        target = open,
+                        onTargetOpened = { target.value = null },
+                        crashReport = crash,
+                        onCrashReportHandled = {
+                            crashReport.value = null
+                            lifecycleScope.launch(Dispatchers.IO) { crashReports.clear() }
+                        },
+                        settings = settings,
+                        onNotificationPrompted = {
+                            lifecycleScope.launch { settingsRepository.setNotificationPrompted() }
+                        },
+                    )
+                }
             }
         }
     }

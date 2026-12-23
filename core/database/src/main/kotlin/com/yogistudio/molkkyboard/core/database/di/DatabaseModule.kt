@@ -6,20 +6,17 @@ import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.database.dao.BackupDao
 import com.yogistudio.molkkyboard.core.database.dao.GameDao
 import com.yogistudio.molkkyboard.core.database.dao.PlayerDao
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
+import dev.zacsweers.metro.SingleIn
 
-@Module
-@InstallIn(SingletonComponent::class)
-object DatabaseModule {
+@ContributesTo(AppScope::class)
+interface DatabaseModule {
     @Provides
-    @Singleton
+    @SingleIn(AppScope::class)
     fun database(
-        @ApplicationContext context: Context,
+        context: Context,
     ): MolkkyBoardDatabase =
         Room
             .databaseBuilder(context, MolkkyBoardDatabase::class.java, MolkkyBoardDatabase.NAME)

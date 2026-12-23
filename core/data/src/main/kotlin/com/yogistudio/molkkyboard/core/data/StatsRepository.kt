@@ -5,19 +5,20 @@ import com.yogistudio.molkkyboard.core.stats.StatsGame
 import com.yogistudio.molkkyboard.core.stats.StatsSet
 import com.yogistudio.molkkyboard.core.stats.StatsTeam
 import com.yogistudio.molkkyboard.core.stats.summarize
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Résumés de toutes les manches des parties closes, recalculés depuis les journaux à chaque changement. */
 interface StatsRepository {
     val summaries: Flow<List<SetSummary>>
 }
 
-@Singleton
+@SingleIn(AppScope::class)
 class JournalStatsRepository
     @Inject
     constructor(

@@ -23,7 +23,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination
@@ -64,6 +63,7 @@ import com.yogistudio.molkkyboard.ui.HelpScreen
 import com.yogistudio.molkkyboard.ui.HomeScreen
 import com.yogistudio.molkkyboard.ui.LicensesScreen
 import com.yogistudio.molkkyboard.ui.SettingsScreen
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.flow.map
 import kotlin.reflect.KClass
 
@@ -209,7 +209,7 @@ fun MolkkyBoardNavHost(
                 composable<GameRoute> { entry ->
                     val gameId = entry.toRoute<GameRoute>().gameId
                     val resources = LocalContext.current.resources
-                    val sharing = hiltViewModel<SharingViewModel>()
+                    val sharing = metroViewModel<SharingViewModel>()
                     val nearby by sharing.state.collectAsStateWithLifecycle()
                     GameScreen(
                         onShare = { navController.navigate(ShareRoute(gameId)) },

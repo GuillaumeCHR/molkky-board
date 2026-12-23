@@ -47,7 +47,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
@@ -58,6 +57,7 @@ import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
 import com.yogistudio.molkkyboard.core.nearby.NearbyRole
 import com.yogistudio.molkkyboard.core.sync.GuestStatus
 import com.yogistudio.molkkyboard.core.sync.JoinRejection
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import zxingcpp.BarcodeReader
 import java.util.concurrent.Executors
 
@@ -70,7 +70,7 @@ fun JoinScreen(
     onBack: () -> Unit,
     onJoined: (String) -> Unit,
     initialLink: String? = null,
-    viewModel: NearbyViewModel = hiltViewModel(),
+    viewModel: NearbyViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     // Debug : une nouvelle invitation passée par adb remplace la précédente.

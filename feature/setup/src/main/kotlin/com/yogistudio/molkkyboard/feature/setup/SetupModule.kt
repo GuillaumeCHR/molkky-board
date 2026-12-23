@@ -1,13 +1,11 @@
 package com.yogistudio.molkkyboard.feature.setup
 
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Binds
+import dev.zacsweers.metro.ContributesTo
 
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class SetupModule {
+@ContributesTo(AppScope::class)
+interface SetupModule {
     @Binds
-    abstract fun photoStore(impl: AvatarPhotos): PhotoStore
+    val AvatarPhotos.photoStore: PhotoStore
 }

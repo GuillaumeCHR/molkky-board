@@ -25,7 +25,10 @@ import com.yogistudio.molkkyboard.core.sync.GameCommand
 import com.yogistudio.molkkyboard.core.sync.JoinCandidate
 import com.yogistudio.molkkyboard.core.sync.SharedPlayer
 import com.yogistudio.molkkyboard.core.sync.SharedTeam
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +38,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Un joueur de la partie, à associer au téléphone qui demande à rejoindre. */
 data class PartyPlayer(
@@ -44,7 +46,8 @@ data class PartyPlayer(
 )
 
 /** Écrans « Inviter » (hôte) et « Rejoindre » (invité) : l'état de la partie à côté et les actions possibles. */
-@HiltViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 @OptIn(ExperimentalCoroutinesApi::class)
 class NearbyViewModel
     @Inject

@@ -5,7 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.yogistudio.molkkyboard.core.data.GameRepository
 import com.yogistudio.molkkyboard.core.data.GameSnapshot
 import com.yogistudio.molkkyboard.core.scoring.SetStatus
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,7 +16,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Une équipe dans une ligne de l'historique. */
 data class HistoryTeam(
@@ -43,7 +45,8 @@ data class HistoryUiState(
     val items: List<HistoryItem> = emptyList(),
 )
 
-@HiltViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 class HistoryViewModel
     @Inject
     constructor(

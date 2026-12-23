@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.R
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
@@ -34,6 +33,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.MolkkyBoardLogotyp
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /** Accueil : logotype, les deux actions principales, puis la partie en cours (aucune pour l'instant). */
 @Composable
@@ -44,7 +44,7 @@ internal fun HomeScreen(
     onHelp: () -> Unit = {},
     onPlacement: () -> Unit = {},
     logotypeModifier: Modifier = Modifier,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: HomeViewModel = metroViewModel(),
 ) {
     val ongoing by viewModel.ongoing.collectAsStateWithLifecycle()
     val firstTime by viewModel.firstTime.collectAsStateWithLifecycle()

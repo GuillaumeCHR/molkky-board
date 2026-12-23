@@ -79,14 +79,14 @@ Version release signée (AAB pour le Play Store) : voir [`docs/RELEASE.md`](docs
 
 ## Architecture
 
-Kotlin, Jetpack Compose et Material 3, une seule activité, Hilt, Room. L'état d'une partie n'est jamais stocké :
+Kotlin, Jetpack Compose et Material 3, une seule activité, Metro (injection de dépendances), Room. L'état d'une partie n'est jamais stocké :
 il est recalculé à partir d'un **journal d'événements** par une fonction pure, ce qui rend possibles l'annulation,
 la correction de n'importe quel lancer et la synchronisation entre téléphones (le téléphone de l'organisateur
 valide et ordonne le journal).
 
 | Module | Rôle |
 |---|---|
-| `build-logic/` | plugins de convention Gradle (Android, Compose, Hilt, Kotlin pur, lint) |
+| `build-logic/` | plugins de convention Gradle (Android, Compose, Metro, Kotlin Multiplatform, lint) |
 | `app` | activité unique, navigation, injection, À propos |
 | `core:model` | types partagés (Kotlin pur) |
 | `core:scoring` | moteur de score : rejeu du journal, match, Mölkkout (Kotlin pur, 100 % des lignes couvertes) |

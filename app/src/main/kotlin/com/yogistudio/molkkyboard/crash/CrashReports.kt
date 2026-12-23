@@ -3,12 +3,12 @@ package com.yogistudio.molkkyboard.crash
 import android.content.Context
 import android.os.Build
 import com.yogistudio.molkkyboard.BuildConfig
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.io.File
 import java.time.Instant
 import java.time.temporal.ChronoUnit
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Contexte technique d'un rapport : rien d'autre que la version de l'app, celle d'Android et le modèle. */
 data class CrashContext(
@@ -47,11 +47,11 @@ private const val MAX_FRAMES = 25
  * Rapports de plantage **à la demande** : le dernier plantage est écrit sur le téléphone, et au lancement suivant
  * l'app propose de l'envoyer par e-mail, avec un aperçu complet. Rien n'est jamais envoyé automatiquement.
  */
-@Singleton
+@SingleIn(AppScope::class)
 class CrashReports
     @Inject
     constructor(
-        @param:ApplicationContext private val context: Context,
+        private val context: Context,
     ) {
         private val file get() = File(context.filesDir, "crash/last.txt")
 

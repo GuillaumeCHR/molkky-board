@@ -2,7 +2,9 @@ package com.yogistudio.molkkyboard.feature.game
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import com.yogistudio.molkkyboard.core.data.CommandGateway
 import com.yogistudio.molkkyboard.core.data.GameOrigin
 import com.yogistudio.molkkyboard.core.data.GamePlayer
@@ -68,7 +70,13 @@ import com.yogistudio.molkkyboard.core.sync.CommandOutcome
 import com.yogistudio.molkkyboard.core.sync.GameCommand
 import com.yogistudio.molkkyboard.core.sync.SharedPlayer
 import com.yogistudio.molkkyboard.core.sync.SharedTeam
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -86,16 +94,14 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 // Une fonction par action de l'écran de jeu : les regrouper rendrait l'interface moins lisible.
 // Lecture (dépôt), écriture (passerelle), réglages, identifiants, statistiques et profils : six rôles distincts.
 @Suppress("TooManyFunctions", "LongParameterList")
-@HiltViewModel
 class GameViewModel
-    @Inject
+    @AssistedInject
     constructor(
-        savedStateHandle: SavedStateHandle,
+        @Assisted savedStateHandle: SavedStateHandle,
         private val games: GameRepository,
         private val gateway: CommandGateway,
         private val settings: SettingsRepository,
@@ -828,6 +834,18 @@ class GameViewModel
                     else -> PreviewKind.POINTS
                 }
             return Preview(kind, points, updated.score)
+        }
+
+        /** Fabrique pour Metro : le `SavedStateHandle` (arguments de navigation) vient de l'écran qui l'ouvre. */
+        @AssistedFactory
+        @ViewModelAssistedFactoryKey(GameViewModel::class)
+        @ContributesIntoMap(AppScope::class)
+        interface Factory : ViewModelAssistedFactory {
+            override fun create(extras: CreationExtras): GameViewModel = create(extras.createSavedStateHandle())
+
+            fun create(
+                @Assisted savedStateHandle: SavedStateHandle,
+            ): GameViewModel
         }
 
         companion object {

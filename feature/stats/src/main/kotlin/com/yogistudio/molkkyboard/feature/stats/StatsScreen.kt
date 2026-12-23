@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -56,7 +55,11 @@ import com.yogistudio.molkkyboard.core.stats.EarnedBadge
 import com.yogistudio.molkkyboard.core.stats.PlayerStats
 import com.yogistudio.molkkyboard.core.stats.badges
 import com.yogistudio.molkkyboard.core.stats.playerStats
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -65,7 +68,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.util.Locale
-import javax.inject.Inject
 import kotlin.math.roundToInt
 
 data class StatsPlayer(
@@ -83,7 +85,8 @@ data class StatsUiState(
 )
 
 /** Statistiques simples des joueurs habituels (profils locaux), calculées depuis les journaux. */
-@HiltViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 class StatsViewModel
     @Inject
     constructor(
@@ -120,7 +123,7 @@ class StatsViewModel
     }
 
 @Composable
-fun StatsScreen(onBack: () -> Unit, viewModel: StatsViewModel = hiltViewModel()) {
+fun StatsScreen(onBack: () -> Unit, viewModel: StatsViewModel = metroViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     StatsContent(state, onBack, viewModel::select)
 }

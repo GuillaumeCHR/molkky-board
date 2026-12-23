@@ -5,7 +5,6 @@ import com.yogistudio.molkkyboard.core.data.DataStoreSettingsRepository
 import com.yogistudio.molkkyboard.core.data.GameRepository
 import com.yogistudio.molkkyboard.core.data.IdGenerator
 import com.yogistudio.molkkyboard.core.data.JournalStatsRepository
-import com.yogistudio.molkkyboard.core.data.NearbyRouter
 import com.yogistudio.molkkyboard.core.data.PlayerRepository
 import com.yogistudio.molkkyboard.core.data.RoomBackupRepository
 import com.yogistudio.molkkyboard.core.data.RoomGameRepository
@@ -13,41 +12,32 @@ import com.yogistudio.molkkyboard.core.data.RoomPlayerRepository
 import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.core.data.StatsRepository
 import com.yogistudio.molkkyboard.core.data.TimeSource
-import dagger.Binds
-import dagger.BindsOptionalOf
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Binds
+import dev.zacsweers.metro.ContributesTo
+import dev.zacsweers.metro.Provides
 import java.util.UUID
 
-@Module
-@InstallIn(SingletonComponent::class)
-abstract class DataModule {
+@ContributesTo(AppScope::class)
+interface DataModule {
     @Binds
-    abstract fun gameRepository(impl: RoomGameRepository): GameRepository
-
-    /** La partie à côté, si son module est présent : sinon toutes les saisies vont au dépôt local. */
-    @BindsOptionalOf
-    abstract fun nearbyRouter(): NearbyRouter
+    val RoomGameRepository.gameRepository: GameRepository
 
     @Binds
-    abstract fun playerRepository(impl: RoomPlayerRepository): PlayerRepository
+    val RoomPlayerRepository.playerRepository: PlayerRepository
 
     @Binds
-    abstract fun statsRepository(impl: JournalStatsRepository): StatsRepository
+    val JournalStatsRepository.statsRepository: StatsRepository
 
     @Binds
-    abstract fun backupRepository(impl: RoomBackupRepository): BackupRepository
+    val RoomBackupRepository.backupRepository: BackupRepository
 
     @Binds
-    abstract fun settingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
+    val DataStoreSettingsRepository.settingsRepository: SettingsRepository
 
-    companion object {
-        @Provides
-        fun timeSource(): TimeSource = TimeSource { System.currentTimeMillis() }
+    @Provides
+    fun timeSource(): TimeSource = TimeSource { System.currentTimeMillis() }
 
-        @Provides
-        fun idGenerator(): IdGenerator = IdGenerator { UUID.randomUUID().toString() }
-    }
+    @Provides
+    fun idGenerator(): IdGenerator = IdGenerator { UUID.randomUUID().toString() }
 }

@@ -53,13 +53,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.stats.Moment
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,7 +76,7 @@ data class ShareActions(
 )
 
 @Composable
-fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = hiltViewModel()) {
+fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = assistedMetroViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ShareContentScreen(
         state = state,

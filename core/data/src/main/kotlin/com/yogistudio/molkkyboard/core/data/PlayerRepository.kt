@@ -3,10 +3,11 @@ package com.yogistudio.molkkyboard.core.data
 import com.yogistudio.molkkyboard.core.database.dao.PlayerDao
 import com.yogistudio.molkkyboard.core.database.entity.PlayerProfileEntity
 import com.yogistudio.molkkyboard.core.database.entity.TeamEntity
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Profil de joueur local, réutilisable d'une partie à l'autre : un pseudo suffit. L'avatar est un emoji ;
@@ -42,7 +43,7 @@ interface PlayerRepository {
     suspend fun saveTeam(team: KnownTeam)
 }
 
-@Singleton
+@SingleIn(AppScope::class)
 class RoomPlayerRepository
     @Inject
     constructor(

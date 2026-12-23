@@ -35,16 +35,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.component.gameModeLabel
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 @Composable
-fun HistoryScreen(onOpenGame: (String) -> Unit, viewModel: HistoryViewModel = hiltViewModel()) {
+fun HistoryScreen(onOpenGame: (String) -> Unit, viewModel: HistoryViewModel = metroViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HistoryContent(state, onOpenGame, viewModel::delete)
 }

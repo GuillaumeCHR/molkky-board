@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
@@ -43,13 +42,14 @@ import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.stats.HallTab
 import com.yogistudio.molkkyboard.core.stats.SecondaryRecord
 import com.yogistudio.molkkyboard.core.stats.SecondaryRecordKind
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import kotlin.math.roundToInt
 
 @Composable
 fun HallOfFameScreen(
     onOpenGame: (String) -> Unit,
     onOpenStats: () -> Unit,
-    viewModel: HallOfFameViewModel = hiltViewModel(),
+    viewModel: HallOfFameViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HallOfFameContent(

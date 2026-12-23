@@ -9,10 +9,10 @@ import com.yogistudio.molkkyboard.core.sync.GuestStore
 import com.yogistudio.molkkyboard.core.sync.RejectCode
 import com.yogistudio.molkkyboard.core.sync.Role
 import com.yogistudio.molkkyboard.core.sync.SharedGame
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.first
-import java.util.Optional
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Autorité de l'hôte d'une partie à côté : la partie en cours sur ce téléphone, par la même porte que toute saisie
@@ -70,15 +70,16 @@ interface NearbyRouter {
  * Unique chemin des saisies de l'app : une partie partagée passe par l'hôte (autorité), une partie locale par le
  * dépôt. Les écrans ne savent pas lequel des deux s'applique.
  */
-@Singleton
+@SingleIn(AppScope::class)
 class CommandGateway
     @Inject
     constructor(
         private val games: GameRepository,
-        private val router: Optional<NearbyRouter>,
+        /** La partie à côté, si son module est présent dans l'app : sinon toutes les saisies vont au dépôt local. */
+        private val router: NearbyRouter? = null,
     ) {
         suspend fun submit(gameId: String, command: GameCommand): CommandOutcome {
-            val nearby = router.orElse(null)
+            val nearby = router
             return when {
                 nearby != null && nearby.routes(gameId) -> nearby.submit(gameId, command)
 

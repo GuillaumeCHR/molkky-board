@@ -7,13 +7,13 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** FileProvider propre aux photos de joueurs (une sous-classe évite les conflits avec d'autres FileProvider). */
 class AvatarFileProvider : FileProvider()
@@ -22,11 +22,11 @@ class AvatarFileProvider : FileProvider()
  * Photos de joueurs, facultatives et purement locales : la photo choisie (galerie ou appareil photo) est réduite
  * puis réencodée en JPEG dans le stockage privé de l'app, ce qui supprime toutes ses métadonnées (EXIF, lieu).
  */
-@Singleton
+@SingleIn(AppScope::class)
 class AvatarPhotos
     @Inject
     constructor(
-        @param:ApplicationContext private val context: Context,
+        private val context: Context,
     ) : PhotoStore {
         /** Fichier temporaire où l'appareil photo enregistre la prise de vue. */
         override fun captureUri(): Uri {

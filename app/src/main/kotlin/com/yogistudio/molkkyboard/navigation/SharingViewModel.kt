@@ -9,13 +9,16 @@ import com.yogistudio.molkkyboard.core.nearby.NearbyState
 import com.yogistudio.molkkyboard.core.nearby.R
 import com.yogistudio.molkkyboard.core.sync.GuestStatus
 import com.yogistudio.molkkyboard.feature.game.ConnectionBadge
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
-import javax.inject.Inject
 
 /** État de la partie à côté, pour la pastille de connexion de l'écran de jeu (qui ne dépend pas de ce module). */
-@HiltViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 class SharingViewModel
     @Inject
     constructor(

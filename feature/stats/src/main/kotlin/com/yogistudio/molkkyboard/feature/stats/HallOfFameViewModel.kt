@@ -12,7 +12,10 @@ import com.yogistudio.molkkyboard.core.stats.WinsEntry
 import com.yogistudio.molkkyboard.core.stats.fastestRanking
 import com.yogistudio.molkkyboard.core.stats.secondaryRecords
 import com.yogistudio.molkkyboard.core.stats.winsRanking
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -23,7 +26,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import javax.inject.Inject
 
 enum class Period { ALL, YEAR, MONTH }
 
@@ -46,7 +48,8 @@ data class HallUiState(
 )
 
 /** Hall of Fame local : classements recalculés depuis les journaux à chaque changement de filtre ou de partie. */
-@HiltViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 class HallOfFameViewModel
     @Inject
     constructor(

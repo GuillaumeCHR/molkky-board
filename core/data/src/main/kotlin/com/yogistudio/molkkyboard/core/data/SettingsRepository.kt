@@ -5,9 +5,10 @@ import com.yogistudio.molkkyboard.core.model.GameConfig
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.ThemeMode
 import com.yogistudio.molkkyboard.core.model.UserSettings
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 interface SettingsRepository {
     val settings: Flow<UserSettings>
@@ -41,7 +42,7 @@ interface SettingsRepository {
     suspend fun recordLaunch(): UserSettings
 }
 
-@Singleton
+@SingleIn(AppScope::class)
 class DataStoreSettingsRepository
     @Inject
     constructor(

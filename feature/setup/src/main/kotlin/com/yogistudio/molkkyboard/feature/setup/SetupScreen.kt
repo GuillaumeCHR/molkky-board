@@ -63,7 +63,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.yogistudio.molkkyboard.core.data.PlayerProfile
@@ -92,6 +91,7 @@ import com.yogistudio.molkkyboard.core.model.TeamId
 import com.yogistudio.molkkyboard.core.model.TeamOverride
 import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
 import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import com.yogistudio.molkkyboard.core.designsystem.R as DsR
 
 /** Actions de l'écran de création (l'écran reste sans état, pour les aperçus et les captures). */
@@ -141,7 +141,7 @@ data class SetupActions(
 fun SetupScreen(
     onBack: () -> Unit,
     onGameCreated: (String) -> Unit,
-    viewModel: SetupViewModel = hiltViewModel(),
+    viewModel: SetupViewModel = metroViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val names = stringArrayResource(R.array.team_names).toList()

@@ -5,7 +5,9 @@ import androidx.core.content.res.ResourcesCompat
 import com.yogistudio.molkkyboard.core.data.GameRepository
 import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.feature.intro.IntroLoadState
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,8 +19,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.inject.Inject
-import javax.inject.Singleton
 import com.yogistudio.molkkyboard.core.designsystem.R as DesignR
 
 /** Ce que le démarrage a appris : état du chargement, réglages lus, partie en cours à reprendre. */
@@ -36,11 +36,11 @@ data class StartupState(
  * (et compteur de lancements), partie en cours à reprendre, polices. Viendront la session et la synchronisation
  * (Phase 4). Un échec n'empêche jamais d'ouvrir le menu : l'app passe alors en mode hors ligne.
  */
-@Singleton
+@SingleIn(AppScope::class)
 class StartupLoader
     @Inject
     constructor(
-        @param:ApplicationContext private val context: Context,
+        private val context: Context,
         private val settings: SettingsRepository,
         private val games: GameRepository,
     ) {

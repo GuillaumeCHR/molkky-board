@@ -31,7 +31,9 @@ import com.yogistudio.molkkyboard.core.sync.Outgoing
 import com.yogistudio.molkkyboard.core.sync.RejectCode
 import com.yogistudio.molkkyboard.core.sync.decodeMessage
 import com.yogistudio.molkkyboard.core.sync.encode
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -51,8 +53,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.net.InetSocketAddress
-import javax.inject.Inject
-import javax.inject.Singleton
 
 enum class NearbyRole { NONE, HOST, GUEST }
 
@@ -137,12 +137,12 @@ data class NearbyState(
  * gestionnaire : ils partagent le fil des sessions, le routage et l'état affiché.
  */
 @Suppress("TooManyFunctions")
-@Singleton
+@SingleIn(AppScope::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 class NearbyManager
     @Inject
     constructor(
-        @param:ApplicationContext private val context: Context,
+        private val context: Context,
         private val games: GameRepository,
         private val players: PlayerRepository,
         private val ids: IdGenerator,

@@ -17,7 +17,9 @@ import com.yogistudio.molkkyboard.core.data.GameRepository
 import com.yogistudio.molkkyboard.core.data.GameSnapshot
 import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.core.scoring.SetStatus
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
@@ -26,19 +28,17 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Notification persistante de la partie en cours : numéro du tour, à qui c'est le tour, scores, et l'action
  * « Saisir le lancer » qui rouvre l'écran de jeu. Mise à jour à chaque lancer, retirée à la fin de la partie.
  * Tout est local : aucune notification « push », aucun serveur.
  */
-@Singleton
+@SingleIn(AppScope::class)
 class OngoingGameNotifier
     @Inject
     constructor(
-        @param:ApplicationContext private val context: Context,
+        private val context: Context,
         private val games: GameRepository,
         private val settings: SettingsRepository,
     ) {

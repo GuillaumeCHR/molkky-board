@@ -46,7 +46,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
@@ -66,13 +65,14 @@ import com.yogistudio.molkkyboard.core.nearby.NetworkMode
 import com.yogistudio.molkkyboard.core.sync.DeviceId
 import com.yogistudio.molkkyboard.core.sync.GuestDevice
 import com.yogistudio.molkkyboard.core.sync.JoinCandidate
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 
 /**
  * « Inviter des téléphones » (organisateur) : choix du réseau, grand QR code renouvelé après chaque arrivée, demandes
  * à valider (« C'est Léa », « Nouveau joueur », « Refuser »), téléphones connectés et exclusion, arrêt du partage.
  */
 @Composable
-fun InviteScreen(gameId: String, onBack: () -> Unit, viewModel: NearbyViewModel = hiltViewModel()) {
+fun InviteScreen(gameId: String, onBack: () -> Unit, viewModel: NearbyViewModel = metroViewModel()) {
     // On accepte ici des téléphones dans la partie : aucun toucher à travers une fenêtre qui recouvre l'écran.
     ObscuredTouchGuard()
     val state by viewModel.state.collectAsStateWithLifecycle()

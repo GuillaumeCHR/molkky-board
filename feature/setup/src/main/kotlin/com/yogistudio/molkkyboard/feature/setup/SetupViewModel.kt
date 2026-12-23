@@ -28,14 +28,16 @@ import com.yogistudio.molkkyboard.core.model.withoutUnsafeChars
 import com.yogistudio.molkkyboard.core.scoring.KillerMode
 import com.yogistudio.molkkyboard.core.scoring.MatchConfig
 import com.yogistudio.molkkyboard.core.scoring.SuddenDeathMode
-import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Photos de joueurs : interface pour que les tests se passent de fichiers. */
 interface PhotoStore {
@@ -49,7 +51,8 @@ interface PhotoStore {
 
 // Une fonction par action de l'écran de création : les regrouper rendrait l'interface moins lisible.
 @Suppress("TooManyFunctions")
-@HiltViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 class SetupViewModel
     @Inject
     constructor(

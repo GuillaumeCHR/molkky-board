@@ -12,8 +12,10 @@ import com.yogistudio.molkkyboard.core.data.SettingsRepository
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.ThemeMode
 import com.yogistudio.molkkyboard.core.model.UserSettings
-import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,7 +26,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import javax.inject.Inject
 
 /** Résultat de la dernière opération sur les données, affiché sous la section « Données ». */
 sealed interface DataMessage {
@@ -48,13 +49,14 @@ data class DataState(
     val message: DataMessage? = null,
 )
 
-@HiltViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 class SettingsViewModel
     @Inject
     constructor(
         private val repository: SettingsRepository,
         private val backup: BackupRepository,
-        @param:ApplicationContext private val context: Context,
+        private val context: Context,
     ) : ViewModel() {
         val settings: StateFlow<UserSettings> =
             repository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UserSettings())

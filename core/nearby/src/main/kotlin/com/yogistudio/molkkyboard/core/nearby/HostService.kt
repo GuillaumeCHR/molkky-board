@@ -12,17 +12,15 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
+import com.yogistudio.molkkyboard.core.data.di.appGraph
+import com.yogistudio.molkkyboard.core.nearby.di.NearbyModule
 
 /**
  * Service de premier plan de l'hôte (type `connectedDevice`) : la partie reste joignable écran éteint. Sa
  * notification dit combien d'invités sont connectés et propose « Arrêter le partage ».
  */
-@AndroidEntryPoint
 class HostService : Service() {
-    @Inject
-    lateinit var nearby: NearbyManager
+    private val nearby: NearbyManager get() = appGraph<NearbyModule>().nearbyManager
 
     override fun onBind(intent: Intent?): IBinder? = null
 

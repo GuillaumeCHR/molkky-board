@@ -62,7 +62,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.Optional
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
@@ -123,7 +122,7 @@ class GuidedFirstGameTest {
         GameViewModel(
             SavedStateHandle(mapOf(GameViewModel.GAME_ID to gameId)),
             games,
-            CommandGateway(games, Optional.empty()),
+            CommandGateway(games, null),
             settings,
             { "ev-${ids.incrementAndGet()}" },
             JournalStatsRepository(games),

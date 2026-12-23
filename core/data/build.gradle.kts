@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.molkkyboard.android.library)
-    alias(libs.plugins.molkkyboard.hilt)
+    alias(libs.plugins.molkkyboard.metro)
     alias(libs.plugins.kotlin.serialization)
 }
 

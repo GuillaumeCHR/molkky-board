@@ -9,7 +9,7 @@ updates:
     open-pull-requests-limit: 5
     groups:
       androidx:
-        patterns: ["androidx.*", "com.google.dagger*"]
+        patterns: ["androidx.*", "dev.zacsweers.metro*"]
       kotlin:
         patterns: ["org.jetbrains.kotlin*", "org.jetbrains.kotlinx*", "com.google.devtools.ksp*"]
       outils:
