@@ -89,6 +89,14 @@ class GameRepositoryTest {
     private fun pins(vararg pins: Int) = Throw(EventId("e-${ids.incrementAndGet()}"), ThrowResult.Pins(pins.toList()))
 
     @Test
+    fun `memberKey - meme empreinte que les versions precedentes, quel que soit l'ordre`() {
+        // SHA-256 de « alice\0bruno\0 » : valeur des cles deja enregistrees sur les telephones.
+        val expected = "cb67419d57907dcaf12059c2e192e1bc4c47f9d2bd7068a89db6a4a5d4636604"
+        assertEquals(expected, memberKey(listOf(PlayerId("bruno"), PlayerId("alice"))))
+        assertEquals(expected, memberKey(listOf(PlayerId("alice"), PlayerId("bruno"))))
+    }
+
+    @Test
     fun `creer une partie puis la suivre en direct`() =
         runTest {
             val id = repository.create(newGame)
