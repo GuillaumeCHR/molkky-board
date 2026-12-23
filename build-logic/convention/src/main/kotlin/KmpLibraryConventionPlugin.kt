@@ -1,42 +1,10 @@
-import io.gitlab.arturbosch.detekt.extensions.DetektExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
-import org.gradle.api.tasks.testing.Test
-import org.gradle.kotlin.dsl.configure
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
-import java.io.File
 
 /**
  * Module Kotlin Multiplatform sans Android (logique métier) : code dans `commonMain`, tests dans `commonTest`
  * avec kotlin.test. Cible JVM pour l'instant : Android la consomme directement ; iOS s'ajoutera ici.
  */
 class KmpLibraryConventionPlugin : Plugin<Project> {
-    override fun apply(target: Project) = with(target) {
-        pluginManager.apply("org.jetbrains.kotlin.multiplatform")
-        extensions.configure<KotlinMultiplatformExtension> {
-            jvm {
-                compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
-            }
-            // Contrôle sans Mac : `-Pmolkky.checkCommon` ajoute une cible Kotlin/Native (Linux) qui refuse, comme
-            // le fera iOS, toute API Java restée dans `commonMain`. Jamais livrée.
-            if (providers.gradleProperty("molkky.checkCommon").isPresent) linuxX64()
-            sourceSets.getByName("commonTest").dependencies {
-                implementation(libs.library("kotlin-test"))
-            }
-            // kotlin.test s'exécute sur JUnit Platform, aligné sur la version JUnit du projet (et non la sienne).
-            sourceSets.getByName("jvmTest").dependencies {
-                implementation(project.dependencies.platform(libs.library("junit-bom")))
-                runtimeOnly(libs.library("junit-platform-launcher"))
-            }
-        }
-        tasks.withType(Test::class.java).configureEach {
-            useJUnitPlatform()
-        }
-        configureQuality()
-        // detekt 1.23 ne connaît pas les source sets KMP : il analyse tous les dossiers Kotlin du module.
-        extensions.configure<DetektExtension> {
-            source.setFrom(file("src").listFiles().orEmpty().map { File(it, "kotlin") }.filter(File::isDirectory))
-        }
-    }
+    override fun apply(target: Project) = target.configureKmp()
 }

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -76,7 +77,10 @@ class HistoryTest {
     fun setUp() {
         val context: Context = ApplicationProvider.getApplicationContext()
         database =
-            Room.inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java).allowMainThreadQueries().build()
+            Room
+                .inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java)
+                .setDriver(AndroidSQLiteDriver())
+                .build()
         games =
             RoomGameRepository(database.gameDao(), { clock.addAndGet(3_600_000) }, { "id-${ids.incrementAndGet()}" })
     }

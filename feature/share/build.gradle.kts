@@ -16,6 +16,7 @@ dependencies {
     implementation(libs.media3.transformer)
     implementation(libs.media3.effect)
     implementation(libs.media3.common)
+    testImplementation(libs.androidx.sqlite.framework)
     testImplementation(projects.core.database)
 
     // Encodage vidéo : vrai encodeur matériel, testé sur émulateur ou téléphone.

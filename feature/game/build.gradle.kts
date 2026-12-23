@@ -8,5 +8,6 @@ android {
 }
 
 dependencies {
+    testImplementation(libs.androidx.sqlite.framework)
     testImplementation(projects.core.database)
 }

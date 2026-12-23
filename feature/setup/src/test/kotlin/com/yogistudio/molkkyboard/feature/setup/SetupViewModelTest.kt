@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Looper
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.yogistudio.molkkyboard.core.data.KnownTeam
 import com.yogistudio.molkkyboard.core.data.PlayerProfile
@@ -62,7 +63,10 @@ class SetupViewModelTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         val context: Context = ApplicationProvider.getApplicationContext()
         database =
-            Room.inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java).allowMainThreadQueries().build()
+            Room
+                .inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java)
+                .setDriver(AndroidSQLiteDriver())
+                .build()
         games = RoomGameRepository(database.gameDao(), { 1L }, { "id-${ids.incrementAndGet()}" })
         players = FakePlayers()
         vm = SetupViewModel(games, settings, players, FakePhotos) { "p-${ids.incrementAndGet()}" }

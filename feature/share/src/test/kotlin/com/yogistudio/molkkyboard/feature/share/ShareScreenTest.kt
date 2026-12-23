@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -68,7 +69,10 @@ class ShareScreenTest {
             Dispatchers.setMain(UnconfinedTestDispatcher())
             val context: Context = ApplicationProvider.getApplicationContext()
             database =
-                Room.inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java).allowMainThreadQueries().build()
+                Room
+                    .inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java)
+                    .setDriver(AndroidSQLiteDriver())
+                    .build()
             val games = RoomGameRepository(database.gameDao(), { 1L }, { "id-${ids.incrementAndGet()}" })
             val alice = PlayerId("alice")
             val bruno = PlayerId("bruno")

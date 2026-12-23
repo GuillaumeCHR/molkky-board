@@ -1,32 +1,40 @@
 plugins {
-    alias(libs.plugins.molkkyboard.android.library)
+    alias(libs.plugins.molkkyboard.kmp.android.library)
     alias(libs.plugins.molkkyboard.metro)
     alias(libs.plugins.room)
     alias(libs.plugins.ksp)
 }
 
-android {
-    namespace = "com.yogistudio.molkkyboard.core.database"
-    // Les schémas exportés servent aux tests de migration.
+kotlin {
+    android {
+        namespace = "com.yogistudio.molkkyboard.core.database"
+    }
     sourceSets {
-        getByName("test") { assets.directories.add("$projectDir/schemas") }
+        commonMain.dependencies {
+            api(libs.androidx.room.runtime)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.sqlite.framework)
+        }
+        // Les tests tournent sur la JVM avec le SQLite embarqué (jamais livré dans l'app).
+        jvmTest.dependencies {
+            implementation(libs.androidx.room.testing)
+            implementation(libs.androidx.sqlite.bundled)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
     }
 }
 
 room {
-    // Schémas exportés et versionnés : base des migrations après la première publication.
+    // Schémas exportés et versionnés : base des migrations et des tests de migration.
     schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
-    api(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
-
-    testImplementation(libs.junit4)
-    testImplementation(libs.robolectric)
-    testImplementation(libs.androidx.room.testing)
-    testImplementation(libs.androidx.test.core)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
+    // Room génère, pour chaque plateforme, le code de la base et sa fabrique (MolkkyBoardDatabaseConstructor).
+    add("kspAndroid", libs.androidx.room.compiler)
+    add("kspJvm", libs.androidx.room.compiler)
+    if (providers.gradleProperty("molkky.checkCommon").isPresent) add("kspLinuxX64", libs.androidx.room.compiler)
 }

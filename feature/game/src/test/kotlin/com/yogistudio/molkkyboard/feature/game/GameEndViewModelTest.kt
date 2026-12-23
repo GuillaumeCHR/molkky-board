@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.yogistudio.molkkyboard.core.data.CommandGateway
@@ -75,7 +76,10 @@ class GameEndViewModelTest {
             Dispatchers.setMain(UnconfinedTestDispatcher())
             val context: Context = ApplicationProvider.getApplicationContext()
             database =
-                Room.inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java).allowMainThreadQueries().build()
+                Room
+                    .inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java)
+                    .setDriver(AndroidSQLiteDriver())
+                    .build()
             games =
                 RoomGameRepository(database.gameDao(), { clock.incrementAndGet() }, { "id-${ids.incrementAndGet()}" })
             gameId =

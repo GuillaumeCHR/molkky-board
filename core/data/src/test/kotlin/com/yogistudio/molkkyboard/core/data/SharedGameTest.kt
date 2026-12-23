@@ -2,6 +2,7 @@ package com.yogistudio.molkkyboard.core.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.model.GameConfig
@@ -53,7 +54,7 @@ class SharedGameTest {
         val db =
             Room
                 .inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java)
-                .allowMainThreadQueries()
+                .setDriver(AndroidSQLiteDriver())
                 .build()
                 .also(databases::add)
         return RoomGameRepository(db.gameDao(), { clock.incrementAndGet().toLong() }) { "id-${ids.incrementAndGet()}" }

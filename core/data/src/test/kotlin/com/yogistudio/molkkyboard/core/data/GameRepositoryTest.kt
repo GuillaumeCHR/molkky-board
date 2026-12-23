@@ -2,6 +2,7 @@ package com.yogistudio.molkkyboard.core.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
@@ -73,7 +74,7 @@ class GameRepositoryTest {
             } else {
                 Room.databaseBuilder(context, MolkkyBoardDatabase::class.java, name)
             }
-        ).allowMainThreadQueries()
+        ).setDriver(AndroidSQLiteDriver())
             .build()
 
     private fun repositoryOn(db: MolkkyBoardDatabase) =

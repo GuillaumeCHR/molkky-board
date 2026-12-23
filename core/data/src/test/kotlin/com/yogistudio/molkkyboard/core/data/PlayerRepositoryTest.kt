@@ -2,6 +2,7 @@ package com.yogistudio.molkkyboard.core.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import kotlinx.coroutines.flow.first
@@ -23,7 +24,10 @@ class PlayerRepositoryTest {
     fun setUp() {
         val context: Context = ApplicationProvider.getApplicationContext()
         database =
-            Room.inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java).allowMainThreadQueries().build()
+            Room
+                .inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java)
+                .setDriver(AndroidSQLiteDriver())
+                .build()
         repository = RoomPlayerRepository(database.playerDao()) { 1L }
     }
 

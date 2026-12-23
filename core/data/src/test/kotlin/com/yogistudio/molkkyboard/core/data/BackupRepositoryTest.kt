@@ -2,6 +2,7 @@ package com.yogistudio.molkkyboard.core.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.test.core.app.ApplicationProvider
 import com.yogistudio.molkkyboard.core.database.MolkkyBoardDatabase
 import com.yogistudio.molkkyboard.core.model.GameConfig
@@ -64,7 +65,7 @@ class BackupRepositoryTest {
         val db =
             Room
                 .inMemoryDatabaseBuilder(context, MolkkyBoardDatabase::class.java)
-                .allowMainThreadQueries()
+                .setDriver(AndroidSQLiteDriver())
                 .build()
                 .also(databases::add)
         val time = TimeSource { clock.incrementAndGet().toLong() }
