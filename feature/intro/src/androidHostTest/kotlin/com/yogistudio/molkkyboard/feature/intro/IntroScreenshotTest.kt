@@ -35,7 +35,7 @@ class IntroScreenshotTest {
                 )
             }
         }
-        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/$name.png")
     }
 
     @Test

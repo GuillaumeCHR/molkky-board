@@ -26,7 +26,6 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -39,6 +38,10 @@ import com.yogistudio.molkkyboard.core.designsystem.sound.rememberSoundEffects
 import com.yogistudio.molkkyboard.core.designsystem.theme.BricolageGrotesque
 import com.yogistudio.molkkyboard.core.designsystem.theme.Inter
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.feature.intro.resources.Res
+import com.yogistudio.molkkyboard.feature.intro.resources.intro_presents
+import com.yogistudio.molkkyboard.feature.intro.resources.intro_skip_hint
+import org.jetbrains.compose.resources.stringResource
 
 /** État du chargement de démarrage, mené en parallèle de l'animation (jamais dépendant d'elle). */
 enum class IntroLoadState {
@@ -92,7 +95,7 @@ fun IntroScreen(
         ) { effects?.play(Sound.IMPACT) }
     }
     val waiting by remember { derivedStateOf { !currentLoad.done && elapsed.longValue >= hold } }
-    val skipLabel = stringResource(R.string.intro_skip_hint)
+    val skipLabel = stringResource(Res.string.intro_skip_hint)
 
     Box(
         modifier =
@@ -207,7 +210,7 @@ private fun StrikeScene(elapsed: MutableLongState) {
         }
     val ink = scheme.onBackground
     val measurer = rememberTextMeasurer()
-    val presents = stringResource(R.string.intro_presents)
+    val presents = stringResource(Res.string.intro_presents)
     val inter = Inter
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
