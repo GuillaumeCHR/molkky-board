@@ -18,6 +18,9 @@ class KmpAndroidLibraryConventionPlugin : Plugin<Project> {
 internal fun Project.configureKmpAndroid(native: Boolean) {
     configureKmp(native)
     pluginManager.apply("com.android.kotlin.multiplatform.library")
+    // Android Lint sur le code de la bibliothèque (commun et androidMain) : sans ce plugin, seul le code des tests
+    // est analysé. La CI lance `lintAndroidMain` en plus de `lintDebug`.
+    pluginManager.apply("com.android.lint")
     androidTarget {
         compileSdk {
             version =

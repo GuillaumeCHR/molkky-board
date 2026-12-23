@@ -59,7 +59,7 @@ Prérequis : JDK 21 et le SDK Android avec la plateforme `android-37` (`$ANDROID
 ./gradlew :app:assembleDebug        # APK : app/build/outputs/apk/debug/app-debug.apk
 ./gradlew test                      # tests unitaires, captures Roborazzi et contrôles d'accessibilité
 ./gradlew :core:scoring:koverVerify :core:sync:koverVerify   # couverture du moteur et de la validation
-./gradlew ktlintCheck detekt lintDebug                        # style et analyse statique
+./gradlew ktlintCheck detekt lintDebug lintAndroidMain        # style et analyse statique
 ```
 
 Sur l'émulateur :
@@ -79,7 +79,9 @@ Version release signée (AAB pour le Play Store) : voir [`docs/RELEASE.md`](docs
 
 ## Architecture
 
-Kotlin, Jetpack Compose et Material 3, une seule activité, Metro (injection de dépendances), Room. L'état d'une partie n'est jamais stocké :
+Kotlin Multiplatform et Compose Multiplatform (Material 3), une seule activité, Metro (injection de dépendances),
+Room. Seule l'app Android est construite aujourd'hui ; le code commun est prêt pour une future version iOS (voir
+« État actuel » dans l'[architecture](docs/ARCHITECTURE.md)). L'état d'une partie n'est jamais stocké :
 il est recalculé à partir d'un **journal d'événements** par une fonction pure, ce qui rend possibles l'annulation,
 la correction de n'importe quel lancer et la synchronisation entre téléphones (le téléphone de l'organisateur
 valide et ordonne le journal).
@@ -87,7 +89,8 @@ valide et ordonne le journal).
 | Module | Rôle |
 |---|---|
 | `build-logic/` | plugins de convention Gradle (Android, Compose, Metro, Kotlin Multiplatform, lint) |
-| `app` | activité unique, navigation, injection, À propos |
+| `app` | app Android : activité unique, injection, notification, raccourcis, plantages, écrans propres à Android |
+| `composeApp` | interface commune : navigation, accueil, réglages, À propos, aide (Compose Multiplatform) |
 | `core:model` | types partagés (Kotlin pur) |
 | `core:scoring` | moteur de score : rejeu du journal, match, Mölkkout (Kotlin pur, 100 % des lignes couvertes) |
 | `core:stats` | statistiques, Hall of Fame, records et moments forts, recalculés depuis les journaux (Kotlin pur) |
@@ -97,7 +100,7 @@ valide et ordonne le journal).
 | `core:database` | Room : parties, manches, journal d'événements, profils, équipes |
 | `core:datastore` | réglages (DataStore) |
 | `core:data` | dépôts (Room comme source de vérité), sauvegarde et restauration |
-| `feature:*` | `intro`, `setup`, `game`, `history`, `stats`, `share`, `nearby` (inviter, rejoindre) |
+| `feature:*` | `intro`, `setup`, `game`, `history`, `stats`, `share` (multiplateformes) ; `nearby` (inviter, rejoindre, Android) |
 
 Documentation : [règles](docs/RULES.md) · [moteur de score](docs/SCORING_SPEC.md) ·
 [statistiques](docs/STATS_SPEC.md) · [architecture et jalons](docs/ARCHITECTURE.md) ·

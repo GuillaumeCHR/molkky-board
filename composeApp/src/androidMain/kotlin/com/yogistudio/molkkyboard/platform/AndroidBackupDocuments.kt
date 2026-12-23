@@ -1,7 +1,7 @@
 package com.yogistudio.molkkyboard.platform
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import com.yogistudio.molkkyboard.core.data.BackupRepository
 import com.yogistudio.molkkyboard.core.data.RestoreError
 import com.yogistudio.molkkyboard.core.data.RestoreException
@@ -25,7 +25,7 @@ class AndroidBackupDocuments(
     override suspend fun exportTo(uri: String) {
         try {
             withContext(Dispatchers.IO) {
-                context.contentResolver.openOutputStream(Uri.parse(uri), "wt")?.use { backup.export(it) }
+                context.contentResolver.openOutputStream(uri.toUri(), "wt")?.use { backup.export(it) }
                     ?: throw IOException("flux indisponible")
             }
         } catch (e: IOException) {
@@ -38,7 +38,7 @@ class AndroidBackupDocuments(
     override suspend fun restoreFrom(uri: String): RestoreReport =
         try {
             withContext(Dispatchers.IO) {
-                context.contentResolver.openInputStream(Uri.parse(uri))?.use { backup.restore(it) }
+                context.contentResolver.openInputStream(uri.toUri())?.use { backup.restore(it) }
                     ?: throw RestoreException(RestoreError.UNREADABLE)
             }
         } catch (_: IOException) {

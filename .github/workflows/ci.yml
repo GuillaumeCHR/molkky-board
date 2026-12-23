@@ -29,14 +29,15 @@ jobs:
           # Vérifie que gradle-wrapper.jar n'a pas été altéré.
           validate-wrappers: true
 
+      # lintDebug : modules Android classiques ; lintAndroidMain : modules Kotlin Multiplatform (code commun et androidMain).
       - name: Lint
-        run: ./gradlew ktlintCheck detekt lintDebug
+        run: ./gradlew ktlintCheck detekt lintDebug lintAndroidMain
 
       - name: Tests unitaires et couverture du moteur
         run: ./gradlew test :core:scoring:koverVerify :core:sync:koverVerify :app:checkDebugPermissions :app:checkReleasePermissions
 
       - name: APK debug
-        run: ./gradlew :app:assembleDebug
+        run: ./gradlew :app:assembleDebug :feature:share:assembleAndroidDeviceTest
 
       # « Traceurs : 0 » (générique, encart Vie privée) : signatures de code d'Exodus Privacy sur l'APK non minifié.
       - name: Aucun traceur (signatures Exodus Privacy)

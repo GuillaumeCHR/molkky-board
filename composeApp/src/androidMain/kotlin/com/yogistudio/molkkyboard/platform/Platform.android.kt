@@ -2,7 +2,6 @@ package com.yogistudio.molkkyboard.platform
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -10,6 +9,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
@@ -23,7 +23,7 @@ internal actual fun rememberEmailComposer(): (subject: String, body: String) -> 
     return remember(context) {
         { subject, body ->
             val intent =
-                Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:"))
+                Intent(Intent.ACTION_SENDTO, "mailto:".toUri())
                     .putExtra(Intent.EXTRA_EMAIL, arrayOf(SUPPORT_EMAIL))
                     .putExtra(Intent.EXTRA_SUBJECT, subject)
                     .putExtra(Intent.EXTRA_TEXT, body)

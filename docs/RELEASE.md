@@ -53,7 +53,7 @@ Committe le changement de version, puis pose un tag : `git tag -a v1.0.0 -m "Mol
 ## 4. Construire
 
 ```bash
-./gradlew detekt ktlintCheck lintDebug test :app:checkReleasePermissions :app:assembleDebug
+./gradlew detekt ktlintCheck lintDebug lintAndroidMain test :app:checkReleasePermissions :app:assembleDebug
 python3 -I tools/trackers/check_trackers.py app/build/outputs/apk/debug/app-debug.apk
 ./gradlew :app:bundleRelease
 ```
@@ -88,8 +88,9 @@ nouvelle ou mise à jour (y compris par Dependabot) fait échouer le build tant 
 avoir vérifié la mise à jour, régénérer les empreintes en lançant les tâches de la CI :
 
 ```bash
-./gradlew --write-verification-metadata sha256 \
-  ktlintCheck detekt lintDebug test :app:assembleDebug :app:bundleRelease :app:cyclonedxDirectBom
+./gradlew --write-verification-metadata sha256 --no-configuration-cache \
+  ktlintCheck detekt lintDebug lintAndroidMain test :app:assembleDebug :app:bundleRelease :app:assembleRelease \
+  :app:cyclonedxDirectBom :core:designsystem:verifyRoborazzi :feature:share:assembleAndroidDeviceTest
 ```
 
 puis relire le diff du fichier (seules les bibliothèques attendues doivent apparaître) avant de le committer.

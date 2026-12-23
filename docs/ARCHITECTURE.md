@@ -1,7 +1,8 @@
 # Architecture — Molkky Board
 
 > Validée le 2026-10-25 (Phase 2). Règles : [`RULES.md`](RULES.md) · moteur : [`SCORING_SPEC.md`](SCORING_SPEC.md).
-> Décisions résumées dans `CLAUDE.md` § Décisions.
+> Décisions résumées dans `CLAUDE.md` § Décisions. **Code actuel (Kotlin Multiplatform, 2026-12-23) : voir
+> « État actuel » ci-dessous.**
 > **Révision du 2026-10-28 (spec « Partie à côté », phase 3 bis) : en attente de validation.** Nouveautés : § 6 bis
 > (`core:sync`), § 7 (QR code), § 9 (jalons), points ouverts. Modèle de menaces : [`security/THREAT_MODEL.md`](security/THREAT_MODEL.md).
 
@@ -27,6 +28,51 @@ flowchart TB
   data --> net[core:network<br/>Phase 4, à trancher]
   net -. HTTPS / WSS .-> sb[(Serveur distant<br/>Phase 4)]
 ```
+
+## État actuel : Kotlin Multiplatform (migration du 2026-12-23)
+
+> Cette section décrit le code tel qu'il est. Les sections suivantes gardent la conception de la phase 2, à lire en
+> tenant compte des écarts signalés (Metro au lieu de Hilt, modules réellement créés).
+
+**Objectif** : préparer une version iOS sans rien changer à l'app Android publiée (identifiant, versions, signature,
+nom). L'étape 1 est faite : le code est structuré en Kotlin Multiplatform et en Compose Multiplatform, **sans cible
+iOS** ; chaque module multiplateforme a une cible Android et une cible JVM de contrôle (jamais livrée), qui vérifie à
+la compilation que le code commun ne dépend pas d'Android.
+
+**Pile** : Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.5.3 (plugin `com.android.kotlin.multiplatform.library`),
+Gradle 9.9.4, **Metro** 1.6.1 (injection vérifiée à la compilation, multiplateforme ; remplace Hilt), Room 2.8.5 et
+SQLite multiplateformes, DataStore 1.3.0, kotlinx-datetime 0.8.0, Coil 3, Vico 3, navigation et cycle de vie
+JetBrains (Jetpack Navigation 2.10.2 conservée sur Android). Versions dans `gradle/libs.versions.toml`.
+
+| Module | Type | Ce qui reste propre à Android (`androidMain`) |
+|---|---|---|
+| `core:model`, `core:scoring`, `core:stats`, `core:sync` | KMP pur | rien (quelques `expect` en JVM : Unicode, aléa, horloge) |
+| `core:designsystem` | KMP + Compose | réduction des animations, anti-tapjacking, dates et nombres localisés, sons, polices en `Typeface` pour la vidéo |
+| `core:database`, `core:datastore`, `core:data` | KMP + Android | construction de la base et du DataStore (chemins de fichiers), SHA-256, fichiers de l'app |
+| `feature:intro`, `history`, `stats` | KMP + Compose | rien |
+| `feature:setup` | KMP + Compose | photo du joueur (appareil photo, galerie, FileProvider) |
+| `feature:game` | KMP + Compose | synthèse vocale, écran maintenu allumé |
+| `feature:share` | KMP + Compose | rendu et encodage de la vidéo et du GIF, photo du moment, feuille de partage |
+| `composeApp` | KMP + Compose | e-mail prérempli, langue de l'app (AppCompat), sélecteurs de documents, sauvegarde par `content://` |
+| `core:nearby`, `feature:nearby` | Android | tout : point d'accès local, TLS, service de premier plan, CameraX |
+| `app` | application Android | activité, application, graphe Metro, plantages, notification, raccourcis, licences |
+
+- **`composeApp`** porte la navigation (routes typées), l'accueil, les réglages, À propos, les crédits, l'aide et la
+  fenêtre de plantage. Ce qui n'existe que sur Android lui est fourni par `:app` au travers de l'interface
+  **`PlatformUi`** (partie à côté, partage, licences, permission des notifications) et de `BuildInfo` (version,
+  build, option « retours ») ; une app iOS fournira sa propre implémentation, éventuellement vide.
+- **Textes** : en `composeResources` dans chaque module (`values` en anglais, `values-fr` en français). Seuls les
+  textes lus par le système Android (nom de l'app, raccourcis, notification, partie à côté) restent en `res/`.
+  Règles : paramètres numérotés (`%1$d`, `%1$s`) seulement, pas de `%%` ni de guillemets englobants ; hors
+  composable, `getString(environment, …)` avec `rememberResourceEnvironment()` pour suivre la langue de l'app.
+- **`expect`/`actual`** : minimaux, une implémentation Android et une implémentation JVM de contrôle. À écrire pour
+  iOS : catégories Unicode et suppression des accents, aléa cryptographique, horloge, SHA-256, réduction des
+  animations, anti-tapjacking, sons, formats de date et de nombre, photo du joueur, synthèse vocale, écran
+  maintenu allumé, e-mail, langue, sélecteurs de documents, constructeur Room.
+- **Tests** : `commonTest` pour le code pur (moteur, statistiques, protocole) ; `androidHostTest` (Robolectric,
+  captures Roborazzi) pour les écrans ; `androidDeviceTest` pour l'encodage vidéo.
+- **Qualité** : ktlint et detekt partout ; Android Lint par `lintDebug` (modules Android) et `lintAndroidMain`
+  (modules KMP, plugin `com.android.lint`).
 
 ## Flux d'un lancer en partie partagée
 
@@ -62,13 +108,17 @@ Vérifié le 2026-10-25 : OpenJDK 21, Android SDK (`android-37.0`, build-tools 3
 
 ## 1. Socle — base suggérée conservée
 - Kotlin + Compose + Material 3, une seule Activity, Navigation Compose à routes typées, MVVM/UDF
-  (le ViewModel expose un `StateFlow<UiState>` et reçoit des `Action`s). Hilt, KSP.
+  (le ViewModel expose un `StateFlow<UiState>` et reçoit des `Action`s). KSP. *Depuis le 2026-12-23 : Metro au lieu
+  de Hilt, Compose Multiplatform, voir « État actuel ».*
 - minSdk 26 ; targetSdk et compileSdk = dernière API stable, vérifiée au J0.
 - **Challenge** : j'ajoute **WorkManager** (+ hilt-work) au catalogue, absent de la stack. Il
   garantit l'envoi des lancers saisis hors ligne même si l'app est tuée. Tout le reste de la stack
   demandée est repris tel quel.
 
 ## 2. Modules
+> Plan de la phase 2. Modules réellement créés : voir le tableau de « État actuel » (`core:ui`, `core:sync-lan`,
+> `core:sync-android`, `core:network`, `core:share` et `core:testing` n'existent pas ; la partie à côté est dans
+> `core:nearby`, le partage dans `feature:share`, la navigation et les écrans de l'app dans `composeApp`).
 ```
 build-logic/            convention plugins (android-library, compose, hilt, jvm-library, feature, test)
 app/                    Activity, NavHost, injection globale
