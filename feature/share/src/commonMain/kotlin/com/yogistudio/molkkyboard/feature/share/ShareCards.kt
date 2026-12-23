@@ -1,6 +1,5 @@
 package com.yogistudio.molkkyboard.feature.share
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,9 +31,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,11 +44,37 @@ import androidx.compose.ui.unit.sp
 import com.yogistudio.molkkyboard.core.designsystem.component.AvatarGlyph
 import com.yogistudio.molkkyboard.core.designsystem.component.ImpactBurst
 import com.yogistudio.molkkyboard.core.designsystem.component.MolkkyBoardLogotype
+import com.yogistudio.molkkyboard.core.designsystem.format.DateStyle
+import com.yogistudio.molkkyboard.core.designsystem.format.formatDate
 import com.yogistudio.molkkyboard.core.designsystem.theme.BricolageGrotesque
 import com.yogistudio.molkkyboard.core.designsystem.theme.Inter
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import com.yogistudio.molkkyboard.core.designsystem.theme.TeamPalette
 import com.yogistudio.molkkyboard.core.stats.Moment
+import com.yogistudio.molkkyboard.feature.share.resources.Res
+import com.yogistudio.molkkyboard.feature.share.resources.card_hashtag
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_comeback
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_eliminated
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_perfect
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_record
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_reset
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_strike
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_twelve
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_victory
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_victory_other
+import com.yogistudio.molkkyboard.feature.share.resources.card_scan
+import com.yogistudio.molkkyboard.feature.share.resources.moment_comeback
+import com.yogistudio.molkkyboard.feature.share.resources.moment_eliminated
+import com.yogistudio.molkkyboard.feature.share.resources.moment_perfect
+import com.yogistudio.molkkyboard.feature.share.resources.moment_record
+import com.yogistudio.molkkyboard.feature.share.resources.moment_reset
+import com.yogistudio.molkkyboard.feature.share.resources.moment_strike
+import com.yogistudio.molkkyboard.feature.share.resources.moment_twelve
+import com.yogistudio.molkkyboard.feature.share.resources.moment_victory
+import com.yogistudio.molkkyboard.feature.share.resources.photo_stat_round
+import com.yogistudio.molkkyboard.feature.share.resources.photo_stat_score
+import com.yogistudio.molkkyboard.feature.share.resources.photo_stat_throws
+import org.jetbrains.compose.resources.stringResource
 
 // Couleurs fixes des vignettes (identité « Nordic Bold », en clair quel que soit le thème du téléphone).
 private val Birch = Color(0xFFF4EBDD)
@@ -107,13 +130,13 @@ private fun teamColor(index: Int): Color = TeamPalette.colors(dark = false).let 
 private fun momentTitle(moment: Moment): String =
     stringResource(
         when (moment) {
-            is Moment.Victory -> R.string.moment_victory
-            is Moment.Perfect -> R.string.moment_perfect
-            is Moment.Record -> R.string.moment_record
-            is Moment.Comeback -> R.string.moment_comeback
-            is Moment.Twelve -> if (moment.strike) R.string.moment_strike else R.string.moment_twelve
-            is Moment.ResetFrom49 -> R.string.moment_reset
-            is Moment.Eliminated -> R.string.moment_eliminated
+            is Moment.Victory -> Res.string.moment_victory
+            is Moment.Perfect -> Res.string.moment_perfect
+            is Moment.Record -> Res.string.moment_record
+            is Moment.Comeback -> Res.string.moment_comeback
+            is Moment.Twelve -> if (moment.strike) Res.string.moment_strike else Res.string.moment_twelve
+            is Moment.ResetFrom49 -> Res.string.moment_reset
+            is Moment.Eliminated -> Res.string.moment_eliminated
         },
     )
 
@@ -123,34 +146,34 @@ internal fun keyFigure(content: ShareContent): String =
     when (val moment = content.moment) {
         is Moment.Victory -> {
             if (content.reachedTarget) {
-                stringResource(R.string.card_key_victory, content.target, content.throws, content.round)
+                stringResource(Res.string.card_key_victory, content.target, content.throws, content.round)
             } else {
-                stringResource(R.string.card_key_victory_other, content.throws, content.round)
+                stringResource(Res.string.card_key_victory_other, content.throws, content.round)
             }
         }
 
         is Moment.Perfect -> {
-            stringResource(R.string.card_key_perfect)
+            stringResource(Res.string.card_key_perfect)
         }
 
         is Moment.Record -> {
-            stringResource(R.string.card_key_record, moment.throws)
+            stringResource(Res.string.card_key_record, moment.throws)
         }
 
         is Moment.Comeback -> {
-            stringResource(R.string.card_key_comeback, moment.deficit)
+            stringResource(Res.string.card_key_comeback, moment.deficit)
         }
 
         is Moment.Twelve -> {
-            stringResource(if (moment.strike) R.string.card_key_strike else R.string.card_key_twelve)
+            stringResource(if (moment.strike) Res.string.card_key_strike else Res.string.card_key_twelve)
         }
 
         is Moment.ResetFrom49 -> {
-            stringResource(R.string.card_key_reset)
+            stringResource(Res.string.card_key_reset)
         }
 
         is Moment.Eliminated -> {
-            stringResource(R.string.card_key_eliminated)
+            stringResource(Res.string.card_key_eliminated)
         }
     }
 
@@ -160,13 +183,7 @@ internal fun keyFigure(content: ShareContent): String =
  */
 @Composable
 private fun PhotoCard(content: ShareContent) {
-    val context = LocalContext.current
-    val date =
-        DateUtils.formatDateTime(
-            context,
-            content.playedAt,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR,
-        )
+    val date = formatDate(content.playedAt, DateStyle.WITH_YEAR)
     Box(Modifier.fillMaxSize().background(Forest)) {
         content.photo?.let {
             Image(
@@ -197,9 +214,9 @@ private fun PhotoCard(content: ShareContent) {
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                content.hero?.let { PhotoStat(stringResource(R.string.photo_stat_score), it.score) }
-                if (content.throws > 0) PhotoStat(stringResource(R.string.photo_stat_throws), content.throws)
-                PhotoStat(stringResource(R.string.photo_stat_round), content.round)
+                content.hero?.let { PhotoStat(stringResource(Res.string.photo_stat_score), it.score) }
+                if (content.throws > 0) PhotoStat(stringResource(Res.string.photo_stat_throws), content.throws)
+                PhotoStat(stringResource(Res.string.photo_stat_round), content.round)
             }
             Text(
                 listOfNotNull(date, content.place).joinToString(" · "),
@@ -245,18 +262,12 @@ private val PhotoShadow = Shadow(Color.Black.copy(alpha = 0.6f), Offset(0f, 2f),
 /** Signature systématique et discrète : « Comptez vos parties avec », logotype, date (et lieu s'il existe). */
 @Composable
 private fun Signature(content: ShareContent, dark: Boolean, compact: Boolean, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val date =
-        DateUtils.formatDateTime(
-            context,
-            content.playedAt,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR,
-        )
+    val date = formatDate(content.playedAt, DateStyle.WITH_YEAR)
     val text = if (dark) Birch else Ink
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(listOfNotNull(date, content.place).joinToString(" · "), style = body(11.sp, text.copy(alpha = 0.8f)))
-            if (!compact) Text(stringResource(R.string.card_scan), style = body(10.sp, text.copy(alpha = 0.7f)))
+            if (!compact) Text(stringResource(Res.string.card_scan), style = body(10.sp, text.copy(alpha = 0.7f)))
             Box(
                 Modifier
                     .background(
@@ -268,7 +279,7 @@ private fun Signature(content: ShareContent, dark: Boolean, compact: Boolean, mo
             }
             if (!compact) {
                 Text(
-                    stringResource(R.string.card_hashtag),
+                    stringResource(Res.string.card_hashtag),
                     style = body(10.sp, text.copy(alpha = 0.7f), FontWeight.SemiBold),
                 )
             }
@@ -413,8 +424,8 @@ private fun HighlightCard(content: ShareContent, format: ShareFormat) {
         Spacer(Modifier.weight(1f))
         if (moment is Moment.Twelve) {
             ImpactBurst(
-                text = stringResource(R.string.moment_twelve),
-                caption = if (moment.strike) stringResource(R.string.moment_strike) else null,
+                text = stringResource(Res.string.moment_twelve),
+                caption = if (moment.strike) stringResource(Res.string.moment_strike) else null,
                 size = if (format == ShareFormat.SQUARE) 150.dp else 200.dp,
                 modifier = Modifier.rotate(-6f),
             )

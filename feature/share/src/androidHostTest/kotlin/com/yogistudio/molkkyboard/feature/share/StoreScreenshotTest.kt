@@ -54,6 +54,6 @@ class StoreScreenshotTest {
                 place = place,
             )
         compose.setContent { ShareCard(content, ShareTemplate.PODIUM, ShareFormat.STORY) }
-        compose.onRoot().captureRoboImage("src/test/screenshots/store/share_card_$lang.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/store/share_card_$lang.png")
     }
 }

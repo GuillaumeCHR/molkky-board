@@ -63,7 +63,7 @@ class ReelTest {
         val frames = listOf("1_strike" to 700L, "2_course" to 4_300L, "3_victoire" to 6_600L, "4_carton" to 8_000L)
         frames.forEach { (name, t) ->
             renderer.render(bitmap, t)
-            bitmap.captureRoboImage("src/test/screenshots/clip_$name.png")
+            bitmap.captureRoboImage("src/androidHostTest/screenshots/clip_$name.png")
         }
         assertEquals(8_800L, renderer.durationMs)
     }
@@ -136,7 +136,7 @@ class ReelTest {
             if (w == 360) {
                 listOf("1_strike" to 700L, "3_victoire" to 6_600L, "4_carton" to 8_000L).forEach { (name, t) ->
                     renderer.render(bitmap, t)
-                    bitmap.captureRoboImage("src/test/screenshots/gif_long_$name.png")
+                    bitmap.captureRoboImage("src/androidHostTest/screenshots/gif_long_$name.png")
                 }
             }
         }

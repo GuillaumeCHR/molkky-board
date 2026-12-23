@@ -27,7 +27,7 @@
 
     <!-- Subtitles and key figures -->
     <string name="card_key_victory">%1$d in %2$d throws · round %3$d</string>
-    <string name="card_key_perfect">50 in 5 throws: it can\'t be done better</string>
+    <string name="card_key_perfect">50 in 5 throws: it can't be done better</string>
     <string name="card_key_record">%1$d throws to win</string>
     <string name="card_key_comeback">%1$d points behind… and the winner</string>
     <string name="card_key_twelve">Pin 12, on its own</string>
@@ -44,11 +44,11 @@
     <string name="share_text_comeback">🔥 %1$s comes back from %2$d points down and wins! Scored with Molkky Board #molkky</string>
     <string name="share_text_twelve">🎯 12! for %1$s. Scored with Molkky Board #molkky</string>
     <string name="share_text_strike">💥 Strike: all 12 pins in one throw for %1$s! Molkky Board #molkky</string>
-    <string name="share_text_reset">😅 %1$s on 49… back to 25. That\'s Mölkky! Molkky Board #molkky</string>
+    <string name="share_text_reset">😅 %1$s on 49… back to 25. That's Mölkky! Molkky Board #molkky</string>
     <string name="share_text_eliminated">😅 Three misses for %1$s: out of the game. Scored with Molkky Board #molkky</string>
     <string name="reel_video">Create a video</string>
     <string name="reel_gif">GIF (no video)</string>
-    <string name="reel_progress">Creating… %1$d %%</string>
+    <string name="reel_progress">Creating… %1$d %</string>
     <string name="reel_cancel">Cancel</string>
     <string name="reel_failed">Creation failed. Try again, or share the image.</string>
     <string name="reel_round">Round %1$d</string>

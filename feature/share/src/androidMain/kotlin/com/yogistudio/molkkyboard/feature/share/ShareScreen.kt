@@ -48,8 +48,6 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -59,10 +57,52 @@ import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.stats.Moment
+import com.yogistudio.molkkyboard.feature.share.resources.Res
+import com.yogistudio.molkkyboard.feature.share.resources.card_hashtag
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_eliminated
+import com.yogistudio.molkkyboard.feature.share.resources.card_key_reset
+import com.yogistudio.molkkyboard.feature.share.resources.card_scan
+import com.yogistudio.molkkyboard.feature.share.resources.moment_comeback
+import com.yogistudio.molkkyboard.feature.share.resources.moment_perfect
+import com.yogistudio.molkkyboard.feature.share.resources.moment_record
+import com.yogistudio.molkkyboard.feature.share.resources.moment_strike
+import com.yogistudio.molkkyboard.feature.share.resources.moment_twelve
+import com.yogistudio.molkkyboard.feature.share.resources.moment_victory
+import com.yogistudio.molkkyboard.feature.share.resources.reel_eliminated
+import com.yogistudio.molkkyboard.feature.share.resources.reel_reset
+import com.yogistudio.molkkyboard.feature.share.resources.reel_round
+import com.yogistudio.molkkyboard.feature.share.resources.share_button
+import com.yogistudio.molkkyboard.feature.share.resources.share_chooser
+import com.yogistudio.molkkyboard.feature.share.resources.share_format_portrait
+import com.yogistudio.molkkyboard.feature.share.resources.share_format_square
+import com.yogistudio.molkkyboard.feature.share.resources.share_format_story
+import com.yogistudio.molkkyboard.feature.share.resources.share_nothing
+import com.yogistudio.molkkyboard.feature.share.resources.share_photo_camera
+import com.yogistudio.molkkyboard.feature.share.resources.share_photo_gallery
+import com.yogistudio.molkkyboard.feature.share.resources.share_photo_hint
+import com.yogistudio.molkkyboard.feature.share.resources.share_photo_remove
+import com.yogistudio.molkkyboard.feature.share.resources.share_preview_description
+import com.yogistudio.molkkyboard.feature.share.resources.share_save
+import com.yogistudio.molkkyboard.feature.share.resources.share_save_failed
+import com.yogistudio.molkkyboard.feature.share.resources.share_saved
+import com.yogistudio.molkkyboard.feature.share.resources.share_template_hint
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_comeback
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_eliminated
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_label
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_perfect
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_record
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_reset
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_strike
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_twelve
+import com.yogistudio.molkkyboard.feature.share.resources.share_text_victory
+import com.yogistudio.molkkyboard.feature.share.resources.share_title
+import com.yogistudio.molkkyboard.feature.share.resources.share_whatsapp
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Actions de l'écran de partage (l'écran reste sans état pour les captures). */
 data class ShareActions(
@@ -101,13 +141,13 @@ fun ShareContentScreen(state: ShareUiState, actions: ShareActions) {
     val snapshot = state.snapshot
     val moment = state.moment
     Column(Modifier.fillMaxSize()) {
-        MBTopBar(stringResource(R.string.share_title), actions.onBack)
+        MBTopBar(stringResource(Res.string.share_title), actions.onBack)
         if (snapshot == null || moment == null) {
-            if (!state.loading) Text(stringResource(R.string.share_nothing), Modifier.padding(MBDimens.ScreenPadding))
+            if (!state.loading) Text(stringResource(Res.string.share_nothing), Modifier.padding(MBDimens.ScreenPadding))
             return@Column
         }
         val content = snapshot.shareContent(moment, state.victory, state.avatars).copy(photo = state.photo)
-        val text = state.choices.text ?: defaultText(context, content)
+        val text = state.choices.text ?: defaultText(content)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = MBDimens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(MBDimens.SmallGap),
@@ -133,24 +173,29 @@ fun ShareContentScreen(state: ShareUiState, actions: ShareActions) {
             OutlinedTextField(
                 value = text,
                 onValueChange = actions.onText,
-                label = { Text(stringResource(R.string.share_text_label)) },
+                label = { Text(stringResource(Res.string.share_text_label)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             val title = momentLabel(moment)
             val key = keyFigure(content)
-            val resources = LocalResources.current
+            // Modèle « Tour %1$d » lu tel quel (sans paramètre) puis complété à chaque tour du clip.
+            val roundTemplate = stringResource(Res.string.reel_round)
+            val reset = stringResource(Res.string.reel_reset)
+            val eliminated = stringResource(Res.string.reel_eliminated)
+            val scan = stringResource(Res.string.card_scan)
+            val hashtag = stringResource(Res.string.card_hashtag)
             val reel =
-                remember(content, title, key, resources) {
+                remember(content, title, key, roundTemplate, reset, eliminated, scan, hashtag) {
                     snapshot.reelData(
                         content,
                         title,
                         key,
                         ReelLabels(
-                            round = { resources.getString(R.string.reel_round, it) },
-                            reset = resources.getString(R.string.reel_reset),
-                            eliminated = resources.getString(R.string.reel_eliminated),
-                            scan = resources.getString(R.string.card_scan),
-                            hashtag = resources.getString(R.string.card_hashtag),
+                            round = { roundTemplate.replace("%1\$d", it.toString()) },
+                            reset = reset,
+                            eliminated = eliminated,
+                            scan = scan,
+                            hashtag = hashtag,
                         ),
                     )
                 }
@@ -183,19 +228,19 @@ private fun PhotoButtons(hasPhoto: Boolean, actions: ShareActions) {
                 capture = MomentPhoto.captureUri(context).also(camera)
             },
             modifier = Modifier.heightIn(min = MBDimens.MinTouch),
-        ) { Text(stringResource(R.string.share_photo_camera)) }
+        ) { Text(stringResource(Res.string.share_photo_camera)) }
         OutlinedButton(
             onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
             modifier = Modifier.heightIn(min = MBDimens.MinTouch),
-        ) { Text(stringResource(R.string.share_photo_gallery)) }
+        ) { Text(stringResource(Res.string.share_photo_gallery)) }
         if (hasPhoto) {
             TextButton(onClick = actions.onRemovePhoto, modifier = Modifier.heightIn(min = MBDimens.MinTouch)) {
-                Text(stringResource(R.string.share_photo_remove))
+                Text(stringResource(Res.string.share_photo_remove))
             }
         }
     }
     Text(
-        stringResource(R.string.share_photo_hint),
+        stringResource(Res.string.share_photo_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -223,7 +268,7 @@ private fun TemplatePager(state: ShareUiState, content: ShareContent, layer: Gra
         if (pager.currentPage != selected) actions.onTemplate(templates[pager.currentPage])
     }
     val format = state.choices.format
-    val description = stringResource(R.string.share_preview_description, keyFigure(content))
+    val description = stringResource(Res.string.share_preview_description, keyFigure(content))
     HorizontalPager(
         pager,
         Modifier.fillMaxWidth().height(PREVIEW_HEIGHT.dp).semantics {
@@ -262,7 +307,7 @@ private fun TemplatePager(state: ShareUiState, content: ShareContent, layer: Gra
         }
     }
     Text(
-        stringResource(R.string.share_template_hint),
+        stringResource(Res.string.share_template_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.fillMaxWidth(),
@@ -272,7 +317,7 @@ private fun TemplatePager(state: ShareUiState, content: ShareContent, layer: Gra
 @Composable
 private fun ShareButtons(context: Context, layer: GraphicsLayer, text: String, onSaved: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val title = stringResource(R.string.share_chooser)
+    val title = stringResource(Res.string.share_chooser)
     val whatsapp = ShareFiles.isInstalled(context, ShareFiles.WHATSAPP)
 
     fun share(target: String?) {
@@ -290,7 +335,7 @@ private fun ShareButtons(context: Context, layer: GraphicsLayer, text: String, o
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BigActionButton(
-            stringResource(R.string.share_button),
+            stringResource(Res.string.share_button),
             { share(null) },
             BigActionKind.Primary,
             Modifier.fillMaxWidth(),
@@ -299,9 +344,11 @@ private fun ShareButtons(context: Context, layer: GraphicsLayer, text: String, o
             if (whatsapp) {
                 TextButton(
                     onClick = { share(ShareFiles.WHATSAPP) },
-                ) { Text(stringResource(R.string.share_whatsapp)) }
+                ) { Text(stringResource(Res.string.share_whatsapp)) }
             }
             if (ShareFiles.canSaveToGallery) {
+                val saved = stringResource(Res.string.share_saved)
+                val saveFailed = stringResource(Res.string.share_save_failed)
                 TextButton(onClick = {
                     scope.launch {
                         val bitmap = layer.toImageBitmap().asAndroidBitmap()
@@ -309,12 +356,12 @@ private fun ShareButtons(context: Context, layer: GraphicsLayer, text: String, o
                         Toast
                             .makeText(
                                 context,
-                                if (ok) R.string.share_saved else R.string.share_save_failed,
+                                if (ok) saved else saveFailed,
                                 Toast.LENGTH_SHORT,
                             ).show()
                         if (ok) onSaved()
                     }
-                }) { Text(stringResource(R.string.share_save)) }
+                }) { Text(stringResource(Res.string.share_save)) }
             }
         }
     }
@@ -326,58 +373,59 @@ private fun fileName(): String = "molkky-board-${System.currentTimeMillis()}"
 private fun momentLabel(moment: Moment): String =
     stringResource(
         when (moment) {
-            is Moment.Victory -> R.string.moment_victory
-            is Moment.Perfect -> R.string.moment_perfect
-            is Moment.Record -> R.string.moment_record
-            is Moment.Comeback -> R.string.moment_comeback
-            is Moment.Twelve -> if (moment.strike) R.string.moment_strike else R.string.moment_twelve
-            is Moment.ResetFrom49 -> R.string.card_key_reset
-            is Moment.Eliminated -> R.string.card_key_eliminated
+            is Moment.Victory -> Res.string.moment_victory
+            is Moment.Perfect -> Res.string.moment_perfect
+            is Moment.Record -> Res.string.moment_record
+            is Moment.Comeback -> Res.string.moment_comeback
+            is Moment.Twelve -> if (moment.strike) Res.string.moment_strike else Res.string.moment_twelve
+            is Moment.ResetFrom49 -> Res.string.card_key_reset
+            is Moment.Eliminated -> Res.string.card_key_eliminated
         },
     )
 
 /** Texte d'accompagnement proposé, modifiable. */
-internal fun defaultText(context: Context, content: ShareContent): String {
+@Composable
+internal fun defaultText(content: ShareContent): String {
     val name = content.hero?.name.orEmpty()
     return when (val moment = content.moment) {
         is Moment.Victory -> {
-            context.getString(R.string.share_text_victory, name, content.throws)
+            stringResource(Res.string.share_text_victory, name, content.throws)
         }
 
         is Moment.Perfect -> {
-            context.getString(R.string.share_text_perfect, name)
+            stringResource(Res.string.share_text_perfect, name)
         }
 
         is Moment.Record -> {
-            context.getString(R.string.share_text_record, name, moment.throws)
+            stringResource(Res.string.share_text_record, name, moment.throws)
         }
 
         is Moment.Comeback -> {
-            context.getString(R.string.share_text_comeback, name, moment.deficit)
+            stringResource(Res.string.share_text_comeback, name, moment.deficit)
         }
 
         is Moment.Twelve -> {
-            context.getString(
-                if (moment.strike) R.string.share_text_strike else R.string.share_text_twelve,
+            stringResource(
+                if (moment.strike) Res.string.share_text_strike else Res.string.share_text_twelve,
                 name,
             )
         }
 
         is Moment.ResetFrom49 -> {
-            context.getString(R.string.share_text_reset, name)
+            stringResource(Res.string.share_text_reset, name)
         }
 
         is Moment.Eliminated -> {
-            context.getString(R.string.share_text_eliminated, name)
+            stringResource(Res.string.share_text_eliminated, name)
         }
     }
 }
 
-private fun ShareFormat.label(): Int =
+private fun ShareFormat.label(): StringResource =
     when (this) {
-        ShareFormat.STORY -> R.string.share_format_story
-        ShareFormat.PORTRAIT -> R.string.share_format_portrait
-        ShareFormat.SQUARE -> R.string.share_format_square
+        ShareFormat.STORY -> Res.string.share_format_story
+        ShareFormat.PORTRAIT -> Res.string.share_format_portrait
+        ShareFormat.SQUARE -> Res.string.share_format_square
     }
 
 private const val PREVIEW_HEIGHT = 420

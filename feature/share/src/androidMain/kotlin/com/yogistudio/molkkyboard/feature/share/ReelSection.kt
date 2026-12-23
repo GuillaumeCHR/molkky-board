@@ -21,15 +21,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yogistudio.molkkyboard.core.designsystem.theme.BrandTypefaces
+import com.yogistudio.molkkyboard.feature.share.resources.Res
+import com.yogistudio.molkkyboard.feature.share.resources.reel_cancel
+import com.yogistudio.molkkyboard.feature.share.resources.reel_failed
+import com.yogistudio.molkkyboard.feature.share.resources.reel_gif
+import com.yogistudio.molkkyboard.feature.share.resources.reel_progress
+import com.yogistudio.molkkyboard.feature.share.resources.reel_video
+import com.yogistudio.molkkyboard.feature.share.resources.share_chooser
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.stringResource
 import java.io.File
 import kotlin.coroutines.coroutineContext
 
@@ -41,7 +48,7 @@ internal fun ReelSection(data: ReelData, text: String) {
     var job by remember { mutableStateOf<Job?>(null) }
     var progress by remember { mutableStateOf(0) }
     var failed by remember { mutableStateOf(false) }
-    val title = stringResource(R.string.share_chooser)
+    val title = stringResource(Res.string.share_chooser)
     DisposableEffect(Unit) { onDispose { job?.cancel() } }
 
     fun start(gif: Boolean) {
@@ -72,17 +79,17 @@ internal fun ReelSection(data: ReelData, text: String) {
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (job != null) {
-            Text(stringResource(R.string.reel_progress, progress), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(Res.string.reel_progress, progress), style = MaterialTheme.typography.bodyMedium)
             LinearProgressIndicator(progress = { progress / FULL }, modifier = Modifier.fillMaxWidth())
             TextButton(onClick = {
                 job?.cancel()
-            }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(R.string.reel_cancel)) }
+            }, modifier = Modifier.align(Alignment.End)) { Text(stringResource(Res.string.reel_cancel)) }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { start(gif = false) }) { Text(stringResource(R.string.reel_video)) }
-                TextButton(onClick = { start(gif = true) }) { Text(stringResource(R.string.reel_gif)) }
+                TextButton(onClick = { start(gif = false) }) { Text(stringResource(Res.string.reel_video)) }
+                TextButton(onClick = { start(gif = true) }) { Text(stringResource(Res.string.reel_gif)) }
             }
-            if (failed) Text(stringResource(R.string.reel_failed), color = MaterialTheme.colorScheme.error)
+            if (failed) Text(stringResource(Res.string.reel_failed), color = MaterialTheme.colorScheme.error)
         }
     }
 }

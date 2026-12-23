@@ -84,7 +84,7 @@ class ShareCardsTest {
         shots.forEach { shot ->
             current = shot
             compose.waitForIdle()
-            compose.onRoot().captureRoboImage("src/test/screenshots/${shot.name}.png")
+            compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/${shot.name}.png")
         }
     }
 

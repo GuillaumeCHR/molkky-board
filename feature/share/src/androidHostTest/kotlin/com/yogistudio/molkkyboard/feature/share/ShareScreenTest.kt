@@ -119,7 +119,7 @@ class ShareScreenTest {
         assertEquals(Moment.Perfect(TeamId("A")), state.moment)
         assertEquals(ShareTemplate.HIGHLIGHT, state.template)
         assertTrue(state.moments.any { it is Moment.Victory })
-        compose.onRoot().captureRoboImage("src/test/screenshots/ecran_partage.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/ecran_partage.png")
         compose.onRoot().assertAccessible()
     }
 }
