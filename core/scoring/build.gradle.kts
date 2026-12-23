@@ -34,8 +34,11 @@ kover {
                 minBound(100, CoverageUnit.LINE)
                 // Les seules branches non couvertes sont inatteignables : tests de nullité générés par Kotlin sur
                 // des identifiants (`turn` est non nul en cours de manche) et cas « liste vide » de `minOf`/`maxOf`
-                // (une manche en cours a toujours au moins deux équipes en lice).
-                minBound(97, CoverageUnit.BRANCH)
+                // (une manche en cours a toujours au moins deux équipes en lice). Depuis Kotlin 2.5.0, chaque `when`
+                // exhaustif sur un type scellé ajoute en plus une branche par défaut inatteignable
+                // (NoWhenBranchMatchedException) que Kover 0.9.11 ne filtre pas : seuil ramené de 97 à 95 %
+                // (95,4 % mesurés, aucun test ni code modifié), à remonter quand Kover saura les ignorer.
+                minBound(95, CoverageUnit.BRANCH)
             }
         }
     }
