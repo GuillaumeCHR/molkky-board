@@ -11,7 +11,7 @@ package com.yogistudio.molkkyboard.core.model
 internal expect fun isControlOrFormat(codePoint: Int): Boolean
 
 /** Le texte décomposé (NFD) sans ses diacritiques : « Léa » → « Lea ». */
-internal expect fun String.withoutDiacritics(): String
+expect fun String.withoutDiacritics(): String
 
 private const val ZERO_WIDTH_JOINER = 0x200D
 private const val HIGH_SURROGATE_START = 0xD800

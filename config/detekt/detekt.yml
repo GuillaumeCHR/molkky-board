@@ -38,6 +38,12 @@ style:
     # Le design system et l'intro animée sont faits de valeurs de design (tailles, proportions, couleurs,
     # timings) : on ne les nomme pas toutes. Même chose pour le dessin du mini-clip de partage, et pour
     # l'encodeur GIF dont les octets sont imposés par le format (GIF89a).
-    excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**', '**/*Test.kt', '**/designsystem/**', '**/feature/intro/**', '**/ReelRenderer.kt', '**/GifEncoder.kt']
+    excludes: ['**/test/**', '**/androidHostTest/**', '**/commonTest/**', '**/jvmTest/**', '**/*Test.kt', '**/designsystem/**', '**/feature/intro/**', '**/ReelRenderer.kt', '**/GifEncoder.kt']
     ignoreAnnotated: ['Composable', 'Preview']
     ignorePropertyDeclaration: true
+performance:
+  # Valeurs par défaut de detekt, plus les tests d'écrans Kotlin Multiplatform (androidHostTest).
+  ForEachOnRange:
+    excludes: ['**/test/**', '**/androidTest/**', '**/androidHostTest/**', '**/commonTest/**', '**/jvmTest/**']
+  SpreadOperator:
+    excludes: ['**/test/**', '**/androidTest/**', '**/androidHostTest/**', '**/commonTest/**', '**/jvmTest/**']
