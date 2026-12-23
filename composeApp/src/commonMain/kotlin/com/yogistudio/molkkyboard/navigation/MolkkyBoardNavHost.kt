@@ -1,6 +1,5 @@
 package com.yogistudio.molkkyboard.navigation
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionLayout
@@ -20,8 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -36,7 +33,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.yogistudio.molkkyboard.R
+import com.yogistudio.molkkyboard.app.resources.Res
+import com.yogistudio.molkkyboard.app.resources.nav_hall_of_fame
+import com.yogistudio.molkkyboard.app.resources.nav_history
+import com.yogistudio.molkkyboard.app.resources.nav_home
+import com.yogistudio.molkkyboard.app.resources.nav_settings
 import com.yogistudio.molkkyboard.core.designsystem.component.MolkkyBoardLogotype
 import com.yogistudio.molkkyboard.core.designsystem.component.ReadableWidth
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
@@ -48,23 +49,20 @@ import com.yogistudio.molkkyboard.feature.game.PlacementScreen
 import com.yogistudio.molkkyboard.feature.game.RulesScreen
 import com.yogistudio.molkkyboard.feature.history.HistoryScreen
 import com.yogistudio.molkkyboard.feature.intro.IntroScreen
-import com.yogistudio.molkkyboard.feature.nearby.InviteScreen
-import com.yogistudio.molkkyboard.feature.nearby.JoinScreen
 import com.yogistudio.molkkyboard.feature.setup.PlayfulRulesScreen
 import com.yogistudio.molkkyboard.feature.setup.SetupScreen
-import com.yogistudio.molkkyboard.feature.share.ShareScreen
 import com.yogistudio.molkkyboard.feature.stats.HallOfFameScreen
 import com.yogistudio.molkkyboard.feature.stats.StatsScreen
-import com.yogistudio.molkkyboard.notification.NotificationPermissionPrompt
+import com.yogistudio.molkkyboard.platform.PlatformUi
 import com.yogistudio.molkkyboard.startup.StartupState
 import com.yogistudio.molkkyboard.ui.AboutScreen
 import com.yogistudio.molkkyboard.ui.EmptyStateScreen
 import com.yogistudio.molkkyboard.ui.HelpScreen
 import com.yogistudio.molkkyboard.ui.HomeScreen
-import com.yogistudio.molkkyboard.ui.LicensesScreen
 import com.yogistudio.molkkyboard.ui.SettingsScreen
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import kotlinx.coroutines.flow.map
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.reflect.KClass
 
 /** Onglets de la barre de navigation du bas : toujours visibles au pouce, sauf pendant une partie. */
@@ -72,16 +70,17 @@ private enum class TopLevel(
     val route: Any,
     val routeClass: KClass<*>,
     val icon: ImageVector,
-    @StringRes val label: Int,
+    val label: StringResource,
 ) {
-    Home(HomeRoute, HomeRoute::class, MBIcons.Home, R.string.nav_home),
-    History(HistoryRoute, HistoryRoute::class, MBIcons.History, R.string.nav_history),
-    HallOfFame(HallOfFameRoute, HallOfFameRoute::class, MBIcons.Trophy, R.string.nav_hall_of_fame),
-    Settings(SettingsRoute, SettingsRoute::class, MBIcons.Settings, R.string.nav_settings),
+    Home(HomeRoute, HomeRoute::class, MBIcons.Home, Res.string.nav_home),
+    History(HistoryRoute, HistoryRoute::class, MBIcons.History, Res.string.nav_history),
+    HallOfFame(HallOfFameRoute, HallOfFameRoute::class, MBIcons.Trophy, Res.string.nav_hall_of_fame),
+    Settings(SettingsRoute, SettingsRoute::class, MBIcons.Settings, Res.string.nav_settings),
 }
 
 @Composable
 fun MolkkyBoardNavHost(
+    platform: PlatformUi,
     startup: StartupState,
     target: LaunchTarget? = null,
     onTargetOpened: () -> Unit = {},
@@ -163,7 +162,7 @@ fun MolkkyBoardNavHost(
                     )
                 }
                 readable<StatsRoute> { StatsScreen(onBack = navController::navigateUp) }
-                readable<ShareRoute> { ShareScreen(onBack = navController::navigateUp) }
+                readable<ShareRoute> { platform.Share(onBack = navController::navigateUp) }
                 readable<SettingsRoute> {
                     SettingsScreen(
                         onAbout = { navController.navigate(AboutRoute) },
@@ -178,20 +177,20 @@ fun MolkkyBoardNavHost(
                         onLicenses = { navController.navigate(LicensesRoute) },
                     )
                 }
-                readable<LicensesRoute> { LicensesScreen(onBack = navController::navigateUp) }
+                readable<LicensesRoute> { platform.Licenses(onBack = navController::navigateUp) }
                 readable<PlayfulRulesRoute> { PlayfulRulesScreen(onBack = navController::navigateUp) }
                 readable<RulesRoute> { RulesScreen(onBack = navController::navigateUp) }
                 readable<HelpRoute> { HelpScreen(onBack = navController::navigateUp) }
                 readable<PlacementRoute> { PlacementScreen(onBack = navController::navigateUp) }
                 readable<JoinRoute> { entry ->
-                    JoinScreen(
-                        initialLink = entry.toRoute<JoinRoute>().link,
+                    platform.Join(
+                        link = entry.toRoute<JoinRoute>().link,
                         onBack = navController::navigateUp,
                         onJoined = { id -> navController.navigate(GameRoute(id)) { popUpTo<HomeRoute>() } },
                     )
                 }
                 readable<InviteRoute> { entry ->
-                    InviteScreen(entry.toRoute<InviteRoute>().gameId, onBack = navController::navigateUp)
+                    platform.Invite(entry.toRoute<InviteRoute>().gameId, onBack = navController::navigateUp)
                 }
                 readable<SetupRoute> {
                     SetupScreen(
@@ -208,15 +207,13 @@ fun MolkkyBoardNavHost(
                 }
                 composable<GameRoute> { entry ->
                     val gameId = entry.toRoute<GameRoute>().gameId
-                    val resources = LocalContext.current.resources
-                    val sharing = metroViewModel<SharingViewModel>()
-                    val nearby by sharing.state.collectAsStateWithLifecycle()
+                    val sharing = platform.rememberGameSharing(gameId)
                     GameScreen(
                         onShare = { navController.navigate(ShareRoute(gameId)) },
                         onInvite = { navController.navigate(InviteRoute(gameId)) },
-                        onLeaveSharing = { sharing.leave() },
-                        notices = remember(sharing, resources) { sharing.notices.map { it.text(resources) } },
-                        connection = nearby.badgeFor(gameId),
+                        onLeaveSharing = sharing.leave,
+                        notices = sharing.notices,
+                        connection = sharing.connection,
                         onBack = navController::navigateUp,
                         onNewGame = { navController.navigate(SetupRoute) { popUpTo<HomeRoute>() } },
                         onHome = { navController.popBackStack<HomeRoute>(inclusive = false) },
@@ -225,7 +222,7 @@ fun MolkkyBoardNavHost(
                             navController.navigate(GameRoute(id)) { popUpTo<GameRoute> { inclusive = true } }
                         },
                     )
-                    NotificationPermissionPrompt(
+                    platform.NotificationPrompt(
                         prompted = settings?.notificationPrompted,
                         enabled = settings?.ongoingNotification == true,
                         onPrompted = onNotificationPrompted,

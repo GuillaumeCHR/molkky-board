@@ -22,6 +22,9 @@ import com.yogistudio.molkkyboard.core.nearby.JoinLink
 import com.yogistudio.molkkyboard.crash.CrashReports
 import com.yogistudio.molkkyboard.navigation.LaunchTarget
 import com.yogistudio.molkkyboard.navigation.MolkkyBoardNavHost
+import com.yogistudio.molkkyboard.platform.AndroidPlatformUi
+import com.yogistudio.molkkyboard.platform.BuildInfo
+import com.yogistudio.molkkyboard.platform.LocalBuildInfo
 import com.yogistudio.molkkyboard.startup.StartupLoader
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.Dispatchers
@@ -82,11 +85,15 @@ class MainActivity : AppCompatActivity() {
                 onDispose {}
             }
             // Les ViewModels des écrans viennent du graphe de l'app (Metro).
-            CompositionLocalProvider(LocalMetroViewModelFactory provides graph.metroViewModelFactory) {
+            CompositionLocalProvider(
+                LocalMetroViewModelFactory provides graph.metroViewModelFactory,
+                LocalBuildInfo provides BUILD_INFO,
+            ) {
                 MolkkyBoardTheme(darkTheme = dark, sunlight = sunlight) {
                     val open by target.collectAsStateWithLifecycle()
                     val crash by crashReport.collectAsStateWithLifecycle()
                     MolkkyBoardNavHost(
+                        platform = AndroidPlatformUi,
                         startup = startup,
                         target = open,
                         onTargetOpened = { target.value = null },
@@ -143,5 +150,14 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_GAME_ID = "com.yogistudio.molkkyboard.GAME_ID"
         private const val LARGE_SCREEN_DP = 600
         const val EXTRA_DEBUG_JOIN = "com.yogistudio.molkkyboard.DEBUG_JOIN"
+
+        /** Version et options de build, pour l'interface commune (À propos, crédits, retours). */
+        val BUILD_INFO =
+            BuildInfo(
+                versionName = BuildConfig.VERSION_NAME,
+                versionCode = BuildConfig.VERSION_CODE,
+                debug = BuildConfig.DEBUG,
+                feedback = BuildConfig.FEEDBACK,
+            )
     }
 }

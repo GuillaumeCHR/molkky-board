@@ -1,6 +1,5 @@
 package com.yogistudio.molkkyboard.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -39,7 +38,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -48,22 +46,80 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.yogistudio.molkkyboard.BuildConfig
-import com.yogistudio.molkkyboard.R
+import com.yogistudio.molkkyboard.app.resources.Res
+import com.yogistudio.molkkyboard.app.resources.about_credits
+import com.yogistudio.molkkyboard.app.resources.about_licenses
+import com.yogistudio.molkkyboard.app.resources.about_licenses_list
+import com.yogistudio.molkkyboard.app.resources.app_name
+import com.yogistudio.molkkyboard.app.resources.credits_art
+import com.yogistudio.molkkyboard.app.resources.credits_art_name
+import com.yogistudio.molkkyboard.app.resources.credits_art_note
+import com.yogistudio.molkkyboard.app.resources.credits_compiled
+import com.yogistudio.molkkyboard.app.resources.credits_dev
+import com.yogistudio.molkkyboard.app.resources.credits_dev_name
+import com.yogistudio.molkkyboard.app.resources.credits_dev_note
+import com.yogistudio.molkkyboard.app.resources.credits_engine
+import com.yogistudio.molkkyboard.app.resources.credits_engine_name
+import com.yogistudio.molkkyboard.app.resources.credits_engine_note
+import com.yogistudio.molkkyboard.app.resources.credits_fonts
+import com.yogistudio.molkkyboard.app.resources.credits_fonts_names
+import com.yogistudio.molkkyboard.app.resources.credits_fonts_note
+import com.yogistudio.molkkyboard.app.resources.credits_game
+import com.yogistudio.molkkyboard.app.resources.credits_game_title
+import com.yogistudio.molkkyboard.app.resources.credits_hardware
+import com.yogistudio.molkkyboard.app.resources.credits_hardware_note
+import com.yogistudio.molkkyboard.app.resources.credits_hardware_title
+import com.yogistudio.molkkyboard.app.resources.credits_outro
+import com.yogistudio.molkkyboard.app.resources.credits_pair
+import com.yogistudio.molkkyboard.app.resources.credits_pair_name
+import com.yogistudio.molkkyboard.app.resources.credits_pair_note
+import com.yogistudio.molkkyboard.app.resources.credits_physics
+import com.yogistudio.molkkyboard.app.resources.credits_physics_name
+import com.yogistudio.molkkyboard.app.resources.credits_physics_note
+import com.yogistudio.molkkyboard.app.resources.credits_post_credits
+import com.yogistudio.molkkyboard.app.resources.credits_production
+import com.yogistudio.molkkyboard.app.resources.credits_production_name
+import com.yogistudio.molkkyboard.app.resources.credits_production_note
+import com.yogistudio.molkkyboard.app.resources.credits_stat_ads
+import com.yogistudio.molkkyboard.app.resources.credits_stat_analytics
+import com.yogistudio.molkkyboard.app.resources.credits_stat_cookies
+import com.yogistudio.molkkyboard.app.resources.credits_stat_cookies_value
+import com.yogistudio.molkkyboard.app.resources.credits_stat_gradle
+import com.yogistudio.molkkyboard.app.resources.credits_stat_gradle_value
+import com.yogistudio.molkkyboard.app.resources.credits_stat_pins
+import com.yogistudio.molkkyboard.app.resources.credits_stat_sold
+import com.yogistudio.molkkyboard.app.resources.credits_stat_target
+import com.yogistudio.molkkyboard.app.resources.credits_stat_target_value
+import com.yogistudio.molkkyboard.app.resources.credits_stat_trackers
+import com.yogistudio.molkkyboard.app.resources.credits_stats_title
+import com.yogistudio.molkkyboard.app.resources.credits_terminal_description
+import com.yogistudio.molkkyboard.app.resources.credits_terminal_loading
+import com.yogistudio.molkkyboard.app.resources.credits_terminal_molkky
+import com.yogistudio.molkkyboard.app.resources.credits_terminal_none
+import com.yogistudio.molkkyboard.app.resources.credits_terminal_pins
+import com.yogistudio.molkkyboard.app.resources.credits_terminal_trackers
+import com.yogistudio.molkkyboard.app.resources.credits_thanks_pin12
+import com.yogistudio.molkkyboard.app.resources.credits_thanks_players
+import com.yogistudio.molkkyboard.app.resources.credits_thanks_title
+import com.yogistudio.molkkyboard.app.resources.credits_version
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.platform.LocalBuildInfo
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.sin
 
 /**
  * Bloc « Crédits » de l'écran À propos. Ton léger, mais chaque affirmation est vraie (comme l'encart « Vie
- * privée ») ; la version vient de `BuildConfig`. Scène post-générique : le scintillement de l'intro, une seule fois,
+ * privée ») ; la version vient de [LocalBuildInfo]. Scène post-générique : le scintillement de l'intro, une seule fois,
  * quand on arrive en bas de l'écran ([scroll]). La liste des bibliothèques reste sur son propre écran ([onLicenses]).
  */
 @Composable
 internal fun CreditsSection(scroll: ScrollState, onLicenses: () -> Unit) {
     val reduced = MolkkyBoardTheme.reducedMotion
+    val build = LocalBuildInfo.current
     val atEnd by remember { derivedStateOf { scroll.maxValue > 0 && scroll.value >= scroll.maxValue - END_SLACK } }
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -76,39 +132,43 @@ internal fun CreditsSection(scroll: ScrollState, onLicenses: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                stringResource(R.string.about_credits),
+                stringResource(Res.string.about_credits),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
             Terminal()
-            Title(stringResource(R.string.app_name))
+            Title(stringResource(Res.string.app_name))
             Text(
-                stringResource(R.string.credits_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                stringResource(Res.string.credits_version, build.versionName, build.versionCode),
                 style = MaterialTheme.typography.titleMedium,
             )
             Note(
                 stringResource(
-                    R.string.credits_compiled,
-                    if (BuildConfig.DEBUG) "assembleDebug" else "assembleRelease",
+                    Res.string.credits_compiled,
+                    if (build.debug) "assembleDebug" else "assembleRelease",
                 ),
             )
             CREDITS.forEach { Credit(it) }
-            Heading(R.string.credits_game_title)
-            Body(R.string.credits_game)
-            Heading(R.string.about_licenses)
+            Heading(Res.string.credits_game_title)
+            Body(Res.string.credits_game)
+            Heading(Res.string.about_licenses)
             OutlinedButton(onClick = onLicenses, modifier = Modifier.heightIn(min = MBDimens.MinTouch)) {
-                Text(stringResource(R.string.about_licenses_list))
+                Text(stringResource(Res.string.about_licenses_list))
             }
             Credit(
-                CreditBlock(R.string.credits_hardware_title, R.string.credits_hardware, R.string.credits_hardware_note),
+                CreditBlock(
+                    Res.string.credits_hardware_title,
+                    Res.string.credits_hardware,
+                    Res.string.credits_hardware_note,
+                ),
             )
-            Heading(R.string.credits_stats_title)
+            Heading(Res.string.credits_stats_title)
             ProductionStats()
-            Heading(R.string.credits_thanks_title)
-            listOf(R.string.credits_thanks_players, R.string.credits_thanks_pin12).forEach { Body(it) }
+            Heading(Res.string.credits_thanks_title)
+            listOf(Res.string.credits_thanks_players, Res.string.credits_thanks_pin12).forEach { Body(it) }
             Spacer(Modifier.height(16.dp))
-            Note(stringResource(R.string.credits_outro))
-            Note(stringResource(R.string.credits_post_credits))
+            Note(stringResource(Res.string.credits_outro))
+            Note(stringResource(Res.string.credits_post_credits))
             Sparkle(play = atEnd && !reduced)
         }
     }
@@ -116,20 +176,24 @@ internal fun CreditsSection(scroll: ScrollState, onLicenses: () -> Unit) {
 
 /** Un rôle du générique : intitulé, nom (en gras), note en italique. */
 private class CreditBlock(
-    @param:StringRes val role: Int,
-    @param:StringRes val name: Int,
-    @param:StringRes val note: Int?,
+    val role: StringResource,
+    val name: StringResource,
+    val note: StringResource?,
 )
 
 private val CREDITS =
     listOf(
-        CreditBlock(R.string.credits_production, R.string.credits_production_name, R.string.credits_production_note),
-        CreditBlock(R.string.credits_dev, R.string.credits_dev_name, R.string.credits_dev_note),
-        CreditBlock(R.string.credits_pair, R.string.credits_pair_name, R.string.credits_pair_note),
-        CreditBlock(R.string.credits_engine, R.string.credits_engine_name, R.string.credits_engine_note),
-        CreditBlock(R.string.credits_physics, R.string.credits_physics_name, R.string.credits_physics_note),
-        CreditBlock(R.string.credits_art, R.string.credits_art_name, R.string.credits_art_note),
-        CreditBlock(R.string.credits_fonts, R.string.credits_fonts_names, R.string.credits_fonts_note),
+        CreditBlock(
+            Res.string.credits_production,
+            Res.string.credits_production_name,
+            Res.string.credits_production_note,
+        ),
+        CreditBlock(Res.string.credits_dev, Res.string.credits_dev_name, Res.string.credits_dev_note),
+        CreditBlock(Res.string.credits_pair, Res.string.credits_pair_name, Res.string.credits_pair_note),
+        CreditBlock(Res.string.credits_engine, Res.string.credits_engine_name, Res.string.credits_engine_note),
+        CreditBlock(Res.string.credits_physics, Res.string.credits_physics_name, Res.string.credits_physics_note),
+        CreditBlock(Res.string.credits_art, Res.string.credits_art_name, Res.string.credits_art_note),
+        CreditBlock(Res.string.credits_fonts, Res.string.credits_fonts_names, Res.string.credits_fonts_note),
     )
 
 @Composable
@@ -152,7 +216,7 @@ private fun Title(text: String) {
 
 @Composable
 private fun Heading(
-    @StringRes text: Int,
+    text: StringResource,
 ) {
     Text(
         stringResource(text).uppercase(),
@@ -165,7 +229,7 @@ private fun Heading(
 
 @Composable
 private fun Body(
-    @StringRes text: Int,
+    text: StringResource,
 ) {
     Text(stringResource(text), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
 }
@@ -188,7 +252,7 @@ private fun Note(text: String) {
  */
 @Composable
 private fun Terminal() {
-    val summary = stringResource(R.string.credits_terminal_description)
+    val summary = stringResource(Res.string.credits_terminal_description)
     Surface(
         shape = MaterialTheme.shapes.large,
         // Vert forêt et texte bouleau dans les deux thèmes (le primaire du thème sombre est un vert clair).
@@ -202,10 +266,10 @@ private fun Terminal() {
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
             )
             listOf(
-                R.string.credits_terminal_pins to "[12/12] OK",
-                R.string.credits_terminal_molkky to "OK",
-                R.string.credits_terminal_trackers to stringResource(R.string.credits_terminal_none),
-                R.string.credits_terminal_loading to "OK",
+                Res.string.credits_terminal_pins to "[12/12] OK",
+                Res.string.credits_terminal_molkky to "OK",
+                Res.string.credits_terminal_trackers to stringResource(Res.string.credits_terminal_none),
+                Res.string.credits_terminal_loading to "OK",
             ).forEach { (label, value) -> TerminalLine(stringResource(label), value) }
         }
     }
@@ -230,14 +294,14 @@ private val TERMINAL_BIRCH = Color(0xFFF4EBDD)
 private fun ProductionStats() {
     val rows =
         listOf(
-            stringResource(R.string.credits_stat_ads) to "0",
-            stringResource(R.string.credits_stat_trackers) to "0",
-            stringResource(R.string.credits_stat_analytics) to "0",
-            stringResource(R.string.credits_stat_cookies) to stringResource(R.string.credits_stat_cookies_value),
-            stringResource(R.string.credits_stat_sold) to "0",
-            stringResource(R.string.credits_stat_pins) to "12",
-            stringResource(R.string.credits_stat_target) to stringResource(R.string.credits_stat_target_value),
-            stringResource(R.string.credits_stat_gradle) to stringResource(R.string.credits_stat_gradle_value),
+            stringResource(Res.string.credits_stat_ads) to "0",
+            stringResource(Res.string.credits_stat_trackers) to "0",
+            stringResource(Res.string.credits_stat_analytics) to "0",
+            stringResource(Res.string.credits_stat_cookies) to stringResource(Res.string.credits_stat_cookies_value),
+            stringResource(Res.string.credits_stat_sold) to "0",
+            stringResource(Res.string.credits_stat_pins) to "12",
+            stringResource(Res.string.credits_stat_target) to stringResource(Res.string.credits_stat_target_value),
+            stringResource(Res.string.credits_stat_gradle) to stringResource(Res.string.credits_stat_gradle_value),
         )
     Surface(
         shape = MaterialTheme.shapes.large,

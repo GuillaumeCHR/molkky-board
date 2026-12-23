@@ -81,6 +81,8 @@ dependencies {
         // désérialisation Java), relevée pour que l'analyse osv-scanner reste propre.
         implementation(libs.guava)
     }
+    // Interface commune (Compose Multiplatform) : navigation, accueil, réglages, à propos…
+    implementation(projects.composeApp)
     implementation(projects.core.scoring)
     implementation(projects.core.designsystem)
     implementation(projects.feature.intro)
@@ -100,11 +102,9 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
-    implementation(libs.androidx.navigation.compose)
     implementation(libs.metrox.viewmodel.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)
     implementation(libs.aboutlibraries.compose.m3)
 

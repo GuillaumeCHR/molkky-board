@@ -1,7 +1,5 @@
 package com.yogistudio.molkkyboard.ui
 
-import android.content.Context
-import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yogistudio.molkkyboard.core.data.BackupRepository
@@ -9,16 +7,15 @@ import com.yogistudio.molkkyboard.core.data.RestoreError
 import com.yogistudio.molkkyboard.core.data.RestoreException
 import com.yogistudio.molkkyboard.core.data.RestoreReport
 import com.yogistudio.molkkyboard.core.data.SettingsRepository
-import com.yogistudio.molkkyboard.core.data.export
-import com.yogistudio.molkkyboard.core.data.restore
 import com.yogistudio.molkkyboard.core.model.InputMode
 import com.yogistudio.molkkyboard.core.model.ThemeMode
 import com.yogistudio.molkkyboard.core.model.UserSettings
+import com.yogistudio.molkkyboard.platform.BackupDocuments
+import com.yogistudio.molkkyboard.platform.DocumentAccessException
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -26,8 +23,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.io.IOException
 
 /** Résultat de la dernière opération sur les données, affiché sous la section « Données ». */
 sealed interface DataMessage {
@@ -58,7 +53,7 @@ class SettingsViewModel
     constructor(
         private val repository: SettingsRepository,
         private val backup: BackupRepository,
-        private val context: Context,
+        private val documents: BackupDocuments,
     ) : ViewModel() {
         val settings: StateFlow<UserSettings> =
             repository.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), UserSettings())
@@ -92,37 +87,23 @@ class SettingsViewModel
 
         fun setSounds(enabled: Boolean) = launch { repository.setSounds(enabled) }
 
-        /** Écrit la sauvegarde dans le fichier choisi par l'utilisateur (sélecteur de documents Android). */
-        fun backupTo(uri: Uri) =
+        /** Écrit la sauvegarde dans le fichier choisi par l'utilisateur (sélecteur de documents de la plateforme). */
+        fun backupTo(uri: String) =
             dataOperation {
                 try {
-                    withContext(Dispatchers.IO) {
-                        context.contentResolver.openOutputStream(uri, "wt")?.use { backup.export(it) }
-                            ?: throw IOException("flux indisponible")
-                    }
+                    documents.exportTo(uri)
                     DataMessage.BackupDone
-                } catch (_: IOException) {
-                    DataMessage.BackupFailed
-                } catch (_: SecurityException) {
+                } catch (_: DocumentAccessException) {
                     DataMessage.BackupFailed
                 }
             }
 
-        fun restoreFrom(uri: Uri) =
+        fun restoreFrom(uri: String) =
             dataOperation {
                 try {
-                    val report =
-                        withContext(Dispatchers.IO) {
-                            context.contentResolver.openInputStream(uri)?.use { backup.restore(it) }
-                                ?: throw RestoreException(RestoreError.UNREADABLE)
-                        }
-                    DataMessage.Restored(report)
+                    DataMessage.Restored(documents.restoreFrom(uri))
                 } catch (e: RestoreException) {
                     DataMessage.RestoreFailed(e.error)
-                } catch (_: IOException) {
-                    DataMessage.RestoreFailed(RestoreError.UNREADABLE)
-                } catch (_: SecurityException) {
-                    DataMessage.RestoreFailed(RestoreError.UNREADABLE)
                 }
             }
 

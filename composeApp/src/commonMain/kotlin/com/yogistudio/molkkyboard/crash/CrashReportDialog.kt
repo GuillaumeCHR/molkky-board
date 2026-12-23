@@ -10,11 +10,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import com.yogistudio.molkkyboard.R
+import com.yogistudio.molkkyboard.app.resources.Res
+import com.yogistudio.molkkyboard.app.resources.crash_ignore
+import com.yogistudio.molkkyboard.app.resources.crash_send
+import com.yogistudio.molkkyboard.app.resources.crash_subject
+import com.yogistudio.molkkyboard.app.resources.crash_text
+import com.yogistudio.molkkyboard.app.resources.crash_title
+import com.yogistudio.molkkyboard.platform.rememberEmailComposer
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Après un plantage : l'app propose d'envoyer le rapport par e-mail et en montre **tout** le contenu avant. Les deux
@@ -22,14 +27,14 @@ import com.yogistudio.molkkyboard.R
  */
 @Composable
 internal fun CrashReportDialog(report: String, onHandled: () -> Unit) {
-    val context = LocalContext.current
-    val subject = stringResource(R.string.crash_subject)
+    val sendEmail = rememberEmailComposer()
+    val subject = stringResource(Res.string.crash_subject)
     AlertDialog(
         onDismissRequest = onHandled,
-        title = { Text(stringResource(R.string.crash_title)) },
+        title = { Text(stringResource(Res.string.crash_title)) },
         text = {
             Column {
-                Text(stringResource(R.string.crash_text))
+                Text(stringResource(Res.string.crash_text))
                 Text(
                     report,
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
@@ -39,10 +44,10 @@ internal fun CrashReportDialog(report: String, onHandled: () -> Unit) {
         },
         confirmButton = {
             TextButton(onClick = {
-                composeEmail(context, subject, report)
+                sendEmail(subject, report)
                 onHandled()
-            }) { Text(stringResource(R.string.crash_send)) }
+            }) { Text(stringResource(Res.string.crash_send)) }
         },
-        dismissButton = { TextButton(onClick = onHandled) { Text(stringResource(R.string.crash_ignore)) } },
+        dismissButton = { TextButton(onClick = onHandled) { Text(stringResource(Res.string.crash_ignore)) } },
     )
 }

@@ -22,11 +22,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yogistudio.molkkyboard.R
+import com.yogistudio.molkkyboard.app.resources.Res
+import com.yogistudio.molkkyboard.app.resources.home_guide_hint
+import com.yogistudio.molkkyboard.app.resources.home_guide_skip
+import com.yogistudio.molkkyboard.app.resources.home_guide_start
+import com.yogistudio.molkkyboard.app.resources.home_guide_title
+import com.yogistudio.molkkyboard.app.resources.home_help
+import com.yogistudio.molkkyboard.app.resources.home_join
+import com.yogistudio.molkkyboard.app.resources.home_new_game
+import com.yogistudio.molkkyboard.app.resources.home_no_game
+import com.yogistudio.molkkyboard.app.resources.home_no_game_hint
+import com.yogistudio.molkkyboard.app.resources.home_ongoing
+import com.yogistudio.molkkyboard.app.resources.home_ongoing_turn
+import com.yogistudio.molkkyboard.app.resources.home_placement
+import com.yogistudio.molkkyboard.app.resources.home_resume
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
 import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
 import com.yogistudio.molkkyboard.core.designsystem.component.MolkkyBoardLogotype
@@ -34,6 +46,7 @@ import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import org.jetbrains.compose.resources.stringResource
 
 /** Accueil : logotype, les deux actions principales, puis la partie en cours (aucune pour l'instant). */
 @Composable
@@ -63,13 +76,13 @@ internal fun HomeScreen(
             fontSize = HOME_LOGOTYPE_SIZE,
         )
         BigActionButton(
-            text = stringResource(R.string.home_new_game),
+            text = stringResource(Res.string.home_new_game),
             onClick = onNewGame,
             kind = BigActionKind.Primary,
             modifier = Modifier.fillMaxWidth(),
         )
         BigActionButton(
-            text = stringResource(R.string.home_join),
+            text = stringResource(Res.string.home_join),
             onClick = onJoin,
             kind = BigActionKind.Secondary,
             modifier = Modifier.fillMaxWidth(),
@@ -86,8 +99,8 @@ internal fun HomeScreen(
         }
         // Pour qui n'a jamais joué : installer les quilles, apprendre les règles et trouver de l'aide avec l'app seule.
         Row(horizontalArrangement = Arrangement.spacedBy(MBDimens.SmallGap)) {
-            HomeLink(stringResource(R.string.home_placement), MBIcons.Pins, onPlacement, Modifier.weight(1f))
-            HomeLink(stringResource(R.string.home_help), MBIcons.Book, onHelp, Modifier.weight(1f))
+            HomeLink(stringResource(Res.string.home_placement), MBIcons.Pins, onPlacement, Modifier.weight(1f))
+            HomeLink(stringResource(Res.string.home_help), MBIcons.Book, onHelp, Modifier.weight(1f))
         }
     }
 }
@@ -120,7 +133,7 @@ private fun OngoingCard(game: OngoingGame, onResume: (String) -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.home_ongoing), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.home_ongoing), style = MaterialTheme.typography.titleLarge)
             game.scores.forEach { (name, score) ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), maxLines = 1)
@@ -129,13 +142,13 @@ private fun OngoingCard(game: OngoingGame, onResume: (String) -> Unit) {
             }
             game.nextPlayer?.let {
                 Text(
-                    stringResource(R.string.home_ongoing_turn, it),
+                    stringResource(Res.string.home_ongoing_turn, it),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             BigActionButton(
-                text = stringResource(R.string.home_resume),
+                text = stringResource(Res.string.home_resume),
                 onClick = { onResume(game.id) },
                 kind = BigActionKind.Validate,
                 modifier = Modifier.fillMaxWidth(),
@@ -153,14 +166,14 @@ private fun GuideCard(onStart: () -> Unit, onSkip: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.home_guide_title), style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(Res.string.home_guide_title), style = MaterialTheme.typography.titleLarge)
             Text(
-                stringResource(R.string.home_guide_hint),
+                stringResource(Res.string.home_guide_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             BigActionButton(
-                text = stringResource(R.string.home_guide_start),
+                text = stringResource(Res.string.home_guide_start),
                 onClick = onStart,
                 kind = BigActionKind.Validate,
                 modifier = Modifier.fillMaxWidth(),
@@ -168,7 +181,7 @@ private fun GuideCard(onStart: () -> Unit, onSkip: () -> Unit) {
             TextButton(
                 onClick = onSkip,
                 modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = MBDimens.MinTouch),
-            ) { Text(stringResource(R.string.home_guide_skip)) }
+            ) { Text(stringResource(Res.string.home_guide_skip)) }
         }
     }
 }
@@ -181,9 +194,9 @@ private fun NoGameCard() {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.home_no_game), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.home_no_game), style = MaterialTheme.typography.titleMedium)
             Text(
-                stringResource(R.string.home_no_game_hint),
+                stringResource(Res.string.home_no_game_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

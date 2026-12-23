@@ -18,16 +18,6 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Ce que le démarrage a appris : état du chargement, réglages lus, partie en cours à reprendre. */
-data class StartupState(
-    val load: IntroLoadState = IntroLoadState.Loading,
-    /** Faux tant que les réglages ne sont pas lus : l'écran de démarrage système reste affiché. */
-    val settingsRead: Boolean = false,
-    val ongoingGameId: String? = null,
-    /** Réglage « Sons » : le choc de l'intro n'est joué que s'il est activé. */
-    val sounds: Boolean = false,
-)
-
 /**
  * Chargement de démarrage, lancé dès `Application.onCreate` et indépendant de l'animation d'intro : réglages
  * (et compteur de lancements), partie en cours à reprendre. Viendront la session et la synchronisation

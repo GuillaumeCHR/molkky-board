@@ -25,6 +25,7 @@ rootProject.name = "MolkkyBoard"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
+include(":composeApp")
 include(":core:model")
 include(":core:scoring")
 include(":core:stats")
