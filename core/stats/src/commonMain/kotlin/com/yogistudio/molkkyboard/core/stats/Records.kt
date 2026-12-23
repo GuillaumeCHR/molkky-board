@@ -151,7 +151,7 @@ fun badges(summaries: List<SetSummary>, player: PlayerId): List<EarnedBadge> {
     val earned =
         mapOf(
             Badge.FIRST_WIN to wins.firstOrNull(),
-            Badge.PERFECT_GAME to wins.firstOrNull { it.standard && it.winnerTeam?.throws == PERFECT_GAME_THROWS },
+            Badge.PERFECT_GAME to wins.firstOrNull { it.perfect },
             Badge.PHOENIX to wins.firstOrNull { (it.winnerTeam?.resets ?: 0) > 0 },
             Badge.SNIPER to sniper,
         )

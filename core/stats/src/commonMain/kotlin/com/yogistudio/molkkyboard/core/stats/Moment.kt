@@ -103,7 +103,7 @@ fun moments(game: StatsGame, setIndex: Int, newRecord: Boolean = false): List<Mo
     val summary = summarize(game).firstOrNull { it.setIndex == setIndex }
     val throws = summary?.winnerTeam?.throws ?: 0
     scan.found += Moment.Victory(winner, throws, final.round)
-    if (summary?.standard == true && throws in 1..PERFECT_GAME_THROWS) scan.found += Moment.Perfect(winner)
+    if (summary?.perfect == true) scan.found += Moment.Perfect(winner)
     if (newRecord) scan.found += Moment.Record(winner, throws)
     val deficit = scan.worstDeficit[winner] ?: 0
     if (deficit >= Moment.COMEBACK_DEFICIT) scan.found += Moment.Comeback(winner, deficit)

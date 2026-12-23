@@ -50,7 +50,7 @@ fun playerStats(summaries: List<SetSummary>, player: PlayerId): PlayerStats {
                     SetAverage(summary.gameId, summary.setIndex, summary.playedAt, line.points.toFloat() / line.throws)
                 },
         bestStreak = lines.maxOfOrNull { it.second.bestStreak } ?: 0,
-        fastestWin = wins.filter { it.standard }.mapNotNull { it.winnerTeam?.throws }.minOrNull(),
+        fastestWin = wins.filter { it.standard && it.reachedTarget }.mapNotNull { it.winnerTeam?.throws }.minOrNull(),
         twelves = lines.sumOf { it.second.twelves },
         resets = lines.sumOf { it.second.resets },
     )

@@ -93,11 +93,22 @@ data class SetSummary(
     val playerNames: Map<PlayerId, String> = emptyMap(),
     /** Identifiant du mode de jeu : des vies de Killer et des points ne s'additionnent pas. */
     val mode: String = GameModeRef.Classic.id,
+    /**
+     * Le vainqueur a atteint sa cible (50 par défaut). Faux pour le dernier en jeu après l'élimination des autres :
+     * une telle victoire compte, mais n'est ni une partie parfaite ni une victoire rapide.
+     */
+    val reachedTarget: Boolean = false,
 ) {
     /** Partie en solo : chaque équipe n'a qu'un joueur (onglet Joueurs du Hall of Fame). */
     val solo: Boolean get() = teams.all { it.players.size == 1 }
 
     val winnerTeam: SummaryTeam? get() = teams.firstOrNull { it.memberKey == winner }
+
+    /** Compte pour les records de vitesse : règles officielles et cible atteinte par le vainqueur. */
+    val fastWinCandidate: Boolean get() = standard && reachedTarget && winner != null
+
+    /** Partie parfaite : 50 atteint en 5 lancers, règles officielles (pas une victoire par élimination des autres). */
+    val perfect: Boolean get() = fastWinCandidate && (winnerTeam?.throws ?: 0) in 1..PERFECT_GAME_THROWS
 
     fun team(memberKey: String): SummaryTeam? = teams.firstOrNull { it.memberKey == memberKey }
 }
@@ -195,6 +206,12 @@ private fun summarize(game: StatsGame, set: StatsSet): SetSummary? {
                 )
             },
         winner = state.winner?.takeIf { finished }?.let { keys[it]?.memberKey ?: it.value },
+        reachedTarget =
+            finished &&
+                state.winner?.let { winner ->
+                    val target = game.config.teamOverrides[winner]?.targetScore ?: game.config.targetScore
+                    state.team(winner)?.score == target
+                } == true,
         eligible = set.replay.eligibleForRecords && !game.abandoned,
         standard = game.config.isStandard,
         players = tally.lines,

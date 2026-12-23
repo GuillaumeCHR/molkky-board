@@ -197,6 +197,14 @@ class StatsFastestTest : StatsTestBase() {
     }
 
     @Test
+    fun `F6 une victoire par elimination sans atteindre 50 n'est pas une victoire rapide`() {
+        val s = summaries(game("g1", 1, ab, slowLog()), game("g2", 2, ab, lastStandingLog()))
+        assertFalse(s.single { it.gameId == "g2" }.reachedTarget)
+        assertEquals(listOf("g1" to 9), fastestRanking(s, players).map { it.gameId to it.throws })
+        assertEquals(2, winsRanking(s, players).single().wins)
+    }
+
+    @Test
     fun `F5 le règlement IMO compte comme officiel`() {
         val s = summaries(game("g", 1, ab, perfectLog(), config = GameConfig.ImoTournament))
         assertEquals(1, fastestRanking(s, players).size)
@@ -217,6 +225,13 @@ class StatsRecordsTest : StatsTestBase() {
         assertFalse(isNewRecord(listOf(first), first))
         val tie = summaries(game("g2", 2, ba, perfectLog())).single()
         assertFalse(isNewRecord(listOf(first, tie), tie))
+    }
+
+    @Test
+    fun `N4 une victoire par elimination ne bat pas de record`() {
+        val before = summaries(game("g1", 1, ab, slowLog()))
+        val added = summaries(game("g2", 2, ab, lastStandingLog())).single()
+        assertFalse(isNewRecord(before + added, added))
     }
 
     @Test

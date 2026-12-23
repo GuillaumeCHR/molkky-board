@@ -89,12 +89,13 @@ fun winsRanking(summaries: List<SetSummary>, filter: RankingFilter): List<WinsEn
 
 /**
  * Victoire la plus rapide, en lancers de l'équipe gagnante : seulement les manches éligibles aux règles
- * officielles. Une ligne par équipe (sa meilleure), triée par lancers, puis la plus ancienne, puis la partie.
+ * officielles, gagnées en atteignant la cible (pas par élimination des autres). Une ligne par équipe (sa
+ * meilleure), triée par lancers, puis la plus ancienne, puis la partie.
  */
 fun fastestRanking(summaries: List<SetSummary>, filter: RankingFilter): List<FastestEntry> =
     summaries
         .matching(filter)
-        .filter { it.standard }
+        .filter { it.fastWinCandidate }
         .mapNotNull { summary ->
             val winner = summary.winnerTeam?.takeIf(filter::accepts) ?: return@mapNotNull null
             FastestEntry(
@@ -117,7 +118,7 @@ private val fastestOrder =
  * record existait déjà (la toute première victoire n'est pas annoncée comme un record).
  */
 fun isNewRecord(previous: List<SetSummary>, added: SetSummary): Boolean {
-    if (!added.eligible || !added.standard || added.winner == null) return false
+    if (!added.eligible || !added.fastWinCandidate) return false
     val tab = if (added.solo) HallTab.PLAYERS else HallTab.TEAMS
     val others = previous.filterNot { it.gameId == added.gameId && it.setIndex == added.setIndex }
     val before = fastestRanking(others, RankingFilter(tab)).firstOrNull() ?: return false

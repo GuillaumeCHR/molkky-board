@@ -391,7 +391,7 @@ class GameViewModel
                     colorIndex = info?.colorIndex ?: 0,
                     target = snapshot.burstNumber(state, winner),
                     newRecord = record,
-                    perfect = added?.standard == true && throws in 1..PERFECT_GAME_THROWS,
+                    perfect = added?.standard == true && added.reachedTarget && throws in 1..PERFECT_GAME_THROWS,
                 ),
             )
             val team = (state.team(winner)?.players?.size ?: 1) > 1

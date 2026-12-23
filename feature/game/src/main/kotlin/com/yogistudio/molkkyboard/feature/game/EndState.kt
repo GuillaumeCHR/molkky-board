@@ -131,7 +131,11 @@ internal fun GameSnapshot.endUi(teamsUi: List<TeamUi>, history: List<SetSummary>
     return EndUi(
         winner = winner,
         winnerThrows = winnerThrows,
-        perfect = winner != null && winnerThrows in 1..PERFECT_GAME_THROWS && summary?.standard == true,
+        perfect =
+            winner != null &&
+                winnerThrows in 1..PERFECT_GAME_THROWS &&
+                summary?.standard == true &&
+                summary.reachedTarget,
         newRecord = newRecord,
         teamStats = teamStats,
         match = matchUi(byId),

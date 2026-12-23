@@ -69,6 +69,13 @@ class MomentsTest {
     }
 
     @Test
+    fun `M8 victoire par elimination en 3 lancers - pas de partie parfaite, la victoire reste`() {
+        val found = moments(game("g", 1, ab, lastStandingLog()), 0)
+        assertTrue(found.none { it is Moment.Perfect })
+        assertEquals(a, (found.first { it is Moment.Victory } as Moment.Victory).team)
+    }
+
+    @Test
     fun `M7 manche inconnue - aucun moment`() {
         assertTrue(moments(game("g", 1, ab, perfectLog()), 3).isEmpty())
     }

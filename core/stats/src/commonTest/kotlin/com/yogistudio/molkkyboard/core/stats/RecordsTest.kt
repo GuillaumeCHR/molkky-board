@@ -105,4 +105,10 @@ class RecordsTest {
         val casual = badges(summaries(game("l", 1, ab, perfectLog(), config = GameConfig.Playful)), a).map { it.badge }
         assertEquals(listOf(Badge.FIRST_WIN, Badge.SNIPER), casual)
     }
+
+    @Test
+    fun `B7 badges - pas de partie parfaite pour une victoire par elimination`() {
+        val badges = badges(summaries(game("e", 1, ab, lastStandingLog())), a).map { it.badge }
+        assertEquals(listOf(Badge.FIRST_WIN, Badge.SNIPER), badges)
+    }
 }

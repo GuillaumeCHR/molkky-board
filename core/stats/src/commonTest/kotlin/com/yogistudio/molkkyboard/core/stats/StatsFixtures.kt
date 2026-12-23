@@ -54,6 +54,9 @@ fun perfectLog(): List<SetEvent> =
 fun firstWins(vararg first: Int): List<SetEvent> =
     first.toList().flatMapIndexed { i, p -> if (i == first.lastIndex) listOf(pins(p)) else listOf(pins(p), pins(1)) }
 
+/** A marque trois 12 (36 points), B rate trois fois et est éliminé : A gagne en 3 lancers sans atteindre 50. */
+fun lastStandingLog(): List<SetEvent> = listOf(pins(12), pins(), pins(12), pins(), pins(12), pins())
+
 /** Victoire en 9 lancers : 8 × 6 puis 2. */
 fun slowLog(): List<SetEvent> = firstWins(6, 6, 6, 6, 6, 6, 6, 6, 2)
 

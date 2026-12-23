@@ -50,8 +50,9 @@ le rang), puis identité. « Parties jouées » = manches éligibles disputées 
 
 ## 4. Victoire la plus rapide (`F`)
 
-Manches éligibles **aux règles officielles** seulement ; une ligne par équipe (sa meilleure). Tri : lancers ↑,
-date ↑, identifiant de partie ↑. **5 lancers** (4 × 12 + 2) = « partie parfaite ».
+Manches éligibles **aux règles officielles** seulement, **gagnées en atteignant la cible** : le dernier en jeu
+après l'élimination des autres compte dans les victoires, pas ici (corrigé le 2026-12-23). Une ligne par équipe
+(sa meilleure). Tri : lancers ↑, date ↑, identifiant de partie ↑. **5 lancers** (4 × 12 + 2) = « partie parfaite ».
 
 | # | Cas | Attendu |
 |---|---|---|
@@ -60,6 +61,7 @@ date ↑, identifiant de partie ↑. **5 lancers** (4 × 12 + 2) = « partie par
 | F3 | deux records en 5 lancers | le plus ancien d'abord ; même date → identifiant de partie |
 | F4 | mode Ludique, mode famille (handicap) | aucun record ; les victoires comptent |
 | F5 | règlement de tournoi IMO | compte comme officiel |
+| F6 | A gagne à 36 en 3 lancers, B éliminé (trois ratés) | aucune victoire rapide ; la victoire compte |
 
 ## 5. « 🏆 Nouveau record ! » (`N`)
 
@@ -70,6 +72,7 @@ Annoncé quand la manche devient la victoire la plus rapide de son onglet **alor
 | N1 | record en 9, nouvelle victoire en 5 | oui |
 | N2 | toute première victoire · égalité du record | non |
 | N3 | manche en mode Ludique | non |
+| N4 | victoire par élimination en 3 lancers, record en 9 | non |
 
 ## 6. Statistiques d'un joueur (`P`)
 
@@ -110,6 +113,7 @@ remontée (70), strike des 12 quilles (60), victoire (50), « 12 ! » quille seu
 | M5 | trois ratés | élimination, puis victoire du dernier en lice |
 | M6 | mode Ludique | pas de partie parfaite, la victoire reste |
 | M7 | manche inconnue | aucun moment |
+| M8 | victoire par élimination en 3 lancers | pas de partie parfaite, la victoire reste |
 
 ## 9. Records secondaires et badges (`B`, compléments)
 
@@ -121,7 +125,7 @@ Records secondaires (manches terminées normalement, règles officielles ; à é
 plus de « 12 » d'un joueur dans une partie, plus longue série sans raté dans une manche, plus de retours à 25
 (total, lien vers la dernière partie), plus belle remontée (plus grand retard d'un vainqueur).
 
-Badges (manches terminées normalement) : première victoire ; partie parfaite (5 lancers, règles officielles) ;
+Badges (manches terminées normalement) : première victoire ; partie parfaite (5 lancers, règles officielles, cible atteinte) ;
 « Phénix » (victoire dans une manche où l'équipe est retombée à 25) ; « Sniper » (3 « 12 » ou plus dans une partie).
 
 | # | Cas | Attendu |
@@ -132,3 +136,4 @@ Badges (manches terminées normalement) : première victoire ; partie parfaite (
 | B4 | mode Ludique · partie abandonnée | aucun record secondaire |
 | B5 | partie parfaite, puis partie « phénix » | première victoire, parfaite, sniper, puis phénix ; rien pour le perdant |
 | B6 | partie parfaite en mode Ludique | première victoire et sniper, pas de partie parfaite |
+| B7 | victoire par élimination en 3 lancers (trois 12) | première victoire et sniper, pas de partie parfaite |
