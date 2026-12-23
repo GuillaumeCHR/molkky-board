@@ -92,6 +92,7 @@ androidx-test-runner = { module = "androidx.test:runner", version.ref = "android
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hilt" }
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
@@ -113,8 +114,6 @@ media3-effect = { module = "androidx.media3:media3-effect", version.ref = "media
 media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
 
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
-junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
-junit-jupiter-params = { module = "org.junit.jupiter:junit-jupiter-params" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
@@ -160,4 +159,4 @@ molkkyboard-android-library = { id = "molkkyboard.android.library", version = "u
 molkkyboard-android-compose = { id = "molkkyboard.android.compose", version = "unspecified" }
 molkkyboard-hilt = { id = "molkkyboard.hilt", version = "unspecified" }
 molkkyboard-android-feature = { id = "molkkyboard.android.feature", version = "unspecified" }
-molkkyboard-jvm-library = { id = "molkkyboard.jvm.library", version = "unspecified" }
+molkkyboard-kmp-library = { id = "molkkyboard.kmp.library", version = "unspecified" }

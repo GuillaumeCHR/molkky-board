@@ -40,9 +40,9 @@ gradlePlugin {
             id = "molkkyboard.hilt"
             implementationClass = "HiltConventionPlugin"
         }
-        register("jvmLibrary") {
-            id = "molkkyboard.jvm.library"
-            implementationClass = "JvmLibraryConventionPlugin"
+        register("kmpLibrary") {
+            id = "molkkyboard.kmp.library"
+            implementationClass = "KmpLibraryConventionPlugin"
         }
     }
 }

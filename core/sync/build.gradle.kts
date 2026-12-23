@@ -1,14 +1,20 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
-    alias(libs.plugins.molkkyboard.jvm.library)
+    alias(libs.plugins.molkkyboard.kmp.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kover)
 }
 
-dependencies {
-    api(projects.core.scoring)
-    testImplementation(libs.kotlinx.coroutines.test)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.scoring)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
 }
 
 kover {

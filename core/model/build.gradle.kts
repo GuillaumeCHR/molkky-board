@@ -1,9 +1,13 @@
 plugins {
-    alias(libs.plugins.molkkyboard.jvm.library)
+    alias(libs.plugins.molkkyboard.kmp.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kover)
 }
 
-dependencies {
-    api(libs.kotlinx.serialization.json)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(libs.kotlinx.serialization.json)
+        }
+    }
 }

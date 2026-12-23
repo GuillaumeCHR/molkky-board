@@ -1,13 +1,20 @@
 import kotlinx.kover.gradle.plugin.dsl.CoverageUnit
 
 plugins {
-    alias(libs.plugins.molkkyboard.jvm.library)
+    alias(libs.plugins.molkkyboard.kmp.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kover)
 }
 
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.model)
+        }
+    }
+}
+
 dependencies {
-    api(projects.core.model)
     // Couverture de core:model mesurée ici : ses types sont exercés par les tests du moteur.
     kover(projects.core.model)
 }

@@ -1,7 +1,11 @@
 plugins {
-    alias(libs.plugins.molkkyboard.jvm.library)
+    alias(libs.plugins.molkkyboard.kmp.library)
 }
 
-dependencies {
-    api(projects.core.scoring)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.scoring)
+        }
+    }
 }
