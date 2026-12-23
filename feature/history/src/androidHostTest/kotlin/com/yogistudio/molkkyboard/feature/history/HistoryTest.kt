@@ -133,7 +133,7 @@ class HistoryTest {
             games.close(abandoned)
             val state = HistoryUiState(loading = false, items = games.observeHistory().first().map { it.toItem() })
             compose.setContent { MolkkyBoardTheme(reducedMotion = true) { HistoryContent(state, {}, {}) } }
-            compose.onRoot().captureRoboImage("src/test/screenshots/historique.png")
+            compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/historique.png")
             compose.onRoot().assertAccessible()
         }
 
@@ -142,7 +142,7 @@ class HistoryTest {
         compose.setContent {
             MolkkyBoardTheme(reducedMotion = true) { HistoryContent(HistoryUiState(loading = false), {}, {}) }
         }
-        compose.onRoot().captureRoboImage("src/test/screenshots/historique_vide.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/historique_vide.png")
         compose.onRoot().assertAccessible()
     }
 }

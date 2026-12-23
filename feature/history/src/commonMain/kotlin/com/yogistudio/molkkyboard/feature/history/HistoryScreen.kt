@@ -1,6 +1,5 @@
 package com.yogistudio.molkkyboard.feature.history
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,17 +29,30 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.component.gameModeLabel
+import com.yogistudio.molkkyboard.core.designsystem.format.DateStyle
+import com.yogistudio.molkkyboard.core.designsystem.format.formatDate
 import com.yogistudio.molkkyboard.core.designsystem.icon.MBIcons
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.designsystem.theme.MolkkyBoardTheme
+import com.yogistudio.molkkyboard.feature.history.resources.Res
+import com.yogistudio.molkkyboard.feature.history.resources.history_abandoned
+import com.yogistudio.molkkyboard.feature.history.resources.history_cancel
+import com.yogistudio.molkkyboard.feature.history.resources.history_corrected
+import com.yogistudio.molkkyboard.feature.history.resources.history_delete
+import com.yogistudio.molkkyboard.feature.history.resources.history_delete_confirm
+import com.yogistudio.molkkyboard.feature.history.resources.history_delete_text
+import com.yogistudio.molkkyboard.feature.history.resources.history_delete_title
+import com.yogistudio.molkkyboard.feature.history.resources.history_empty
+import com.yogistudio.molkkyboard.feature.history.resources.history_modified
+import com.yogistudio.molkkyboard.feature.history.resources.history_open
+import com.yogistudio.molkkyboard.feature.history.resources.history_sets
+import com.yogistudio.molkkyboard.feature.history.resources.history_title
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.stringResource
 
@@ -55,11 +67,11 @@ fun HistoryScreen(onOpenGame: (String) -> Unit, viewModel: HistoryViewModel = me
 fun HistoryContent(state: HistoryUiState, onOpenGame: (String) -> Unit, onDelete: (String) -> Unit) {
     var confirm by rememberSaveable { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize()) {
-        MBTopBar(stringResource(R.string.history_title))
+        MBTopBar(stringResource(Res.string.history_title))
         if (!state.loading && state.items.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(MBDimens.ScreenPadding), contentAlignment = Alignment.Center) {
                 Text(
-                    stringResource(R.string.history_empty),
+                    stringResource(Res.string.history_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -78,18 +90,23 @@ fun HistoryContent(state: HistoryUiState, onOpenGame: (String) -> Unit, onDelete
     confirm?.let { id ->
         AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text(stringResource(R.string.history_delete_title)) },
-            text = { Text(stringResource(R.string.history_delete_text)) },
+            title = { Text(stringResource(Res.string.history_delete_title)) },
+            text = { Text(stringResource(Res.string.history_delete_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     onDelete(id)
                     confirm = null
-                }) { Text(stringResource(R.string.history_delete_confirm), color = MolkkyBoardTheme.colors.coralText) }
+                }) {
+                    Text(
+                        stringResource(Res.string.history_delete_confirm),
+                        color = MolkkyBoardTheme.colors.coralText,
+                    )
+                }
             },
             dismissButton = {
                 TextButton(
                     onClick = { confirm = null },
-                ) { Text(stringResource(R.string.history_cancel)) }
+                ) { Text(stringResource(Res.string.history_cancel)) }
             },
         )
     }
@@ -98,14 +115,8 @@ fun HistoryContent(state: HistoryUiState, onOpenGame: (String) -> Unit, onDelete
 @Composable
 private fun HistoryCard(item: HistoryItem, onOpen: () -> Unit, onDelete: () -> Unit) {
     val colors = MolkkyBoardTheme.colors.teams
-    val context = LocalContext.current
-    val openLabel = stringResource(R.string.history_open)
-    val date =
-        DateUtils.formatDateTime(
-            context,
-            item.playedAt,
-            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
-        )
+    val openLabel = stringResource(Res.string.history_open)
+    val date = formatDate(item.playedAt, DateStyle.SHORT_WITH_TIME)
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surface,
@@ -117,13 +128,13 @@ private fun HistoryCard(item: HistoryItem, onOpen: () -> Unit, onDelete: () -> U
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    date + if (item.sets > 1) " · " + stringResource(R.string.history_sets, item.sets) else "",
+                    date + if (item.sets > 1) " · " + stringResource(Res.string.history_sets, item.sets) else "",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(onClick = onDelete, modifier = Modifier.size(MBDimens.MinTouch)) {
-                    Icon(MBIcons.Delete, contentDescription = stringResource(R.string.history_delete))
+                    Icon(MBIcons.Delete, contentDescription = stringResource(Res.string.history_delete))
                 }
             }
             item.teams.forEach { team ->
@@ -145,9 +156,9 @@ private fun HistoryCard(item: HistoryItem, onOpen: () -> Unit, onDelete: () -> U
                 gameModeLabel(item.gameMode)
                     ?.takeIf { item.gameMode != "classic" }
                     ?.let { Badge(stringResource(it.name)) }
-                if (item.abandoned) Badge(stringResource(R.string.history_abandoned))
-                if (item.modifiedAfterFinish) Badge(stringResource(R.string.history_modified))
-                if (item.corrected && !item.modifiedAfterFinish) Badge(stringResource(R.string.history_corrected))
+                if (item.abandoned) Badge(stringResource(Res.string.history_abandoned))
+                if (item.modifiedAfterFinish) Badge(stringResource(Res.string.history_modified))
+                if (item.corrected && !item.modifiedAfterFinish) Badge(stringResource(Res.string.history_corrected))
             }
         }
     }

@@ -43,6 +43,10 @@ gradlePlugin {
             id = "molkkyboard.kmp.library"
             implementationClass = "KmpLibraryConventionPlugin"
         }
+        register("kmpFeature") {
+            id = "molkkyboard.kmp.feature"
+            implementationClass = "KmpFeatureConventionPlugin"
+        }
         register("kmpCompose") {
             id = "molkkyboard.kmp.compose"
             implementationClass = "KmpComposeConventionPlugin"
