@@ -77,3 +77,34 @@ jobs:
           name: molkky-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+  # iOS : le code commun compilé pour l'iPhone, et ses tests exécutés sur le simulateur iOS (Mac Apple Silicon).
+  # Les bibliothèques iOS se compilent aussi sur Linux (job build) ; seuls l'exécution et l'édition de liens
+  # demandent un Mac.
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          validate-wrappers: true
+
+      - name: Compilation pour l'iPhone
+        run: ./gradlew compileKotlinIosArm64
+
+      - name: Tests communs sur le simulateur iOS
+        run: ./gradlew iosSimulatorArm64Test
+
+      - name: Rapports de tests iOS
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-test-reports
+          path: '**/build/reports/tests/'

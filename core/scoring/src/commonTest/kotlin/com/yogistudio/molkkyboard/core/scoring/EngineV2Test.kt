@@ -105,7 +105,7 @@ class EngineV2QuickInputTest {
     }
 
     @Test
-    fun `Q9 score saisi directement, depassement et trois ratés`() {
+    fun `Q9 score saisi directement - depassement et trois ratés`() {
         // A atteint 45 en saisie directe, puis 9 fait dépasser : retour à 25.
         var s = newSet(teams = soloTeams(3))
         listOf(12, 12, 12, 9, 9).forEach { v ->

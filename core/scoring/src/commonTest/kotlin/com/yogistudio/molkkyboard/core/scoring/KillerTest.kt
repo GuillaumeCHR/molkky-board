@@ -41,7 +41,7 @@ class KillerTest {
     private fun SetState.lives() = teams.map { it.score }
 
     @Test
-    fun `Z1 douze equipes au plus, options bornees, tirage complet et sans doublon`() {
+    fun `Z1 douze equipes au plus - options bornees - tirage complet et sans doublon`() {
         val crowd = List(13) { lineup(TeamId("T$it"), PlayerId("P$it")) }
         assertEquals(ScoringError.INVALID_CONFIG, start(killer, crowd).errorOrNull())
         assertTrue(start(killer, crowd.take(12)) is Outcome.Ok)
@@ -66,7 +66,7 @@ class KillerTest {
     }
 
     @Test
-    fun `Z1 bis vies de depart, hors records, sans courbe`() {
+    fun `Z1 bis vies de depart - hors records - sans courbe`() {
         assertEquals(listOf(3, 3, 3), drawn().lives())
         assertEquals(listOf(5, 5), drawn(2, config(lives = 5)).lives())
         assertFalse(killer.isStandard)
@@ -108,14 +108,14 @@ class KillerTest {
     }
 
     @Test
-    fun `Z5 bis sans etre tueur, rien ne se passe`() {
+    fun `Z5 bis sans etre tueur - rien ne se passe`() {
         val after = drawn().play(7, 9)
         assertEquals(listOf(3, 3, 3), after.lives())
         assertFalse(after.killer(A).killer)
     }
 
     @Test
-    fun `Z6 un tueur se blesse sur sa quille, sauf option`() {
+    fun `Z6 un tueur se blesse sur sa quille - sauf option`() {
         assertEquals(listOf(2, 2, 3), drawn().armed(A).play(5, 7).lives())
         assertEquals(listOf(3, 2, 3), drawn(config = config(selfHit = false)).armed(A).play(5, 7).lives())
     }
@@ -154,7 +154,7 @@ class KillerTest {
     }
 
     @Test
-    fun `Z10 le dernier en vie gagne, classement par elimination inverse`() {
+    fun `Z10 le dernier en vie gagne - classement par elimination inverse`() {
         val after =
             drawn()
                 .armed(A)
@@ -168,7 +168,7 @@ class KillerTest {
     }
 
     @Test
-    fun `Z11 coup double fatal, l'adversaire gagne`() {
+    fun `Z11 coup double fatal - l'adversaire gagne`() {
         val after =
             drawn(2)
                 .armed(A)
@@ -193,7 +193,7 @@ class KillerTest {
     }
 
     @Test
-    fun `Z13 pas de nouveau participant, mais un joueur rejoint une equipe`() {
+    fun `Z13 pas de nouveau participant - mais un joueur rejoint une equipe`() {
         val state = drawn()
         val zoe = PlayerId("Zoé")
         assertEquals(
@@ -210,7 +210,7 @@ class KillerTest {
     }
 
     @Test
-    fun `Z14 la quille d'une equipe partie devient neutre, le dernier gagne`() {
+    fun `Z14 la quille d'une equipe partie devient neutre - le dernier gagne`() {
         val left = reduce(drawn().armed(A), RemovePlayer(nextId(), bruno)).getOrThrow()
         assertEquals(listOf(3, 3, 3), left.play(7).lives())
         val alone = reduce(left, RemovePlayer(nextId(), chloe)).getOrThrow()
@@ -230,7 +230,7 @@ class KillerTest {
     }
 
     @Test
-    fun `Z17 tout le monde tombe du meme lancer, le dernier dans l'ordre de passage gagne`() {
+    fun `Z17 tout le monde tombe du meme lancer - le dernier dans l'ordre de passage gagne`() {
         val after =
             drawn()
                 .armed(A)

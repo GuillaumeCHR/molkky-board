@@ -8,8 +8,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
  * Module Kotlin Multiplatform qui a aussi du code Android (`androidMain`) : stockage, données, interface.
- * Cible Android (plugin AGP pour bibliothèque KMP) et cible JVM, qui porte les tests (`jvmTest`) ; iOS
- * s'ajoutera ici. Le module ne déclare que son `namespace` (`kotlin { android { namespace = … } }`).
+ * Cible Android (plugin AGP pour bibliothèque KMP) et cible JVM, qui porte les tests (`jvmTest`), plus
+ * les cibles iOS de `configureKmp`. Le module ne déclare que son `namespace` (`kotlin { android { namespace = … } }`).
  */
 class KmpAndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = target.configureKmpAndroid(native = true)

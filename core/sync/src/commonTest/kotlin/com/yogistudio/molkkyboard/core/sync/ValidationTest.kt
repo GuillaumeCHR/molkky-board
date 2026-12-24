@@ -64,7 +64,7 @@ class ValidationTest {
     }
 
     @Test
-    fun `un joueur ne saisit pas pour un autre, l'organisateur oui`() {
+    fun `un joueur ne saisit pas pour un autre - l'organisateur oui`() {
         assertRejected(RejectCode.FORBIDDEN, validate(set(), pins(7, by = bruno), aliceDevice))
         assertRejected(RejectCode.FORBIDDEN, validate(set(), pins(7), aliceDevice))
         assertAccepted(validate(set(), pins(7), organizer))
@@ -72,7 +72,7 @@ class ValidationTest {
     }
 
     @Test
-    fun `hors de son tour - NOT_YOUR_TURN, meme pour l'organisateur qui nomme le lanceur`() {
+    fun `hors de son tour - NOT_YOUR_TURN - meme pour l'organisateur qui nomme le lanceur`() {
         val result = validate(set(), pins(7, by = bruno), brunoDevice)
         assertRejected(RejectCode.NOT_YOUR_TURN, result)
         assertEquals(ScoringError.NOT_YOUR_TURN, (result as Validation.Rejected).error)
@@ -80,14 +80,14 @@ class ValidationTest {
     }
 
     @Test
-    fun `un lancer incoherent est INVALID, avec l'erreur du moteur`() {
+    fun `un lancer incoherent est INVALID - avec l'erreur du moteur`() {
         val result = validate(set(), pins(13, by = alice), aliceDevice)
         assertRejected(RejectCode.INVALID, result)
         assertEquals(ScoringError.INVALID_PIN, (result as Validation.Rejected).error)
     }
 
     @Test
-    fun `un tirage au sort n'est fait que par l'organisateur, puis valide par le mode`() {
+    fun `un tirage au sort n'est fait que par l'organisateur - puis valide par le mode`() {
         val draw = Draw(id(), DrawResult.Starter(b))
         assertRejected(RejectCode.FORBIDDEN, validate(set(), draw, aliceDevice))
         assertRejected(RejectCode.FORBIDDEN, validate(set(), draw, Author(DeviceId("tel-arbitre"), Role.SCORER)))
@@ -119,7 +119,7 @@ class ValidationTest {
     }
 
     @Test
-    fun `un compteur (invite par defaut, joueur ou arbitre) saisit et corrige pour tout le monde`() {
+    fun `un compteur invite par defaut - joueur ou arbitre saisit et corrige pour tout le monde`() {
         val referee = Author(DeviceId("tel-arbitre"), Role.SCORER)
         val aliceThrow = pins(7, by = alice)
         val brunoThrow = pins(3)
@@ -155,7 +155,7 @@ class ValidationTest {
     }
 
     @Test
-    fun `un joueur annule ou corrige son dernier lancer, pas celui d'un autre`() {
+    fun `un joueur annule ou corrige son dernier lancer - pas celui d'un autre`() {
         val aliceThrow = pins(7, by = alice)
         val brunoThrow = pins(3, by = bruno)
         val log = set(aliceThrow, brunoThrow)

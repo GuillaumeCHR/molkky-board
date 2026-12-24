@@ -28,7 +28,7 @@ abstract class StatsTestBase {
 
 class StatsSummaryTest : StatsTestBase() {
     @Test
-    fun `R1 lancers de l'équipe gagnante, fautes comprises`() {
+    fun `R1 lancers de l'équipe gagnante - fautes comprises`() {
         val log = listOf(Fault(nextId(), FaultKind.DROPPED), pins(1)) + perfectLog()
         val summary = summarize(game("g", 1, ab, log)).single()
         assertEquals("A", summary.winner)
@@ -61,7 +61,7 @@ class StatsSummaryTest : StatsTestBase() {
     }
 
     @Test
-    fun `R5 lignes de joueur - ratés, points, quilles seules, série`() {
+    fun `R5 lignes de joueur - ratés - points - quilles seules - série`() {
         val log = listOf(pins(), pins(1), pins(7), pins(1), pins(3, 4), pins(1), pins(9))
         val line = summarize(game("g", 1, ab, log)).single().players.getValue(PlayerId("A"))
         assertEquals(4, line.throws)
@@ -120,7 +120,7 @@ class StatsWinsTest : StatsTestBase() {
     }
 
     @Test
-    fun `W5 onglets - solo dans Joueurs, équipes dans Équipes, filtre de taille`() {
+    fun `W5 onglets - solo dans Joueurs - équipes dans Équipes - filtre de taille`() {
         val duo = listOf(T("AA", listOf("a1", "a2")), T("B"))
         val s = summaries(game("g1", 1, ab, perfectLog()), game("g2", 2, duo, perfectLog()))
         assertEquals(listOf("A"), winsRanking(s, players).map { it.memberKey })
@@ -167,7 +167,7 @@ class StatsFastestTest : StatsTestBase() {
     }
 
     @Test
-    fun `F2 une ligne par équipe, sa meilleure`() {
+    fun `F2 une ligne par équipe - sa meilleure`() {
         val s =
             summaries(game("g1", 1, ab, slowLog()), game("g2", 2, ab, perfectLog()), game("g3", 3, ba, slowLog()))
         val ranking = fastestRanking(s, players)
@@ -176,7 +176,7 @@ class StatsFastestTest : StatsTestBase() {
     }
 
     @Test
-    fun `F3 égalité - la plus ancienne, puis l'identifiant de partie`() {
+    fun `F3 égalité - la plus ancienne - puis l'identifiant de partie`() {
         val s =
             summaries(game("z", 5, ba, perfectLog()), game("y", 1, ab, perfectLog()), game("x", 1, ba, slowLog()))
         assertEquals(listOf("y", "z"), fastestRanking(s, players).map { it.gameId })
@@ -220,7 +220,7 @@ class StatsRecordsTest : StatsTestBase() {
     }
 
     @Test
-    fun `N2 la première victoire n'est pas un record, ni une égalité`() {
+    fun `N2 la première victoire n'est pas un record - ni une égalité`() {
         val first = summaries(game("g1", 1, ab, perfectLog())).single()
         assertFalse(isNewRecord(listOf(first), first))
         val tie = summaries(game("g2", 2, ba, perfectLog())).single()
@@ -244,7 +244,7 @@ class StatsRecordsTest : StatsTestBase() {
 
 class StatsPlayersTest : StatsTestBase() {
     @Test
-    fun `P1 moyenne, taux de ratés, victoires et progression`() {
+    fun `P1 moyenne - taux de ratés - victoires et progression`() {
         val s = summaries(game("g1", 1, ab, perfectLog()), game("g2", 2, ba, firstWins(12, 12, 12, 12, 2)))
         val stats = playerStats(s, PlayerId("A"))
         assertEquals(2, stats.sets)
@@ -301,7 +301,7 @@ class StatsSeriesCasesTest : StatsTestBase() {
     }
 
     @Test
-    fun `Z4 à égalité de victoires, le total départage`() {
+    fun `Z4 à égalité de victoires - le total départage`() {
         val s = summaries(game("g1", 1, ab, perfectLog()), game("g2", 2, ba, slowLog()))
         assertEquals(listOf("A", "B"), series(s, "g2", 0)!!.rows.map { it.memberKey })
     }

@@ -25,7 +25,7 @@ class SuddenDeathTest {
     }
 
     @Test
-    fun `D2 depasser elimine sans toucher au score, a trois equipes on continue`() {
+    fun `D2 depasser elimine sans toucher au score - a trois equipes on continue`() {
         val after = set(teams = 3).given(A, 45, misses = 2).play(9)
         val a = after.team(A)!!
         assertTrue(a.eliminated)
@@ -36,14 +36,14 @@ class SuddenDeathTest {
     }
 
     @Test
-    fun `D3 a deux equipes, le depassement fait gagner l'autre`() {
+    fun `D3 a deux equipes - le depassement fait gagner l'autre`() {
         val after = set().given(A, 45).play(9)
         assertEquals(SetStatus.FINISHED, after.status)
         assertEquals(listOf(B, A), after.ranking)
     }
 
     @Test
-    fun `D4 avec un seul rate autorise, le premier rate elimine`() {
+    fun `D4 avec un seul rate autorise - le premier rate elimine`() {
         val after = set(sudden.copy(missLimit = 1), teams = 3).play()
         assertTrue(after.team(A)!!.eliminated)
     }
@@ -111,7 +111,7 @@ class SuddenDeathTest {
     }
 
     @Test
-    fun `D9 une partie en Mort subite n'est jamais standard, et la tension commence a 39`() {
+    fun `D9 une partie en Mort subite n'est jamais standard - et la tension commence a 39`() {
         assertFalse(sudden.isStandard)
         assertFalse(SuddenDeathMode.canOvershoot(sudden, set().given(A, 38).team(A)!!))
         assertTrue(SuddenDeathMode.canOvershoot(sudden, set().given(A, 39).team(A)!!))

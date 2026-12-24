@@ -30,7 +30,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U1 exactement deux equipes, regles sans option`() {
+    fun `U1 exactement deux equipes - regles sans option`() {
         assertEquals(ScoringError.INVALID_CONFIG, start(duel, soloTeams(3)).errorOrNull())
         assertEquals(ScoringError.INVALID_CONFIG, start(duel.copy(missLimit = 2), soloTeams()).errorOrNull())
         assertEquals(DuelMolkkoutMode, start(duel, soloTeams()).getOrThrow().mode)
@@ -40,7 +40,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U2 rien avant le tirage, un seul tirage`() {
+    fun `U2 rien avant le tirage - un seul tirage`() {
         val initial = start(duel, soloTeams()).getOrThrow()
         assertNull(DuelMolkkoutMode.starter(initial))
         assertNull(DuelMolkkoutMode.nextTeam(initial))
@@ -59,7 +59,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U3 tirage B commence, joueurs seuls`() {
+    fun `U3 tirage B commence - joueurs seuls`() {
         val state = drawn(B)
         assertEquals(B, DuelMolkkoutMode.starter(state))
         assertEquals(3, DuelMolkkoutMode.regularThrows(state))
@@ -67,7 +67,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U4 equipes de deux, A commence`() {
+    fun `U4 equipes de deux - A commence`() {
         val teams = listOf(lineup(A, alice, arthur), lineup(B, bruno, bea))
         val turns = order(drawn(A, teams), 8)
         assertEquals(listOf(A, B, B, A, A, B, B, A), turns.map { it.first })
@@ -78,7 +78,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U4 bis equipes de tailles differentes, la plus grande fixe le nombre de lancers`() {
+    fun `U4 bis equipes de tailles differentes - la plus grande fixe le nombre de lancers`() {
         val teams = listOf(lineup(A, alice), lineup(B, bruno, bea, benoit))
         val state = drawn(A, teams)
         assertEquals(3, DuelMolkkoutMode.regularThrows(state))
@@ -88,7 +88,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U5 decompte habituel, un zero n'est pas un rate`() {
+    fun `U5 decompte habituel - un zero n'est pas un rate`() {
         assertEquals(12, drawn().play(12).score(A))
         assertEquals(2, drawn().play(6, 4).score(A))
         val missed = drawn().play().play().play()
@@ -125,7 +125,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U7 bis la decision tombe sur le dernier lancer, pas avant`() {
+    fun `U7 bis la decision tombe sur le dernier lancer - pas avant`() {
         val almost =
             drawn()
                 .play(12)
@@ -138,7 +138,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U8 egalite, tour supplementaire jusqu'au departage`() {
+    fun `U8 egalite - tour supplementaire jusqu'au departage`() {
         // 18–18 après la série : A 12, 6, 0 ; B 6, 12, 0.
         val tied =
             drawn()
@@ -188,7 +188,7 @@ class DuelMolkkoutTest {
     }
 
     @Test
-    fun `U11 une faute est un lancer perdu a zero, sans autre effet`() {
+    fun `U11 une faute est un lancer perdu a zero - sans autre effet`() {
         val after = drawn().fault(FaultKind.TRESPASS)
         assertEquals(0, after.score(A))
         assertEquals(0, after.misses(A))

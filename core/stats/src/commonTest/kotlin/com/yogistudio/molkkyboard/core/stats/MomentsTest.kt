@@ -14,7 +14,7 @@ class MomentsTest {
     private val b = TeamId("B")
 
     @Test
-    fun `M1 partie parfaite - record, parfaite, victoire et quatre 12, dans l'ordre de force`() {
+    fun `M1 partie parfaite - record - parfaite - victoire et quatre 12 - dans l'ordre de force`() {
         val found = moments(game("g", 1, ab, perfectLog()), 0, newRecord = true)
         assertEquals(Moment.Record(a, 5), found[0])
         assertEquals(Moment.Perfect(a), found[1])
@@ -24,7 +24,7 @@ class MomentsTest {
     }
 
     @Test
-    fun `M2 strike des 12 quilles, plus fort qu'une victoire`() {
+    fun `M2 strike des 12 quilles - plus fort qu'une victoire`() {
         val log = listOf(pins(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12))
         val found = moments(game("g", 1, ab, log), 0)
         assertEquals(listOf(Moment.Twelve(a, PlayerId("A"), strike = true)), found)
@@ -32,7 +32,7 @@ class MomentsTest {
     }
 
     @Test
-    fun `M3 un 12 qui fait depasser la cible n'est pas un moment 12, mais un retour depuis 49 l'est`() {
+    fun `M3 un 12 qui fait depasser la cible n'est pas un moment 12 - mais un retour depuis 49 l'est`() {
         // A monte à 49 (4 × 12 + 1), puis fait 12 : retour à 25.
         val log = firstWins(12, 12, 12, 12, 1, 12)
         val found = moments(game("g", 1, ab, log), 0)
@@ -62,14 +62,14 @@ class MomentsTest {
     }
 
     @Test
-    fun `M6 mode Ludique - pas de partie parfaite, la victoire reste`() {
+    fun `M6 mode Ludique - pas de partie parfaite - la victoire reste`() {
         val found = moments(game("g", 1, ab, perfectLog(), config = GameConfig.Playful), 0)
         assertTrue(found.none { it is Moment.Perfect })
         assertTrue(found.any { it is Moment.Victory })
     }
 
     @Test
-    fun `M8 victoire par elimination en 3 lancers - pas de partie parfaite, la victoire reste`() {
+    fun `M8 victoire par elimination en 3 lancers - pas de partie parfaite - la victoire reste`() {
         val found = moments(game("g", 1, ab, lastStandingLog()), 0)
         assertTrue(found.none { it is Moment.Perfect })
         assertEquals(a, (found.first { it is Moment.Victory } as Moment.Victory).team)

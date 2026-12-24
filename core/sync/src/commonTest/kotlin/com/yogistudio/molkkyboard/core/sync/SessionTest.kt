@@ -135,7 +135,7 @@ class SessionTest {
     }
 
     @Test
-    fun `arrivee - jeton, attente de l'organisateur, accueil avec la partie complete`() =
+    fun `arrivee - jeton - attente de l'organisateur - accueil avec la partie complete`() =
         runTest {
             val token = host.newInvite()
             send(aliceConn, aliceGuest.joinRequest(token, " Alice‮ ", "pin"))
@@ -149,7 +149,7 @@ class SessionTest {
         }
 
     @Test
-    fun `jeton reutilise, expire, ou mauvaise version - refuses`() =
+    fun `jeton reutilise - expire - ou mauvaise version - refuses`() =
         runTest {
             val token = host.newInvite()
             send(aliceConn, aliceGuest.joinRequest(token, "Alice", null))
@@ -194,7 +194,7 @@ class SessionTest {
         }
 
     @Test
-    fun `un telephone qui ne connait pas le mode de la partie est refuse, avec le mode en cause`() =
+    fun `un telephone qui ne connait pas le mode de la partie est refuse - avec le mode en cause`() =
         runTest {
             val killer = GameModeRef("killer")
             val host = HostSession(authority, killer, clock = { now })
@@ -239,7 +239,7 @@ class SessionTest {
         }
 
     @Test
-    fun `QR renouvele - le precedent reste valable jusqu'a son expiration, pas l'avant-dernier`() =
+    fun `QR renouvele - le precedent reste valable jusqu'a son expiration - pas l'avant-dernier`() =
         runTest {
             val first = host.newInvite()
             now += 30_000
@@ -279,7 +279,7 @@ class SessionTest {
         }
 
     @Test
-    fun `une proposition validee est numerotee et diffusee a tous, auteur compris`() =
+    fun `une proposition validee est numerotee et diffusee a tous - auteur compris`() =
         runTest {
             joinBoth()
             val proposal = aliceGuest.propose(GameCommand.Play(pins(7, by = alice), baseSeq = 0))
@@ -304,7 +304,7 @@ class SessionTest {
         }
 
     @Test
-    fun `un invite compte pour tout le monde, mais pas hors tour ni la gestion du match`() =
+    fun `un invite compte pour tout le monde - mais pas hors tour ni la gestion du match`() =
         runTest {
             joinBoth()
             val early = brunoGuest.propose(GameCommand.Play(pins(7, by = bruno), baseSeq = 0))
@@ -381,7 +381,7 @@ class SessionTest {
         }
 
     @Test
-    fun `un invite qui part de lui-meme - connexion fermee, jeton revoque`() =
+    fun `un invite qui part de lui-meme - connexion fermee - jeton revoque`() =
         runTest {
             joinBoth()
             assertEquals(listOf(Outgoing.Close(brunoConn)), host.receive(brunoConn, Message.Leave))
@@ -393,7 +393,7 @@ class SessionTest {
         }
 
     @Test
-    fun `fin du partage, ping et message inattendu`() =
+    fun `fin du partage - ping et message inattendu`() =
         runTest {
             joinBoth()
             assertEquals(listOf(Outgoing.To(aliceConn, Message.Pong)), host.receive(aliceConn, Message.Ping))
@@ -404,7 +404,7 @@ class SessionTest {
         }
 
     @Test
-    fun `messages - aller-retour JSON, taille bornee`() {
+    fun `messages - aller-retour JSON - taille bornee`() {
         val event = Message.Event(1, "id", "hote", GameCommand.Play(pins(7, by = alice), 0), 5)
         assertEquals(event, decodeMessage(event.encode()!!))
         assertNull(decodeMessage("{pas du json"))
@@ -414,7 +414,7 @@ class SessionTest {
     }
 
     @Test
-    fun `cas limites - saisie refusee, partie pleine, refus renvoye, etat complet et ping cote invite`() =
+    fun `cas limites - saisie refusee - partie pleine - refus renvoye - etat complet et ping cote invite`() =
         runTest {
             joinBoth()
             // Saisie de l'organisateur refusée : rien n'est diffusé.

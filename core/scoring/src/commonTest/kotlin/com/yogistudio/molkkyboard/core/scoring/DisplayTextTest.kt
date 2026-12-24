@@ -27,7 +27,7 @@ class DisplayTextTest {
     }
 
     @Test
-    fun `isolats, espaces de largeur nulle, separateurs et controles sont retires`() {
+    fun `isolats - espaces de largeur nulle - separateurs et controles sont retires`() {
         val name = "⁦A⁩​B C\u0007D"
         assertTrue(name.hasUnsafeChars())
         assertEquals("ABCD", name.withoutUnsafeChars())
@@ -35,12 +35,13 @@ class DisplayTextTest {
 
     @Test
     fun `les caracteres d'etiquette hors du plan de base sont retires`() {
-        val name = "A" + String(Character.toChars(0xE0041)) + "B"
+        // U+E0041 (étiquette « A »), hors du plan de base : une paire de substitution.
+        val name = "A\uDB40\uDC41B"
         assertEquals("AB", name.withoutUnsafeChars())
     }
 
     @Test
-    fun `un demi-caractere isole est garde tel quel, comme le parcours par point de code de Java`() {
+    fun `un demi-caractere isole est garde tel quel - comme le parcours par point de code de Java`() {
         // Haute isolée en fin de texte, haute suivie d'une lettre, basse seule : rien n'est perdu ni accolé.
         for (name in listOf("Léa\uD83C", "\uD83CA", "A\uDF32B")) {
             assertFalse(name.hasUnsafeChars(), name)
@@ -56,7 +57,7 @@ class DisplayTextTest {
     }
 
     @Test
-    fun `deux noms identiques aux majuscules, accents et espaces pres ont la meme cle`() {
+    fun `deux noms identiques aux majuscules - accents et espaces pres ont la meme cle`() {
         assertEquals("lea", "  Léa ".nameKey())
         assertEquals("lea".nameKey(), "LÉA".nameKey())
         assertEquals("jean pierre", "Jean   Pierre".nameKey())
@@ -64,7 +65,7 @@ class DisplayTextTest {
     }
 
     @Test
-    fun `nom libre suivant - Lea 2, puis Lea 3, borne en longueur`() {
+    fun `nom libre suivant - Lea 2 - puis Lea 3 - borne en longueur`() {
         assertEquals("Léa 2", "Léa".nextFreeName(listOf("Léa"), 20))
         assertEquals("Léa 3", "Léa".nextFreeName(listOf("lea", "LÉA 2"), 20))
         assertEquals("Abcdefghijklmnopqr 2", "Abcdefghijklmnopqrst".nextFreeName(listOf("Abcdefghijklmnopqrst"), 20))

@@ -38,13 +38,13 @@ class GameModeTest {
     }
 
     @Test
-    fun `M2 une partie classique s'ecrit comme avant (le mode n'apparait pas dans le JSON)`() {
+    fun `M2 une partie classique s'ecrit comme avant le mode n'apparait pas dans le JSON`() {
         assertEquals("{}", Json.encodeToString(GameConfig.Classic))
         assertEquals(GameConfig.Classic, Json.decodeFromString<GameConfig>("{}"))
     }
 
     @Test
-    fun `M3 un mode inconnu, ou une version plus recente, est refuse au lieu d'etre joue en classique`() {
+    fun `M3 un mode inconnu - ou une version plus recente - est refuse au lieu d'etre joue en classique`() {
         for (ref in listOf(GameModeRef("inconnu"), GameModeRef("classic", version = 2))) {
             val config = GameConfig(gameMode = ref)
             assertEquals(ScoringError.UNKNOWN_MODE, start(config, soloTeams()).errorOrNull())
@@ -66,7 +66,7 @@ class GameModeTest {
     // --- Tirage au sort (A-5) ---
 
     @Test
-    fun `M5 le mode classique refuse un tirage, qui reste dans le journal brut comme rejete`() {
+    fun `M5 le mode classique refuse un tirage - qui reste dans le journal brut comme rejete`() {
         val draw = Draw(nextId(), DrawResult.Starter(B))
         assertEquals(ScoringError.INVALID_EVENT, reduce(newSet(), draw).errorOrNull())
         val result = replay(GameConfig.Classic, soloTeams(), listOf(draw)).getOrThrow()
@@ -88,7 +88,7 @@ class GameModeTest {
     }
 
     @Test
-    fun `M7 un tirage accepte par le mode est rejoue tel quel, et une correction ne le refait pas`() {
+    fun `M7 un tirage accepte par le mode est rejoue tel quel - et une correction ne le refait pas`() {
         val draw = Draw(nextId(), DrawResult.Starter(B))
         val first = throwOf(3)
         val initial = start(GameConfig.Classic, soloTeams(), Lives).getOrThrow()
@@ -102,7 +102,7 @@ class GameModeTest {
     }
 
     @Test
-    fun `M7b un tirage peut etre corrige par un autre tirage, explicitement`() {
+    fun `M7b un tirage peut etre corrige par un autre tirage - explicitement`() {
         val draw = Draw(nextId(), DrawResult.Starter(B))
         val initial = start(GameConfig.Classic, soloTeams(), Lives).getOrThrow()
         val fixed = Correct(nextId(), draw.id, Draw(nextId(), DrawResult.Starter(A)))
@@ -116,7 +116,7 @@ class GameModeTest {
     }
 
     @Test
-    fun `M7c une faute passe par le mode, sans effet propre, et compte comme un rate`() {
+    fun `M7c une faute passe par le mode - sans effet propre - et compte comme un rate`() {
         val set = start(GameConfig.Classic, soloTeams(), Lives).getOrThrow()
         val after = reduce(set, Fault(nextId(), FaultKind.TRESPASS)).getOrThrow()
         assertEquals(1, after.lives(A))
@@ -126,7 +126,7 @@ class GameModeTest {
     // --- Saisie exigée (A-7) ---
 
     @Test
-    fun `M8 un mode a quilles refuse le pave rapide, y compris pour une faute de mauvaise equipe`() {
+    fun `M8 un mode a quilles refuse le pave rapide - y compris pour une faute de mauvaise equipe`() {
         val set = start(GameConfig.Classic, soloTeams(), Lives).getOrThrow()
         val quick = ThrowResult.Points(7, PointsKind.SCORE)
         assertEquals(ScoringError.INPUT_NOT_ALLOWED, reduce(set, Throw(nextId(), quick)).errorOrNull())
@@ -141,7 +141,7 @@ class GameModeTest {
     // --- État propre au mode, éliminations multiples, classement (A-2, A-3, A-4) ---
 
     @Test
-    fun `M9 chaque equipe recoit l'etat initial du mode, retardataire compris`() {
+    fun `M9 chaque equipe recoit l'etat initial du mode - retardataire compris`() {
         val set = start(GameConfig.Classic, soloTeams(), Lives).getOrThrow()
         assertEquals(listOf(2, 2), set.teams.map { set.lives(it.id) })
         assertNull(newSet().team(A)!!.modeState)
@@ -160,7 +160,7 @@ class GameModeTest {
     }
 
     @Test
-    fun `M11 un rate passe par le mode, et la derniere equipe en lice gagne`() {
+    fun `M11 un rate passe par le mode - et la derniere equipe en lice gagne`() {
         val set = start(GameConfig.Classic, soloTeams(), Lives).getOrThrow().withLives(A, 1)
         val after = set.play()
         assertTrue(after.team(A)!!.eliminated)
@@ -169,7 +169,7 @@ class GameModeTest {
     }
 
     @Test
-    fun `M12 plusieurs eliminations d'un coup sont enregistrees le lanceur d'abord, puis dans l'ordre de passage`() {
+    fun `M12 plusieurs eliminations d'un coup sont enregistrees le lanceur d'abord - puis dans l'ordre de passage`() {
         val teams = soloTeams(3) + TeamLineup(d, listOf(denis))
         val set =
             start(GameConfig.Classic, teams, Lives)

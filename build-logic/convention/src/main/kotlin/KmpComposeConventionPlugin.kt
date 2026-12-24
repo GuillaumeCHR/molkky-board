@@ -6,7 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
  * Module d'interface en Compose Multiplatform : cibles Android et JVM (la cible JVM, Compose Desktop, sert de
- * contrôle que `commonMain` n'utilise aucune API Android ; iOS s'ajoutera ici). Ressources communes
+ * contrôle que `commonMain` n'utilise aucune API Android) et iOS. Ressources communes
  * (`composeResources` : textes, polices, fichiers) et ressources Android activées pour qu'elles soient livrées.
  * Les tests d'interface (Robolectric, Roborazzi) tournent sur la cible Android (`androidHostTest`).
  */

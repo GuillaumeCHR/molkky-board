@@ -53,7 +53,7 @@ class RecordsTest {
     }
 
     @Test
-    fun `B3 records secondaires - un detenteur par record, le premier garde le record a egalite`() {
+    fun `B3 records secondaires - un detenteur par record - le premier garde le record a egalite`() {
         val records =
             secondaryRecords(
                 summaries(
@@ -90,7 +90,7 @@ class RecordsTest {
     }
 
     @Test
-    fun `B5 badges - premiere victoire, partie parfaite, phenix, sniper`() {
+    fun `B5 badges - premiere victoire - partie parfaite - phenix - sniper`() {
         val perfect = badges(summaries(game("p", 1, ab, perfectLog())), a).map { it.badge }
         assertEquals(listOf(Badge.FIRST_WIN, Badge.PERFECT_GAME, Badge.SNIPER), perfect)
         val all = badges(summaries(game("p", 1, ab, perfectLog()), game("f", 2, ab, phoenixLog())), a)
@@ -101,7 +101,7 @@ class RecordsTest {
     }
 
     @Test
-    fun `B6 badges - la partie parfaite exige les regles officielles, les autres badges non`() {
+    fun `B6 badges - la partie parfaite exige les regles officielles - les autres badges non`() {
         val casual = badges(summaries(game("l", 1, ab, perfectLog(), config = GameConfig.Playful)), a).map { it.badge }
         assertEquals(listOf(Badge.FIRST_WIN, Badge.SNIPER), casual)
     }
