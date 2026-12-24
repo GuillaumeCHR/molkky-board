@@ -41,7 +41,7 @@ class GameCommandTest {
     }
 
     @Test
-    fun `un joueur saisit ses lancers, y compris au Molkkout, mais ne gere pas le match`() {
+    fun `un joueur saisit ses lancers - y compris au Molkkout - mais ne gere pas le match`() {
         assertTrue(commands[0].allowedFor(aliceDevice))
         assertTrue(molkkout.allowedFor(aliceDevice))
         assertFalse(
@@ -58,7 +58,7 @@ class GameCommandTest {
     }
 
     @Test
-    fun `les commandes passent en JSON et reviennent a l'identique (contenu des propositions)`() {
+    fun `les commandes passent en JSON et reviennent a l'identique contenu des propositions`() {
         val json = Json
         commands.forEach { command ->
             val text = json.encodeToString(GameCommand.serializer(), command)
@@ -68,7 +68,7 @@ class GameCommandTest {
     }
 
     @Test
-    fun `resultat d'une commande - applique, ou refuse avec son motif`() {
+    fun `resultat d'une commande - applique - ou refuse avec son motif`() {
         val outcomes: List<CommandOutcome> = listOf(CommandOutcome.Applied, CommandOutcome.Rejected(RejectCode.STALE))
         assertEquals("Applied", outcomes[0].toString())
         assertEquals(CommandOutcome.Rejected(RejectCode.STALE, null), outcomes[1])

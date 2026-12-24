@@ -40,7 +40,7 @@ class ScoreSeriesTest {
         }
 
     @Test
-    fun `S1 partie parfaite - un point par tour, victoire marquee`() {
+    fun `S1 partie parfaite - un point par tour - victoire marquee`() {
         val s = series(firstWins(12, 12, 12, 12, 2))
         assertEquals(50, s.target)
         assertEquals(5, s.rounds)
@@ -55,7 +55,7 @@ class ScoreSeriesTest {
     }
 
     @Test
-    fun `S2 depassement - retour a 25 marque, moment fort`() {
+    fun `S2 depassement - retour a 25 marque - moment fort`() {
         val s = series(firstWins(12, 12, 12, 9, 9))
         assertEquals(25, s.of(A)[5].score)
         assertEquals(SeriesMark.RESET, s.of(A)[5].mark)
@@ -108,7 +108,7 @@ class ScoreSeriesTest {
     }
 
     @Test
-    fun `S8 remontee - le vainqueur mene de 15 points ou plus, moment fort`() {
+    fun `S8 remontee - le vainqueur mene de 15 points ou plus - moment fort`() {
         // B mène 36 à 3 au tour 3, puis A enchaîne et gagne.
         val log =
             listOf(pins(1), pins(12), pins(1), pins(12), pins(1), pins(12)) +
@@ -119,7 +119,7 @@ class ScoreSeriesTest {
     }
 
     @Test
-    fun `S9 mode famille - la ligne part du score de depart, l'axe va a la plus haute cible`() {
+    fun `S9 mode famille - la ligne part du score de depart - l'axe va a la plus haute cible`() {
         val overrides = mapOf(B to TeamOverride(startScore = 20, targetScore = 40), C to TeamOverride(startScore = 5))
         val config = GameConfig.Classic.copy(teamOverrides = overrides)
         val s = series(listOf(pins(5), pins(5)), soloTeams(3), config)
@@ -137,7 +137,7 @@ class ScoreSeriesTest {
     }
 
     @Test
-    fun `S11 faute et lancer de la mauvaise equipe - un passage chacun, la faute sans point`() {
+    fun `S11 faute et lancer de la mauvaise equipe - un passage chacun - la faute sans point`() {
         // Tour 1 : A marque 5, B commet une faute. Tour 2 : B lance à la place de A (faute « mauvaise équipe » : B perd
         // son prochain lancer régulier, `RULES.md`), puis A lance ; le tour suivant revient à A.
         val log =

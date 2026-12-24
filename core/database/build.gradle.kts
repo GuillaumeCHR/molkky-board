@@ -36,5 +36,7 @@ dependencies {
     // Room génère, pour chaque plateforme, le code de la base et sa fabrique (MolkkyBoardDatabaseConstructor).
     add("kspAndroid", libs.androidx.room.compiler)
     add("kspJvm", libs.androidx.room.compiler)
+    add("kspIosArm64", libs.androidx.room.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler)
     if (providers.gradleProperty("molkky.checkCommon").isPresent) add("kspLinuxX64", libs.androidx.room.compiler)
 }

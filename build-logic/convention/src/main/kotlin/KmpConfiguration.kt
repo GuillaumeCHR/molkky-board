@@ -20,6 +20,10 @@ internal fun Project.configureKmp(native: Boolean = true) {
         // le fera iOS, toute API Java restée dans `commonMain`. Jamais livrée. Compose n'existe pas pour Linux
         // natif : les modules d'interface sont contrôlés par leur cible JVM (Compose Desktop, sans API Android).
         if (native && providers.gradleProperty("molkky.checkCommon").isPresent) linuxX64()
+        // iOS : iPhone (arm64) et simulateur sur Mac Apple Silicon. Les bibliothèques (klib) se compilent sur
+        // n'importe quel système ; seule l'édition de liens de l'app (framework) demande un Mac (CI macOS).
+        iosArm64()
+        iosSimulatorArm64()
         sourceSets.getByName("commonTest").dependencies {
             implementation(libs.library("kotlin-test"))
         }

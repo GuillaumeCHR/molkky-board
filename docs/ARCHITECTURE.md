@@ -65,10 +65,23 @@ JetBrains (Jetpack Navigation 2.10.2 conservée sur Android). Versions dans `gra
   textes lus par le système Android (nom de l'app, raccourcis, notification, partie à côté) restent en `res/`.
   Règles : paramètres numérotés (`%1$d`, `%1$s`) seulement, pas de `%%` ni de guillemets englobants ; hors
   composable, `getString(environment, …)` avec `rememberResourceEnvironment()` pour suivre la langue de l'app.
-- **`expect`/`actual`** : minimaux, une implémentation Android et une implémentation JVM de contrôle. À écrire pour
-  iOS : catégories Unicode et suppression des accents, aléa cryptographique, horloge, SHA-256, réduction des
-  animations, anti-tapjacking, sons, formats de date et de nombre, photo du joueur, synthèse vocale, écran
-  maintenu allumé, e-mail, langue, sélecteurs de documents, constructeur Room.
+- **`expect`/`actual`** : minimaux, une implémentation Android, une JVM de contrôle et une iOS (`iosMain`,
+  étape I0-I1 du 2026-12-24) :
+  - Foundation et Security : catégories Unicode (`controlCharacterSet`), accents (décomposition NFD), aléa
+    (`SecRandomCopyBytes`), horloge, SHA-256 (CommonCrypto) ; constructeur Room généré par KSP pour iOS ;
+  - interface : dates et nombres (`NSDateFormatter`, `NSNumberFormatter`) et voix (`AVSpeechSynthesizer`) dans la
+    langue de l'app (`appLanguageTag`, langues `AppleLanguages`), « Réduire les animations », sons
+    (`AVAudioPlayer`, session « ambiante » muette en silencieux), écran allumé (`idleTimerDisabled`),
+    anti-tapjacking sans objet sur iOS ;
+  - `composeApp` : modèle de l'appareil (`uname`), e-mail par `mailto:`, langue de l'app (`AppleLanguages` et
+    `AppLanguageChanges`, que la racine iOS observera pour se recomposer), sauvegarde écrite dans Documents (app
+    Fichiers), restauration par `UIDocumentPickerViewController` ;
+  - **pas encore faite** : photo du joueur (le choix est annulé, le joueur garde son emblème).
+- **iOS** : cibles `iosArm64` et `iosSimulatorArm64` dans tous les modules multiplateformes. Les bibliothèques se
+  compilent sur Linux (job `build`) ; le job `ios` de la CI (macOS) compile pour l'iPhone et exécute les tests
+  communs sur le simulateur. Kotlin/Native refuse `,`, `(` et `)` dans les noms de tests entre accents graves.
+  Restent : app iOS (`iosApp`, graphe Metro, base et réglages dans le conteneur de l'app), écrans de `PlatformUi`,
+  signature et TestFlight. Première version iOS : un seul téléphone (ni partie à côté, ni vidéo ou GIF).
 - **Tests** : `commonTest` pour le code pur (moteur, statistiques, protocole) ; `androidHostTest` (Robolectric,
   captures Roborazzi) pour les écrans ; `androidDeviceTest` pour l'encodage vidéo.
 - **Qualité** : ktlint et detekt partout ; Android Lint par `lintDebug` (modules Android) et `lintAndroidMain`

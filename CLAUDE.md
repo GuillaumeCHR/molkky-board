@@ -1798,3 +1798,14 @@ et tiens-la à jour jusqu'à la publication.
 - **Android Lint** sur les modules KMP : plugin `com.android.lint` dans la convention, tâche `lintAndroidMain` ajoutée à la CI (sans lui, seul le code des tests était analysé).
 - Vérifié à chaque étape (M0–M7) : chaîne complète de la CI en vérification stricte des dépendances (empreintes régénérées), 0 traceur, captures Roborazzi inchangées, parcours sur émulateur et installation sur le Fairphone (M3 à M6) sans perte de données.
 - Étapes suivantes (non commencées, sur accord) : cible iOS et CI macOS, implémentations iOS des `expect`, équivalents iOS des écrans de `PlatformUi`.
+
+### Version iOS (étape 2, branche `ios-target` — 2026-12-24)
+- 2026-12-24 — Compte développeur Apple activé. Choix : **pas de Mac**, tout ce qui exige macOS passe par la CI
+  GitHub Actions (gratuite, dépôt public) ; tests sur l'iPhone du porteur du projet par **TestFlight** ; **première
+  version iOS = un seul téléphone** (jeu, modes, historique, Hall of Fame, stats, règles, sauvegarde, partage
+  d'image), sans partie à côté ni vidéo/GIF. Jalons : I0 cibles iOS + CI macOS, I1 `actual` iOS, I2 app `iosApp`,
+  I3 écrans propres à iOS, I4 signature et TestFlight.
+- I0-I1 : cibles `iosArm64` et `iosSimulatorArm64` dans tous les modules multiplateformes, `actual` iOS (détail dans
+  `ARCHITECTURE.md`), job `ios` de la CI (compilation pour l'iPhone, tests communs sur le simulateur). Les
+  bibliothèques iOS se compilent sur Linux. Noms de tests sans `,` ni parenthèses (refusés par Kotlin/Native).
+  Empreinte de la chaîne Kotlin/Native pour macOS ajoutée à la main (contrôlée par le SHA-1 de Maven Central).

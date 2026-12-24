@@ -28,6 +28,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 enum class Period { ALL, YEAR, MONTH }
@@ -64,7 +65,7 @@ class HallOfFameViewModel
             combine(
                 stats.summaries,
                 filters,
-            ) { summaries, current -> hallState(summaries, current, System.currentTimeMillis()) }
+            ) { summaries, current -> hallState(summaries, current, Clock.System.now().toEpochMilliseconds()) }
                 .flowOn(Dispatchers.Default)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HallUiState())
 
