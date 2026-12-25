@@ -1,25 +1,31 @@
 #!/usr/bin/env python3
 """
-Met en page les captures Roborazzi de la fiche Play Store : une accroche en haut, la capture en dessous, au format
-1080 x 1920 (9:16, accepté par Google : côtés entre 320 et 3 840 px, le plus grand au plus deux fois le plus petit).
+Met en page les captures Roborazzi des fiches de store : une accroche en haut, la capture en dessous.
+- Play Store : 1080 x 1920 (9:16, accepté par Google : côtés entre 320 et 3 840 px, le plus grand au plus deux fois
+  le plus petit), plus l'image de présentation ;
+- App Store (`--app-store`) : 1290 x 2796 (iPhone 6,9 pouces), sans la partie à côté, absente de la version iOS.
+  Les écrans sont ceux de Compose Multiplatform, dessinés à l'identique sur iPhone.
 
     ./gradlew -Proborazzi.test.record=true \
       :feature:game:testDebugUnitTest --tests '*StoreScreenshotTest' \
       :feature:stats:testDebugUnitTest --tests '*StoreScreenshotTest' \
       :feature:share:testDebugUnitTest --tests '*StoreScreenshotTest' \
       :feature:nearby:testDebugUnitTest --tests '*StoreScreenshotTest'
-    python3 -I tools/store/compose_screenshots.py
+    python3 -I tools/store/compose_screenshots.py              # Play Store
+    python3 -I tools/store/compose_screenshots.py --app-store  # App Store
 
-Les images sont écrites dans docs/store/screenshots/<langue>/ (fr, en), numérotées dans l'ordre de la fiche, avec
-l'image de présentation (feature-graphic.png, 1024 x 500).
+Les images sont écrites dans docs/store/screenshots/<langue>/ (Play Store, avec l'image de présentation
+feature-graphic.png, 1024 x 500) ou docs/store/app-store/screenshots/<langue>/, numérotées dans l'ordre de la fiche.
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-FONTS = ROOT / "core/designsystem/src/main/res/font"
+FONTS = ROOT / "core/designsystem/src/commonMain/composeResources/font"
 OUT = ROOT / "docs/store/screenshots"
+OUT_APP_STORE = ROOT / "docs/store/app-store/screenshots"
 
 W, H = 1080, 1920
 FOREST = (0x1F, 0x4D, 0x3A)
@@ -32,7 +38,7 @@ SHOT_BOTTOM = 72
 RADIUS = 44
 
 # (capture, accroche en deux lignes : la première en safran, la seconde en bouleau), dans l'ordre de la fiche.
-# Les captures sont dans feature/<module>/src/test/screenshots/store/<nom>_<langue>.png.
+# Les captures sont dans feature/<module>/src/{androidHostTest,test}/screenshots/store/<nom>_<langue>.png.
 SHOTS = [
     ("game", "game"),
     ("nearby", "invite"),
@@ -65,6 +71,36 @@ CAPTIONS = {
         ("Share the moment.", "No ads. No trackers."),
     ],
 }
+# App Store : pas de partie à côté sur iPhone, donc ni l'écran « Inviter » ni « sur chaque téléphone ».
+SHOTS_APP_STORE = [
+    ("game", "game"),
+    ("game", "killer"),
+    ("game", "end"),
+    ("game", "scoreboard"),
+    ("stats", "hall_of_fame"),
+    ("game", "sunlight"),
+    ("share", "share_card"),
+]
+CAPTIONS_APP_STORE = {
+    "fr": [
+        ("Touchez les quilles,", "l'app compte les points."),
+        ("Quatre façons de jouer,", "dont le Killer."),
+        ("Chaque victoire compte.", "Revanche en un tap."),
+        ("Le tableau des scores,", "toujours à un tap."),
+        ("Hall of Fame,", "records et badges."),
+        ("Mode Plein soleil,", "lisible en plein jour."),
+        ("Partagez le moment.", "Aucune pub, aucun traceur."),
+    ],
+    "en": [
+        ("Tap the pins.", "The app keeps score."),
+        ("Four ways to play,", "including Killer."),
+        ("Every win counts.", "Rematch in one tap."),
+        ("Full scoreboard,", "always one tap away."),
+        ("Hall of Fame,", "records and badges."),
+        ("Sunlight mode,", "readable in full sun."),
+        ("Share the moment.", "No ads. No trackers."),
+    ],
+}
 # Image de présentation (1024 x 500) : logotype, accroche, et le haut de l'écran de jeu.
 TAGLINES = {
     "fr": ("Le compteur de Mölkky,", "à plusieurs téléphones."),
@@ -94,25 +130,47 @@ def rounded(image: Image.Image, radius: int) -> Image.Image:
     return out
 
 
-def compose(source: Path, line1: str, line2: str, background: tuple[int, int, int]) -> Image.Image:
-    canvas = Image.new("RGB", (W, H), background)
+def compose(
+    source: Path,
+    line1: str,
+    line2: str,
+    background: tuple[int, int, int],
+    size: tuple[int, int] = (W, H),
+) -> Image.Image:
+    w, h = size
+    k = w / W  # mise à l'échelle des marges et de l'accroche (référence : 1080 px de large)
+    canvas = Image.new("RGB", size, background)
     draw = ImageDraw.Draw(canvas)
-    caption = fitted(draw, (line1, line2), 76, W - 2 * 56)
-    y = MARGIN_TOP
+    caption = fitted(draw, (line1, line2), round(76 * k), w - round(2 * 56 * k))
+    y = round(MARGIN_TOP * k)
     for text, color in ((line1, SAFFRON), (line2, BIRCH)):
         width = draw.textlength(text, font=caption)
-        draw.text(((W - width) / 2, y), text, font=caption, fill=color)
-        y += 92
-    top = y + CAPTION_GAP
+        draw.text(((w - width) / 2, y), text, font=caption, fill=color)
+        y += round(92 * k)
+    top = y + round(CAPTION_GAP * k)
     shot = Image.open(source).convert("RGB")
-    height = H - top - SHOT_BOTTOM
+    height = h - top - round(SHOT_BOTTOM * k)
     width = round(shot.width * height / shot.height)
-    if width > W - 2 * 72:
-        width = W - 2 * 72
+    if width > w - round(2 * 72 * k):
+        width = w - round(2 * 72 * k)
         height = round(shot.height * width / shot.width)
-    shot = rounded(shot.resize((width, height), Image.LANCZOS), RADIUS)
-    canvas.paste(shot, ((W - width) // 2, top), shot)
+    shot = rounded(shot.resize((width, height), Image.LANCZOS), round(RADIUS * k))
+    canvas.paste(shot, ((w - width) // 2, top), shot)
     return canvas
+
+
+def capture(module: str, name: str, lang: str, ios: bool = False) -> Path:
+    """Capture Roborazzi d'un module : `androidHostTest` (modules multiplateformes) ou `test` (modules Android).
+
+    Pour l'App Store, la variante « _ios » (format iPhone, sans partie à côté) est prise quand elle existe.
+    """
+    names = ([f"{name}_{lang}_ios"] if ios else []) + [f"{name}_{lang}"]
+    for file in names:
+        for folder in ("androidHostTest", "test"):
+            path = ROOT / f"feature/{module}/src/{folder}/screenshots/store/{file}.png"
+            if path.exists():
+                return path
+    raise FileNotFoundError(f"capture absente : {module}/{name}_{lang}")
 
 
 def feature_graphic(lang: str) -> Image.Image:
@@ -127,7 +185,7 @@ def feature_graphic(lang: str) -> Image.Image:
     for i, line in enumerate(TAGLINES[lang]):
         draw.text((x + 4, y + 124 + i * 48), line, font=tagline, fill=FOREST)
     # Le haut de l'écran de jeu (score et quilles), dans un cadre arrondi qui sort par le bas.
-    shot = Image.open(ROOT / f"feature/game/src/test/screenshots/store/game_{lang}.png").convert("RGB")
+    shot = Image.open(capture("game", "game", lang)).convert("RGB")
     shot = shot.crop((0, 0, shot.width, round(shot.width * 1.25)))
     width = 330
     shot = rounded(shot.resize((width, round(shot.height * width / shot.width)), Image.LANCZOS), 36)
@@ -139,13 +197,16 @@ def feature_graphic(lang: str) -> Image.Image:
 
 
 def main() -> None:
+    if "--app-store" in sys.argv[1:]:
+        app_store()
+        return
     for lang, captions in CAPTIONS.items():
         folder = OUT / lang
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.glob("*.png"):
             old.unlink()
         for index, ((module, name), (line1, line2)) in enumerate(zip(SHOTS, captions, strict=True), start=1):
-            source = ROOT / f"feature/{module}/src/test/screenshots/store/{name}_{lang}.png"
+            source = capture(module, name, lang)
             background = DARK if name == "killer" else FOREST
             target = folder / f"{index:02d}-{name}.png"
             compose(source, line1, line2, background).save(target, optimize=True)
@@ -153,6 +214,20 @@ def main() -> None:
         target = folder / "feature-graphic.png"
         feature_graphic(lang).save(target, optimize=True)
         print(target)
+
+
+def app_store() -> None:
+    for lang, captions in CAPTIONS_APP_STORE.items():
+        folder = OUT_APP_STORE / lang
+        folder.mkdir(parents=True, exist_ok=True)
+        for old in folder.glob("*.png"):
+            old.unlink()
+        for index, ((module, name), (line1, line2)) in enumerate(zip(SHOTS_APP_STORE, captions, strict=True), 1):
+            background = DARK if name == "killer" else FOREST
+            target = folder / f"{index:02d}-{name}.png"
+            # Apple refuse la transparence : image RVB pleine.
+            compose(capture(module, name, lang, ios=True), line1, line2, background, (1290, 2796)).save(target, optimize=True)
+            print(target)
 
 
 if __name__ == "__main__":
