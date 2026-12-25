@@ -36,7 +36,10 @@ shoot() {
   sleep 3
   xcrun simctl io "$UDID" screenshot "$OUT/$name-intro.png"
   sleep 9
-  if ! xcrun simctl spawn "$UDID" launchctl list | grep -q "$APP_ID"; then
+  # Sortie lue en entier avant le grep : « grep -q » fermerait le tuyau trop tôt, et avec pipefail le
+  # « broken pipe » de launchctl passerait pour un arrêt de l'app.
+  services=$(xcrun simctl spawn "$UDID" launchctl list)
+  if ! grep -q "$APP_ID" <<< "$services"; then
     echo "L'app s'est arrêtée ($name)"
     xcrun simctl spawn "$UDID" log show --last 2m --predicate "process == \"MolkkyBoard\"" --style compact | tail -n 80 || true
     exit 1
