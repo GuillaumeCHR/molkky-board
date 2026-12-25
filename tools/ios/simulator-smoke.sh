@@ -1,7 +1,7 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Construit l'app iOS pour le simulateur, l'installe, la lance et prend des captures (anglais, français, sombre).
 # Échoue si l'app ne se construit pas ou si elle s'arrête toute seule après le lancement. CI macOS seulement.
-set -eu
+set -euo pipefail
 OUT="${1:-build/ios-screenshots}"
 APP_ID=com.yogistudio.molkkyboard
 mkdir -p "$OUT"
@@ -15,8 +15,13 @@ print(next(d["udid"] for k in runtimes for d in devices[k] if d["name"].startswi
 ')
 echo "Simulateur : $UDID"
 
-xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
-  -destination "id=$UDID" -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build | tail -n 40
+# Journal complet dans un fichier (publié avec les captures), fin du journal à l'écran en cas d'échec.
+if ! xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
+  -destination "id=$UDID" -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build > "$OUT/xcodebuild.log" 2>&1; then
+  grep -E "error|What went wrong|failed" -A6 "$OUT/xcodebuild.log" | head -n 120 || true
+  tail -n 60 "$OUT/xcodebuild.log"
+  exit 1
+fi
 APP=build/ios/Build/Products/Debug-iphonesimulator/MolkkyBoard.app
 
 xcrun simctl boot "$UDID" || true
