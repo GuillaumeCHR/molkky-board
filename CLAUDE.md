@@ -1826,3 +1826,13 @@ et tiens-la à jour jusqu'à la publication.
   Connect de rôle **Admin** (exigé pour la signature automatique) dans les secrets de l'environnement GitHub
   `testflight` (créé : approbation du porteur du projet à chaque envoi, branches protégées seulement). Contrairement
   à la clé d'envoi Google Play, cette clé est donc dans la CI ; elle est révocable à tout moment.
+- 2026-12-25 — **PR #21 fusionnée sur `main`** (I0-I4, CI iOS verte : compilation, tests communs et lancement sur le
+  simulateur). App créée dans App Store Connect (Apple ID **6852189472**, UGS `molkkyboard-ios`). Clé d'API rangée
+  par le porteur du projet dans `~/.config/molkkyboard/` (hors dépôt), secrets de l'environnement `testflight` saisis
+  par lui. Captures App Store (iPhone 6,9 pouces, en et fr) et descriptions en et fr dans `docs/store/app-store/`.
+- 2026-12-25 — Premier envoi TestFlight : la signature automatique exige **au moins un appareil enregistré** sur le
+  compte (profil de développement de l'archive) ; l'iPhone du porteur du projet a été enregistré dans « Devices »
+  (UDID lu sous Linux avec `idevice_id -l`). Les machines macOS de GitHub manquent souvent : un job annulé sans
+  étape (« not acquired by Runner ») se relance tel quel ; une relance de TestFlight redemande l'approbation.
+- 2026-12-25 — À propos sur iPhone : **« Noter sur l'App Store »** (lien `apps.apple.com/app/id6852189472?action=write-review`,
+  `StoreLink.AppStore`) ; PR #22, à fusionner avec accord.
