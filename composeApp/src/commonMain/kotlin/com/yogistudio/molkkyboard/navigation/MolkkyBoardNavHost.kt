@@ -88,8 +88,8 @@ fun MolkkyBoardNavHost(
     onCrashReportHandled: () -> Unit = {},
     settings: UserSettings? = null,
     onNotificationPrompted: () -> Unit = {},
+    navController: NavHostController = rememberNavController(),
 ) {
-    val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val destination = backStack?.destination
     LaunchTargetEffect(navController, target, destination, onTargetOpened)
@@ -147,7 +147,7 @@ fun MolkkyBoardNavHost(
                     if (crashReport != null) CrashReportDialog(crashReport, onCrashReportHandled)
                     HomeScreen(
                         onNewGame = { navController.navigate(SetupRoute) },
-                        onJoin = { navController.navigate(JoinRoute()) },
+                        onJoin = { navController.navigate(JoinRoute()) }.takeIf { platform.nearby },
                         onResume = { navController.navigate(GameRoute(it)) },
                         onHelp = { navController.navigate(HelpRoute) },
                         onPlacement = { navController.navigate(PlacementRoute) },
@@ -210,7 +210,7 @@ fun MolkkyBoardNavHost(
                     val sharing = platform.rememberGameSharing(gameId)
                     GameScreen(
                         onShare = { navController.navigate(ShareRoute(gameId)) },
-                        onInvite = { navController.navigate(InviteRoute(gameId)) },
+                        onInvite = { navController.navigate(InviteRoute(gameId)) }.takeIf { platform.nearby },
                         onLeaveSharing = sharing.leave,
                         notices = sharing.notices,
                         connection = sharing.connection,

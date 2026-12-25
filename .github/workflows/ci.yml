@@ -102,6 +102,29 @@ jobs:
       - name: Tests communs sur le simulateur iOS
         run: ./gradlew iosSimulatorArm64Test
 
+      # Projet Xcode généré depuis iosApp/project.yml : XcodeGen épinglé par version et empreinte SHA-256.
+      - name: XcodeGen
+        env:
+          XCODEGEN_VERSION: 2.49.1
+          XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec iosApp/project.yml
+
+      - name: App iOS sur le simulateur (build, lancement, captures)
+        run: tools/ios/simulator-smoke.sh build/ios-screenshots
+
+      - name: Captures du simulateur iOS
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-screenshots
+          path: build/ios-screenshots/
+          if-no-files-found: ignore
+
       - name: Rapports de tests iOS
         if: failure()
         uses: actions/upload-artifact@v7

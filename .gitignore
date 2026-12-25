@@ -12,3 +12,8 @@ captures/
 keystore.properties
 hs_err_pid*.log
 .claude/settings.local.json
+
+# iOS : projet Xcode généré par XcodeGen (iosApp/project.yml), données de build Xcode
+iosApp/*.xcodeproj
+iosApp/build/
+xcuserdata/

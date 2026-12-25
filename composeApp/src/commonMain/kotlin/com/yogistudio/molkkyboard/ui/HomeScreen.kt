@@ -52,7 +52,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun HomeScreen(
     onNewGame: () -> Unit,
-    onJoin: () -> Unit,
+    /** `null` : pas de partie à côté sur cette plateforme, le bouton « Rejoindre » est masqué. */
+    onJoin: (() -> Unit)?,
     onResume: (String) -> Unit,
     onHelp: () -> Unit = {},
     onPlacement: () -> Unit = {},
@@ -81,12 +82,14 @@ internal fun HomeScreen(
             kind = BigActionKind.Primary,
             modifier = Modifier.fillMaxWidth(),
         )
-        BigActionButton(
-            text = stringResource(Res.string.home_join),
-            onClick = onJoin,
-            kind = BigActionKind.Secondary,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (onJoin != null) {
+            BigActionButton(
+                text = stringResource(Res.string.home_join),
+                onClick = onJoin,
+                kind = BigActionKind.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         Spacer(Modifier.height(16.dp))
         val game = ongoing
         when {

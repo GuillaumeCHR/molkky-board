@@ -10,6 +10,13 @@ kotlin {
     android {
         namespace = "com.yogistudio.molkkyboard.app"
     }
+    // Framework iOS que l'app Swift (`iosApp`) intègre ; statique, donc lié dans l'exécutable de l'app.
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "ComposeApp"
+            isStatic = true
+        }
+    }
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.scoring)
@@ -21,6 +28,13 @@ kotlin {
             implementation(libs.jetbrains.navigation.compose)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
+        }
+        // Metro assemble le graphe iOS depuis les modules visibles à la compilation : la base Room et les réglages y
+        // contribuent leurs versions iOS (dépendances internes de core:data, invisibles sinon).
+        iosMain.dependencies {
+            implementation(projects.core.data)
+            implementation(projects.core.database)
+            implementation(projects.core.datastore)
         }
         androidMain.dependencies {
             // Même version de Jetpack Navigation qu'avant la migration (la version JetBrains 2.10.0 tire la 2.10.0).
