@@ -58,6 +58,14 @@ class StoreScreenshotTest {
             )
         }
 
+    /**
+     * Captures de la fiche App Store : format de l'iPhone 6,9 pouces (430 x 932 dp à 3x = 1290 x 2796 px) et sans
+     * pastille de connexion (pas de partie à côté sur iPhone). Fichiers suffixés « _ios ».
+     */
+    private var ios = false
+    private val suffix get() = if (ios) "_ios" else ""
+    private val phones get() = threePhones.takeUnless { ios }
+
     private fun capture(
         name: String,
         n: Names,
@@ -73,13 +81,13 @@ class StoreScreenshotTest {
                 content = content,
             )
         }
-        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/store/${name}_${n.lang}.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/store/${name}_${n.lang}$suffix.png")
     }
 
-    private fun game(n: Names) = capture("game", n) { GameContent(playing(n), GameActions(), connection = threePhones) }
+    private fun game(n: Names) = capture("game", n) { GameContent(playing(n), GameActions(), connection = phones) }
 
     private fun sunlight(n: Names) =
-        capture("sunlight", n, sunlight = true) { GameContent(playing(n), GameActions(), connection = threePhones) }
+        capture("sunlight", n, sunlight = true) { GameContent(playing(n), GameActions(), connection = phones) }
 
     /** Une partie de Killer, en thème sombre : les modes de jeu et le thème sur une seule capture. */
     private fun killer(n: Names) {
@@ -112,12 +120,12 @@ class StoreScreenshotTest {
                     playing(n).copy(teams = teams(n) + eliminated),
                     GameActions(),
                     scoreboardOpen = true,
-                    connection = threePhones,
+                    connection = phones,
                 )
             }
         }
         compose.waitForIdle()
-        captureScreenRoboImage("src/androidHostTest/screenshots/store/scoreboard_${n.lang}.png")
+        captureScreenRoboImage("src/androidHostTest/screenshots/store/scoreboard_${n.lang}$suffix.png")
     }
 
     private fun end(n: Names) {
@@ -156,7 +164,7 @@ class StoreScreenshotTest {
         }
         // La carte de la courbe se termine au-dessus de la barre « Revanche » (sinon ses scores sont coupés).
         compose.onNodeWithText(n.lastScore, substring = true).performScrollTo()
-        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/store/end_${n.lang}.png")
+        compose.onRoot().captureRoboImage("src/androidHostTest/screenshots/store/end_${n.lang}$suffix.png")
     }
 
     @Test
@@ -198,4 +206,49 @@ class StoreScreenshotTest {
     @Test
     @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
     fun endAnglais() = end(en)
+
+    private fun onIphone(shot: () -> Unit) {
+        ios = true
+        shot()
+    }
+
+    @Test
+    @Config(qualifiers = "fr-w430dp-h932dp-xxhdpi")
+    fun gameIphoneFrancais() = onIphone { game(fr) }
+
+    @Test
+    @Config(qualifiers = "en-w430dp-h932dp-xxhdpi")
+    fun gameIphoneAnglais() = onIphone { game(en) }
+
+    @Test
+    @Config(qualifiers = "fr-w430dp-h932dp-xxhdpi")
+    fun sunlightIphoneFrancais() = onIphone { sunlight(fr) }
+
+    @Test
+    @Config(qualifiers = "en-w430dp-h932dp-xxhdpi")
+    fun sunlightIphoneAnglais() = onIphone { sunlight(en) }
+
+    @Test
+    @Config(qualifiers = "fr-w430dp-h932dp-xxhdpi")
+    fun killerIphoneFrancais() = onIphone { killer(fr) }
+
+    @Test
+    @Config(qualifiers = "en-w430dp-h932dp-xxhdpi")
+    fun killerIphoneAnglais() = onIphone { killer(en) }
+
+    @Test
+    @Config(qualifiers = "fr-w430dp-h932dp-xxhdpi")
+    fun scoreboardIphoneFrancais() = onIphone { scoreboard(fr) }
+
+    @Test
+    @Config(qualifiers = "en-w430dp-h932dp-xxhdpi")
+    fun scoreboardIphoneAnglais() = onIphone { scoreboard(en) }
+
+    @Test
+    @Config(qualifiers = "fr-w430dp-h932dp-xxhdpi")
+    fun endIphoneFrancais() = onIphone { end(fr) }
+
+    @Test
+    @Config(qualifiers = "en-w430dp-h932dp-xxhdpi")
+    fun endIphoneAnglais() = onIphone { end(en) }
 }

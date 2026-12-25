@@ -111,16 +111,23 @@ remplaçant « vos téléphones » par « votre iPhone ». Version prête à col
 
 ## Captures d'écran
 
-- Obligatoires : iPhone 6,9 pouces (1320 × 2868 ou 1290 × 2796), de 1 à 10 par langue ; Apple réduit ces captures
-  pour les autres tailles d'iPhone. Pas d'iPad (l'app est réservée à l'iPhone).
-- Prévu : captures prises par la CI sur le simulateur « iPhone 16 Pro Max » (accueil, écran de jeu, fin de partie et
-  courbe, Hall of Fame, Killer en sombre), comme celles du Play Store, dans les deux langues.
+- Format : iPhone 6,9 pouces, **1290 × 2796**, RVB sans transparence ; Apple les réduit pour les autres iPhone.
+  Pas d'iPad (l'app est réservée à l'iPhone).
+- Fichiers prêts : `docs/store/app-store/screenshots/{en,fr}/01…07` (jeu, Killer en sombre, fin de partie et courbe,
+  tableau des scores, Hall of Fame, Plein soleil, vignette de partage). À glisser dans l'ordre, par langue.
+- Produites comme celles du Play Store : écrans Compose capturés par Roborazzi au format de l'iPhone (430 × 932 dp
+  à 3x, variantes `*_ios`, sans pastille de connexion), puis mis en page avec une accroche :
+  ```
+  ./gradlew -Proborazzi.test.record=true :feature:game:testAndroidHostTest --tests '*StoreScreenshotTest'
+  python3 -I tools/store/compose_screenshots.py --app-store
+  ```
+  Les écrans étant ceux de Compose Multiplatform, ils sont dessinés à l'identique sur iPhone.
 
 ## Avant la première soumission (checklist)
 
 - [ ] Clé d'API App Store Connect créée et rangée (décision du porteur du projet), premier build envoyé par le
       workflow « TestFlight » et testé sur l'iPhone du porteur du projet.
-- [ ] Captures 6,9 pouces (en, fr).
+- [x] Captures 6,9 pouces (en, fr).
 - [ ] Description française prête à coller.
 - [ ] Étiquette de confidentialité « Data Not Collected » remplie.
 - [ ] Lien « Noter sur l'App Store » ajouté dans À propos une fois l'identifiant Apple de l'app connu
