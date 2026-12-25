@@ -52,7 +52,7 @@ class GameSharing(
 )
 
 /** Fiche de l'app dans une boutique, pour le lien « Noter ». */
-enum class StoreLink { GooglePlay, }
+enum class StoreLink { GooglePlay, AppStore }
 
 /** Version de l'app et options de build. */
 data class BuildInfo(

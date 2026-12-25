@@ -171,6 +171,8 @@
     <string name="about_rate_title">Molkky Board vous plaît ?</string>
     <string name="about_rate_hint">Une note ou un avis sur Google Play aide d’autres joueurs à trouver l’app.</string>
     <string name="about_rate">Noter sur Google Play</string>
+    <string name="about_rate_hint_app_store">Une note ou un avis sur l’App Store aide d’autres joueurs à trouver l’app.</string>
+    <string name="about_rate_app_store">Noter sur l’App Store</string>
     <string name="about_privacy_policy_url">https://guillaumechr.github.io/molkky-board-site/fr/confidentialite.html</string>
     <string name="about_terms_url">https://guillaumechr.github.io/molkky-board-site/fr/conditions.html</string>
     <string name="settings_theme">Thème</string>

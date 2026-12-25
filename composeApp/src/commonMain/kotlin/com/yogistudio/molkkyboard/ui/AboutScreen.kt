@@ -46,9 +46,12 @@ import com.yogistudio.molkkyboard.app.resources.about_privacy_single
 import com.yogistudio.molkkyboard.app.resources.about_privacy_title
 import com.yogistudio.molkkyboard.app.resources.about_publisher
 import com.yogistudio.molkkyboard.app.resources.about_rate
+import com.yogistudio.molkkyboard.app.resources.about_rate_app_store
 import com.yogistudio.molkkyboard.app.resources.about_rate_hint
+import com.yogistudio.molkkyboard.app.resources.about_rate_hint_app_store
 import com.yogistudio.molkkyboard.app.resources.about_rate_title
 import com.yogistudio.molkkyboard.app.resources.about_rate_url
+import com.yogistudio.molkkyboard.app.resources.about_rate_url_app_store
 import com.yogistudio.molkkyboard.app.resources.about_source
 import com.yogistudio.molkkyboard.app.resources.about_source_button
 import com.yogistudio.molkkyboard.app.resources.about_terms
@@ -135,14 +138,21 @@ internal fun AboutScreen(
             LicenseCard()
             // Un simple lien vers la fiche : pas d'API In-App Review (bibliothèque Google propriétaire, exclue de
             // F-Droid), et jamais de sollicitation pendant le jeu.
-            if (storeLink == StoreLink.GooglePlay) {
-                val storeUrl = stringResource(Res.string.about_rate_url)
+            if (storeLink != null) {
+                val appStore = storeLink == StoreLink.AppStore
+                val storeUrl =
+                    stringResource(if (appStore) Res.string.about_rate_url_app_store else Res.string.about_rate_url)
                 AboutCard(Res.string.about_rate_title) {
-                    Text(stringResource(Res.string.about_rate_hint), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(
+                            if (appStore) Res.string.about_rate_hint_app_store else Res.string.about_rate_hint,
+                        ),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                     OutlinedButton(
                         onClick = { openUrl(storeUrl) },
                         modifier = Modifier.heightIn(min = MBDimens.MinTouch),
-                    ) { Text(stringResource(Res.string.about_rate)) }
+                    ) { Text(stringResource(if (appStore) Res.string.about_rate_app_store else Res.string.about_rate)) }
                 }
             }
             if (build.feedback) {

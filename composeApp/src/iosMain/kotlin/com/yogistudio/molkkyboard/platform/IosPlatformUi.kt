@@ -31,7 +31,7 @@ object IosPlatformUi : PlatformUi {
     override val ongoingNotification: Boolean get() = false
 
     /** Lien vers l'App Store : quand l'app y sera publiée (son identifiant Apple n'est connu qu'alors). */
-    override val storeLink: StoreLink? get() = null
+    override val storeLink: StoreLink? get() = StoreLink.AppStore
 
     /** Licences collectées au build (AboutLibraries, sans accès réseau) pour les bibliothèques de l'app iOS. */
     @OptIn(ExperimentalResourceApi::class)
