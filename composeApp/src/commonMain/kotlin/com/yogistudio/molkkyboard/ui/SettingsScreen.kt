@@ -141,6 +141,8 @@ internal fun SettingsScreen(
     onPlayfulRules: () -> Unit,
     onHelp: () -> Unit,
     onReplayGuide: () -> Unit,
+    /** Notification de partie en cours disponible sur cette plateforme. */
+    notification: Boolean = true,
     viewModel: SettingsViewModel = metroViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -225,12 +227,14 @@ internal fun SettingsScreen(
                     viewModel::setVoiceVolume,
                 )
             }
-            SettingsSwitch(
-                Res.string.settings_notification,
-                Res.string.settings_notification_hint,
-                settings.ongoingNotification,
-                onChange = viewModel::setOngoingNotification,
-            )
+            if (notification) {
+                SettingsSwitch(
+                    Res.string.settings_notification,
+                    Res.string.settings_notification_hint,
+                    settings.ongoingNotification,
+                    onChange = viewModel::setOngoingNotification,
+                )
+            }
             SettingsSwitch(
                 Res.string.settings_sounds,
                 Res.string.settings_coming_hint,

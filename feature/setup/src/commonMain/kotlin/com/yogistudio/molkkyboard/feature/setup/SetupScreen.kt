@@ -484,7 +484,7 @@ private fun PlayerRow(
 fun Avatar(emblem: String, photoUri: String?, color: TeamColor, size: Dp) {
     if (photoUri != null) {
         AsyncImage(
-            model = photoUri,
+            model = photoModel(photoUri),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.size(size).clip(CircleShape),

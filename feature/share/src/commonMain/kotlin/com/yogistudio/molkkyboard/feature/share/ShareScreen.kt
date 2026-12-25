@@ -1,11 +1,5 @@
 package com.yogistudio.molkkyboard.feature.share
 
-import android.content.Context
-import android.net.Uri
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -32,28 +25,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.yogistudio.molkkyboard.core.designsystem.component.BigActionButton
-import com.yogistudio.molkkyboard.core.designsystem.component.BigActionKind
 import com.yogistudio.molkkyboard.core.designsystem.component.MBTopBar
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.core.stats.Moment
@@ -71,8 +57,6 @@ import com.yogistudio.molkkyboard.feature.share.resources.moment_victory
 import com.yogistudio.molkkyboard.feature.share.resources.reel_eliminated
 import com.yogistudio.molkkyboard.feature.share.resources.reel_reset
 import com.yogistudio.molkkyboard.feature.share.resources.reel_round
-import com.yogistudio.molkkyboard.feature.share.resources.share_button
-import com.yogistudio.molkkyboard.feature.share.resources.share_chooser
 import com.yogistudio.molkkyboard.feature.share.resources.share_format_portrait
 import com.yogistudio.molkkyboard.feature.share.resources.share_format_square
 import com.yogistudio.molkkyboard.feature.share.resources.share_format_story
@@ -82,9 +66,6 @@ import com.yogistudio.molkkyboard.feature.share.resources.share_photo_gallery
 import com.yogistudio.molkkyboard.feature.share.resources.share_photo_hint
 import com.yogistudio.molkkyboard.feature.share.resources.share_photo_remove
 import com.yogistudio.molkkyboard.feature.share.resources.share_preview_description
-import com.yogistudio.molkkyboard.feature.share.resources.share_save
-import com.yogistudio.molkkyboard.feature.share.resources.share_save_failed
-import com.yogistudio.molkkyboard.feature.share.resources.share_saved
 import com.yogistudio.molkkyboard.feature.share.resources.share_template_hint
 import com.yogistudio.molkkyboard.feature.share.resources.share_text_comeback
 import com.yogistudio.molkkyboard.feature.share.resources.share_text_eliminated
@@ -96,11 +77,7 @@ import com.yogistudio.molkkyboard.feature.share.resources.share_text_strike
 import com.yogistudio.molkkyboard.feature.share.resources.share_text_twelve
 import com.yogistudio.molkkyboard.feature.share.resources.share_text_victory
 import com.yogistudio.molkkyboard.feature.share.resources.share_title
-import com.yogistudio.molkkyboard.feature.share.resources.share_whatsapp
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -135,8 +112,6 @@ fun ShareScreen(onBack: () -> Unit, viewModel: ShareViewModel = assistedMetroVie
 
 @Composable
 fun ShareContentScreen(state: ShareUiState, actions: ShareActions) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
     val snapshot = state.snapshot
     val moment = state.moment
@@ -201,7 +176,7 @@ fun ShareContentScreen(state: ShareUiState, actions: ShareActions) {
                 }
             ReelSection(reel, text)
         }
-        ShareButtons(context, layer, text, onSaved = {})
+        ShareButtons(layer, text)
     }
 }
 
@@ -211,26 +186,14 @@ fun ShareContentScreen(state: ShareUiState, actions: ShareActions) {
  */
 @Composable
 private fun PhotoButtons(hasPhoto: Boolean, actions: ShareActions) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val load: (Uri?) -> Unit = { uri ->
-        if (uri != null) scope.launch { MomentPhoto.load(context, uri)?.let(actions.onPhoto) }
-    }
-    var capture by remember { mutableStateOf<Uri?>(null) }
-    val camera =
-        rememberTakePicture { taken ->
-            if (taken) load(capture)
-        }
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia(), load)
+    val sources = rememberMomentPhotoSources(actions.onPhoto)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
-            onClick = {
-                capture = MomentPhoto.captureUri(context).also(camera)
-            },
+            onClick = sources.takePhoto,
             modifier = Modifier.heightIn(min = MBDimens.MinTouch),
         ) { Text(stringResource(Res.string.share_photo_camera)) }
         OutlinedButton(
-            onClick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onClick = sources.pickFromGallery,
             modifier = Modifier.heightIn(min = MBDimens.MinTouch),
         ) { Text(stringResource(Res.string.share_photo_gallery)) }
         if (hasPhoto) {
@@ -315,61 +278,6 @@ private fun TemplatePager(state: ShareUiState, content: ShareContent, layer: Gra
 }
 
 @Composable
-private fun ShareButtons(context: Context, layer: GraphicsLayer, text: String, onSaved: () -> Unit) {
-    val scope = rememberCoroutineScope()
-    val title = stringResource(Res.string.share_chooser)
-    val whatsapp = ShareFiles.isInstalled(context, ShareFiles.WHATSAPP)
-
-    fun share(target: String?) {
-        scope.launch {
-            val bitmap = layer.toImageBitmap().asAndroidBitmap()
-            val file = withContext(Dispatchers.IO) { ShareFiles.writePng(context, bitmap, fileName()) }
-            context.startActivity(
-                ShareFiles.shareIntent(ShareFiles.uriFor(context, file), "image/png", text, title, target),
-            )
-        }
-    }
-    Column(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(MBDimens.ScreenPadding),
-        verticalArrangement = Arrangement.spacedBy(MBDimens.SmallGap),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        BigActionButton(
-            stringResource(Res.string.share_button),
-            { share(null) },
-            BigActionKind.Primary,
-            Modifier.fillMaxWidth(),
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (whatsapp) {
-                TextButton(
-                    onClick = { share(ShareFiles.WHATSAPP) },
-                ) { Text(stringResource(Res.string.share_whatsapp)) }
-            }
-            if (ShareFiles.canSaveToGallery) {
-                val saved = stringResource(Res.string.share_saved)
-                val saveFailed = stringResource(Res.string.share_save_failed)
-                TextButton(onClick = {
-                    scope.launch {
-                        val bitmap = layer.toImageBitmap().asAndroidBitmap()
-                        val ok = withContext(Dispatchers.IO) { ShareFiles.saveToGallery(context, bitmap, fileName()) }
-                        Toast
-                            .makeText(
-                                context,
-                                if (ok) saved else saveFailed,
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                        if (ok) onSaved()
-                    }
-                }) { Text(stringResource(Res.string.share_save)) }
-            }
-        }
-    }
-}
-
-private fun fileName(): String = "molkky-board-${System.currentTimeMillis()}"
-
-@Composable
 private fun momentLabel(moment: Moment): String =
     stringResource(
         when (moment) {
@@ -429,3 +337,20 @@ private fun ShareFormat.label(): StringResource =
     }
 
 private const val PREVIEW_HEIGHT = 420
+
+/** Photo du moment : appareil photo ou photothèque du système, sans permission ; la photo reste en mémoire. */
+internal class MomentPhotoSources(
+    val takePhoto: () -> Unit,
+    val pickFromGallery: () -> Unit,
+)
+
+@Composable
+internal expect fun rememberMomentPhotoSources(onPhoto: (ImageBitmap) -> Unit): MomentPhotoSources
+
+/** Boutons de partage de la vignette enregistrée dans [layer], avec le texte d'accompagnement [text]. */
+@Composable
+internal expect fun ShareButtons(layer: GraphicsLayer, text: String)
+
+/** Mini-clip et GIF (Android seulement pour l'instant). */
+@Composable
+internal expect fun ReelSection(data: ReelData, text: String)

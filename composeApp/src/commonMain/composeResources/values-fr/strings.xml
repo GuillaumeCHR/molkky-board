@@ -90,6 +90,7 @@
     <string name="about_privacy_headline">Aucune donnée collectée. Molkky Board ne se connecte jamais à Internet.</string>
     <string name="about_privacy_no_ads">Molkky Board ne contient aucune publicité, aucun traceur publicitaire, aucun outil de mesure d'audience, et ne revend aucune donnée.</string>
     <string name="about_privacy_local">Quand plusieurs téléphones jouent ensemble, ils échangent directement entre eux, en chiffré, sur le réseau local. Le reste ne quitte votre téléphone que si vous choisissez de le partager.</string>
+    <string name="about_privacy_single">Vos parties restent sur votre téléphone. Rien n'en sort, sauf ce que vous choisissez de partager.</string>
     <string name="about_privacy_control">Vous pouvez sauvegarder, exporter ou supprimer vos données à tout moment, dans Réglages › Données.</string>
     <string name="about_privacy_open_source">Construite avec des bibliothèques open source (liste ci-dessous).</string>
     <string name="about_credits">Crédits</string>

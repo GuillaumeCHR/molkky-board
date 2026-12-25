@@ -1816,4 +1816,7 @@ et tiens-la à jour jusqu'à la publication.
   embarqué, `StartupLoader` commun, racine recomposée au changement de langue sans perdre la navigation. iPhone seul,
   portrait. « Rejoindre » et « Inviter » masqués sur iOS (`PlatformUi.nearby`). La CI lance l'app sur le simulateur
   et publie des captures.
-  **À revoir en I3** : l'encart « Vie privée » d'À propos parle des téléphones qui jouent ensemble, sans objet sur iOS.
+- I3 : partage d'image (écran commun, feuille de partage d'iOS), photo du moment et photo de joueur (photothèque
+  sans permission, appareil photo avec autorisation demandée par iOS, aucune métadonnée), licences iOS
+  (AboutLibraries hors ligne, 81 bibliothèques, toutes Apache 2.0), textes vrais sur iPhone : encart « Vie privée »
+  et aide sans la partie à côté, ni réglage de notification, ni lien Google Play (lien App Store après publication).

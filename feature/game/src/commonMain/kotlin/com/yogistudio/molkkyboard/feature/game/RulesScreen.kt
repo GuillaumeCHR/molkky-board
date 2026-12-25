@@ -54,6 +54,7 @@ import com.yogistudio.molkkyboard.feature.game.resources.help_players_a
 import com.yogistudio.molkkyboard.feature.game.resources.help_players_q
 import com.yogistudio.molkkyboard.feature.game.resources.help_privacy_a
 import com.yogistudio.molkkyboard.feature.game.resources.help_privacy_q
+import com.yogistudio.molkkyboard.feature.game.resources.help_privacy_single_a
 import com.yogistudio.molkkyboard.feature.game.resources.help_quick_a
 import com.yogistudio.molkkyboard.feature.game.resources.help_quick_q
 import com.yogistudio.molkkyboard.feature.game.resources.help_resume_a
@@ -61,6 +62,7 @@ import com.yogistudio.molkkyboard.feature.game.resources.help_resume_q
 import com.yogistudio.molkkyboard.feature.game.resources.help_search
 import com.yogistudio.molkkyboard.feature.game.resources.help_share_a
 import com.yogistudio.molkkyboard.feature.game.resources.help_share_q
+import com.yogistudio.molkkyboard.feature.game.resources.help_share_single_a
 import com.yogistudio.molkkyboard.feature.game.resources.help_theme_a
 import com.yogistudio.molkkyboard.feature.game.resources.help_theme_q
 import com.yogistudio.molkkyboard.feature.game.resources.rules_duel
@@ -216,21 +218,27 @@ private val PARTS =
         ),
     )
 
-/** Questions sur l'utilisation de l'app : affichées seulement dans l'écran « Aide ». */
-private val APP_HELP =
+/**
+ * Questions sur l'utilisation de l'app : affichées seulement dans l'écran « Aide ». Sans partie à côté ([nearby] faux,
+ * première version iOS), la question sur les téléphones disparaît et le partage se limite à l'image.
+ */
+private fun appHelp(nearby: Boolean): RulePart =
     RulePart(
         Res.string.help_app_title,
-        listOf(
+        listOfNotNull(
             RuleItem(Res.string.help_fix_q, Res.string.help_fix_a),
             RuleItem(Res.string.help_resume_q, Res.string.help_resume_a),
             RuleItem(Res.string.help_players_q, Res.string.help_players_a),
             RuleItem(Res.string.help_quick_q, Res.string.help_quick_a),
-            RuleItem(Res.string.help_phones_q, Res.string.help_phones_a),
-            RuleItem(Res.string.help_share_q, Res.string.help_share_a),
+            RuleItem(Res.string.help_phones_q, Res.string.help_phones_a).takeIf { nearby },
+            RuleItem(Res.string.help_share_q, if (nearby) Res.string.help_share_a else Res.string.help_share_single_a),
             RuleItem(Res.string.help_theme_q, Res.string.help_theme_a),
             RuleItem(Res.string.help_backup_q, Res.string.help_backup_a),
             RuleItem(Res.string.help_guide_q, Res.string.help_guide_a),
-            RuleItem(Res.string.help_privacy_q, Res.string.help_privacy_a),
+            RuleItem(
+                Res.string.help_privacy_q,
+                if (nearby) Res.string.help_privacy_a else Res.string.help_privacy_single_a,
+            ),
         ),
     )
 
@@ -247,11 +255,12 @@ fun RulesContent(
     modifier: Modifier = Modifier,
     appHelp: Boolean = false,
     footer: (@Composable () -> Unit)? = null,
+    nearby: Boolean = true,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val needle = query.trim().searchable()
     // Dans l'aide, les questions sur l'app viennent en premier : c'est ce qu'on y cherche le plus souvent.
-    val all = remember(appHelp) { if (appHelp) listOf(APP_HELP) + PARTS else PARTS }
+    val all = remember(appHelp, nearby) { if (appHelp) listOf(appHelp(nearby)) + PARTS else PARTS }
     // Texte cherché de chaque règle, dans la langue de l'écran.
     val texts = all.flatMap { it.rules }.associateWith { "${stringResource(it.title)} ${stringResource(it.body)}" }
     val parts =

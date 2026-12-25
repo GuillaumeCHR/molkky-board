@@ -14,3 +14,6 @@ class PhotoPicker(
  */
 @Composable
 internal expect fun rememberPhotoPicker(onResult: (String?) -> Unit): PhotoPicker
+
+/** Donnée à afficher (Coil) pour la photo enregistrée dans le profil, propre à la plateforme. */
+internal expect fun photoModel(photoUri: String): Any

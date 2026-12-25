@@ -36,10 +36,10 @@ import org.jetbrains.compose.resources.stringResource
  * même recherche ; en bas, une question à Yogi Studio par e-mail (l'utilisateur relit avant d'envoyer).
  */
 @Composable
-internal fun HelpScreen(onBack: () -> Unit) {
+internal fun HelpScreen(onBack: () -> Unit, nearby: Boolean = true) {
     Column(Modifier.fillMaxSize()) {
         MBTopBar(stringResource(Res.string.help_title), onBack)
-        RulesContent(Modifier.navigationBarsPadding(), appHelp = true, footer = { ContactCard() })
+        RulesContent(Modifier.navigationBarsPadding(), appHelp = true, footer = { ContactCard() }, nearby = nearby)
     }
 }
 

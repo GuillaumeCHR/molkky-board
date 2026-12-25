@@ -74,3 +74,6 @@ private fun rememberTakePicture(onResult: (Boolean) -> Unit): (Uri) -> Unit {
         }
     }
 }
+
+/** URI du fichier privé (`file://…`), lue telle quelle par Coil. */
+internal actual fun photoModel(photoUri: String): Any = photoUri
