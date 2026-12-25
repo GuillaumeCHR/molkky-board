@@ -221,6 +221,6 @@ Molkky Board est une application indépendante, éditée par Yogi Studio. Elle n
       workflow « TestFlight » et testé sur l'iPhone du porteur du projet.
 - [x] Captures 6,9 pouces (en, fr).
 - [x] Description française prête à coller.
-- [ ] Étiquette de confidentialité « Data Not Collected » remplie.
+- [x] Étiquette de confidentialité « Data Not Collected » remplie et publiée (2026-12-25).
 - [ ] Lien « Noter sur l'App Store » ajouté dans À propos une fois l'identifiant Apple de l'app connu
       (`PlatformUi.storeLink`).
