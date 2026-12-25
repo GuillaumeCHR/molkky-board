@@ -94,6 +94,7 @@
     <string name="about_privacy_control">You can back up, export or delete your data at any time, in Settings › Data.</string>
     <string name="about_privacy_open_source">Built with open source libraries (list below).</string>
     <string name="about_credits">Credits</string>
+    <string name="platform_coming_soon">Coming soon on iPhone.</string>
     <string name="about_licenses">Open source libraries</string>
     <string name="about_licenses_list">List of libraries</string>
     <string name="about_feedback_title">Test version</string>

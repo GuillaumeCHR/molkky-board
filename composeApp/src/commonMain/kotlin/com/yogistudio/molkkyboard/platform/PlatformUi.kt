@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.Flow
  * partie à côté (réseau local), feuille de partage, licences des bibliothèques, permission des notifications.
  */
 interface PlatformUi {
+    /** Partie à côté disponible (Android) : boutons « Rejoindre » et « Inviter des téléphones ». */
+    val nearby: Boolean get() = true
+
     /** Licences des bibliothèques open source (collectées au build). */
     @Composable
     fun Licenses(onBack: () -> Unit)

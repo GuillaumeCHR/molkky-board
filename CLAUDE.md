@@ -1809,3 +1809,11 @@ et tiens-la à jour jusqu'à la publication.
   `ARCHITECTURE.md`), job `ios` de la CI (compilation pour l'iPhone, tests communs sur le simulateur). Les
   bibliothèques iOS se compilent sur Linux. Noms de tests sans `,` ni parenthèses (refusés par Kotlin/Native).
   Empreinte de la chaîne Kotlin/Native pour macOS ajoutée à la main (contrôlée par le SHA-1 de Maven Central).
+- 2026-12-25 — Bundle ID `com.yogistudio.molkkyboard` enregistré et app « Molkky Board » créée dans App Store Connect
+  (par le porteur du projet). PR brouillon #21 pour la CI (pas de fusion sans accord).
+- I2 : app `iosApp` (projet Xcode généré par **XcodeGen** depuis `iosApp/project.yml`, version et empreinte
+  épinglées ; aucun `.xcodeproj` versionné), graphe Metro iOS, base et réglages dans « Application Support », SQLite
+  embarqué, `StartupLoader` commun, racine recomposée au changement de langue sans perdre la navigation. iPhone seul,
+  portrait. « Rejoindre » et « Inviter » masqués sur iOS (`PlatformUi.nearby`). La CI lance l'app sur le simulateur
+  et publie des captures.
+  **À revoir en I3** : l'encart « Vie privée » d'À propos parle des téléphones qui jouent ensemble, sans objet sur iOS.

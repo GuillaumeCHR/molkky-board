@@ -1,0 +1,7 @@
+// Réglages de l'app iOS, communs à Debug et Release.
+BUNDLE_ID = com.yogistudio.molkkyboard
+// Version affichée (comme Android) ; le numéro de build est fixé par la CI au moment de l'envoi (I4).
+MARKETING_VERSION = 1.1.0
+CURRENT_PROJECT_VERSION = 1
+// Équipe Apple de signature : renseignée en I4 (signature et TestFlight depuis la CI).
+TEAM_ID =

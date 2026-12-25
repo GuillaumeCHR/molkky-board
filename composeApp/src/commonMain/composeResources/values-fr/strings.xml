@@ -93,6 +93,7 @@
     <string name="about_privacy_control">Vous pouvez sauvegarder, exporter ou supprimer vos données à tout moment, dans Réglages › Données.</string>
     <string name="about_privacy_open_source">Construite avec des bibliothèques open source (liste ci-dessous).</string>
     <string name="about_credits">Crédits</string>
+    <string name="platform_coming_soon">Bientôt sur iPhone.</string>
     <string name="about_licenses">Bibliothèques open source</string>
     <string name="about_licenses_list">Liste des bibliothèques</string>
     <string name="about_feedback_title">Version de test</string>

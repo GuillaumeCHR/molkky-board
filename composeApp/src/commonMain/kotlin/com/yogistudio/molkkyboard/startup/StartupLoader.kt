@@ -15,14 +15,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import timber.log.Timber
-import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
  * Chargement de démarrage, lancé dès `Application.onCreate` et indépendant de l'animation d'intro : réglages
  * (et compteur de lancements), partie en cours à reprendre. Viendront la session et la synchronisation
  * (Phase 4). Un échec n'empêche jamais d'ouvrir le menu : l'app passe alors en mode hors ligne.
  */
+@OptIn(ExperimentalAtomicApi::class)
 @SingleIn(AppScope::class)
 class StartupLoader
     @Inject
@@ -36,7 +37,7 @@ class StartupLoader
         val state: StateFlow<StartupState> = mutableState.asStateFlow()
 
         fun start() {
-            if (!started.compareAndSet(false, true)) return
+            if (!started.compareAndSet(expectedValue = false, newValue = true)) return
             scope.launch {
                 val result =
                     runCatching {
@@ -49,10 +50,8 @@ class StartupLoader
                 mutableState.update { state ->
                     result.fold(
                         onSuccess = { state.copy(load = IntroLoadState.Ready, ongoingGameId = it) },
-                        onFailure = {
-                            Timber.w(it, "Chargement de démarrage incomplet")
-                            state.copy(load = IntroLoadState.Failed, settingsRead = true)
-                        },
+                        // Chargement incomplet : le menu s'ouvre quand même, en mode hors ligne.
+                        onFailure = { state.copy(load = IntroLoadState.Failed, settingsRead = true) },
                     )
                 }
             }

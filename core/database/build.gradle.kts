@@ -17,6 +17,10 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.sqlite.framework)
         }
+        // iOS : SQLite embarqué dans l'app (aucune bibliothèque système à lier).
+        iosMain.dependencies {
+            implementation(libs.androidx.sqlite.bundled)
+        }
         // Les tests tournent sur la JVM avec le SQLite embarqué (jamais livré dans l'app).
         jvmTest.dependencies {
             implementation(libs.androidx.room.testing)

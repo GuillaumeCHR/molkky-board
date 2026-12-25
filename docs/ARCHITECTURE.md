@@ -74,14 +74,30 @@ JetBrains (Jetpack Navigation 2.10.2 conservée sur Android). Versions dans `gra
     (`AVAudioPlayer`, session « ambiante » muette en silencieux), écran allumé (`idleTimerDisabled`),
     anti-tapjacking sans objet sur iOS ;
   - `composeApp` : modèle de l'appareil (`uname`), e-mail par `mailto:`, langue de l'app (`AppleLanguages` et
-    `AppLanguageChanges`, que la racine iOS observera pour se recomposer), sauvegarde écrite dans Documents (app
+    `AppLanguageChanges`, que la racine iOS observe pour se recomposer), sauvegarde écrite dans Documents (app
     Fichiers), restauration par `UIDocumentPickerViewController` ;
   - **pas encore faite** : photo du joueur (le choix est annulé, le joueur garde son emblème).
 - **iOS** : cibles `iosArm64` et `iosSimulatorArm64` dans tous les modules multiplateformes. Les bibliothèques se
   compilent sur Linux (job `build`) ; le job `ios` de la CI (macOS) compile pour l'iPhone et exécute les tests
   communs sur le simulateur. Kotlin/Native refuse `,`, `(` et `)` dans les noms de tests entre accents graves.
-  Restent : app iOS (`iosApp`, graphe Metro, base et réglages dans le conteneur de l'app), écrans de `PlatformUi`,
-  signature et TestFlight. Première version iOS : un seul téléphone (ni partie à côté, ni vidéo ou GIF).
+  Première version iOS : un seul téléphone (ni partie à côté, ni vidéo ou GIF).
+- **App iOS** (`iosApp`, I2) : projet Xcode décrit en texte (`iosApp/project.yml`) et généré par XcodeGen (version et
+  SHA-256 épinglés) dans la CI, jamais versionné ; app SwiftUI minimale qui affiche `MainViewController()` de
+  `composeApp` (framework statique `ComposeApp`, compilé par `embedAndSignAppleFrameworkForXcode`). iPhone seulement,
+  portrait, iOS 16 ou plus.
+  - Graphe Metro `IosAppGraph` (`composeApp/iosMain`), alimenté par les liaisons iOS : base Room (SQLite embarqué
+    `sqlite-bundled`) et réglages DataStore dans « Application Support » (privé, absent de l'app Fichiers), fichiers
+    de l'utilisateur, photos (vide, I3), sauvegardes (Documents, lecture bornée en POSIX). `StartupLoader` est
+    désormais commun aux deux plateformes.
+  - Racine : thème et style de fenêtre accordés au réglage (barre d'état lisible), `key(langue)` sur
+    `AppLanguageChanges` avec une pile de navigation conservée.
+  - `PlatformUi.nearby = false` : « Rejoindre » et « Inviter des téléphones » masqués ; licences et partage
+    affichent « Bientôt sur iPhone » (I3) ; pas de notification de partie en cours.
+  - `Info.plist` : nom, langues en et fr, `mailto`, partage de fichiers (Documents dans l'app Fichiers), écran de
+    lancement bouleau, `ITSAppUsesNonExemptEncryption = false`.
+  - CI : après les tests, `tools/ios/simulator-smoke.sh` construit l'app, la lance sur le simulateur (anglais,
+    français, sombre), vérifie qu'elle tourne encore et publie les captures (artefact `ios-screenshots`).
+  Restent : écrans de `PlatformUi` et photo (I3), icône, signature et TestFlight (I4).
 - **Tests** : `commonTest` pour le code pur (moteur, statistiques, protocole) ; `androidHostTest` (Robolectric,
   captures Roborazzi) pour les écrans ; `androidDeviceTest` pour l'encodage vidéo.
 - **Qualité** : ktlint et detekt partout ; Android Lint par `lintDebug` (modules Android) et `lintAndroidMain`
