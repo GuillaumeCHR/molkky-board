@@ -105,9 +105,55 @@ molkky,score,compteur,quilles,finlandaises,jeu,plein,air,jardin,famille,équipe,
 **Texte promotionnel (170 max)**
 Le tableau de score de vos parties de Mölkky : l'app applique les règles, corrige les erreurs sans histoire et fait vivre chaque lancer. Sans compte ni pub, hors ligne.
 
-**Description** : reprendre `docs/store/listing/fr-FR.md` (description longue) en retirant les passages « Plusieurs
-téléphones, une partie », « mini-vidéo » et ceux qui parlent des « autres téléphones de la partie », et en
-remplaçant « vos téléphones » par « votre iPhone ». Version prête à coller à rédiger avec la première soumission.
+**Description (4000 max)** — 3322 caractères
+
+Molkky Board est le compteur de points de vos parties de Mölkky, le jeu de quilles finlandaises : l'app tient le tableau des scores, et tout le monde garde les yeux sur les quilles. Elle applique les règles, corrige les erreurs sans histoire et fait vivre chaque lancer.
+
+Une saisie rapide et sans erreur
+• Deux façons de saisir : toucher les quilles tombées, ou taper directement les points du lancer (0 à 12) sur le pavé rapide.
+• Un aperçu avant validation (« +7 → 38 ») : rien n'est enregistré sans « Valider », donc pas de tour sauté par erreur.
+• Un lancer mal saisi ? Corrigez ou supprimez n'importe quel lancer, même plusieurs tours plus tard : scores, retours à 25, éliminations et vainqueur sont recalculés.
+• Le dernier lancer s'annule d'un simple tap.
+
+Toutes les règles, appliquées pour vous
+• 50 points exactement, retour à 25 en cas de dépassement, élimination après trois ratés consécutifs.
+• En solo ou en équipes, avec un ordre de passage réglé par glisser-déposer et modifiable entre deux tours.
+• Un joueur arrive en retard ? Ajoutez-le en cours de partie. Un autre doit partir ? Retirez-le.
+• Règles avancées : objectif, dépassement, ratés, et un mode famille pour équilibrer les niveaux.
+• Le tour est toujours affiché, le tableau des scores à un tap.
+• Matchs en deux manches avec le départage officiel, le Mölkkout.
+
+Quatre façons de jouer
+• Classique : les règles officielles, ou vos propres variantes.
+• Mort subite : dépasser 50 élimine sur-le-champ.
+• Duel mölkkout : à deux, cinq quilles, quelques lancers.
+• Killer : une quille et des vies chacun. Faites tomber la vôtre pour devenir tueur, puis visez celles des autres. Le dernier en vie gagne.
+
+Pour découvrir le jeu
+• Une aide intégrée avec recherche : mode d'emploi, règles en schémas animés, questions fréquentes.
+• La formation de départ des quilles et la distance de lancer, d'un coup d'œil.
+• Une première partie guidée en quelques bulles, sans vidéo à regarder.
+
+Chaque lancer devient un moment
+• Animations de victoire, d'élimination et du fameux « 12 ! ».
+• Annonces vocales hors ligne, au choix : « Au tour de Léa, il lui faut 7 ».
+• Équipes nommées, avec couleur, emblème et palmarès.
+• Hall of Fame des joueurs et des équipes : victoires, victoire la plus rapide, partie parfaite, autres records et badges.
+• Statistiques et historique complet de vos parties.
+• Vos plus beaux moments en image, créée sur votre iPhone et prête à partager, avec ou sans photo du moment.
+
+Fiable, même en plein soleil
+• La partie est enregistrée à chaque lancer : si l'app se ferme, vous reprenez là où vous en étiez.
+• Des scores lisibles avec les grandes tailles de texte, un thème clair ou sombre, un mode « Plein soleil » à fort contraste et l'écran maintenu allumé.
+• Fonctionne entièrement hors ligne. En français et en anglais.
+
+Respect de votre vie privée
+• Aucune publicité, aucun traceur, aucun outil de mesure d'audience.
+• Aucun compte, aucune donnée collectée : vos parties restent sur votre iPhone.
+• Rien ne quitte votre iPhone, sauf ce que vous choisissez de partager.
+• Logiciel libre sous licence GNU GPL v3 : le code source est public.
+
+Molkky Board est une application indépendante, éditée par Yogi Studio. Elle n'est ni affiliée à Tactic Games ni approuvée par cette société. Mölkky® est une marque déposée de Tactic Games Oy.
 
 ## Captures d'écran
 
@@ -128,7 +174,7 @@ remplaçant « vos téléphones » par « votre iPhone ». Version prête à col
 - [ ] Clé d'API App Store Connect créée et rangée (décision du porteur du projet), premier build envoyé par le
       workflow « TestFlight » et testé sur l'iPhone du porteur du projet.
 - [x] Captures 6,9 pouces (en, fr).
-- [ ] Description française prête à coller.
+- [x] Description française prête à coller.
 - [ ] Étiquette de confidentialité « Data Not Collected » remplie.
 - [ ] Lien « Noter sur l'App Store » ajouté dans À propos une fois l'identifiant Apple de l'app connu
       (`PlatformUi.storeLink`).
