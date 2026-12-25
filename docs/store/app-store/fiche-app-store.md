@@ -47,7 +47,7 @@ molkky,score,keeper,skittles,finnish,lawn,game,scoreboard,counter,tally,outdoor,
 **Texte promotionnel (170 max)**
 The scoreboard for your Mölkky games: the app applies the rules, fixes mistakes without fuss and brings every throw to life. No account, no ads, works offline.
 
-**Description (4000 max)**
+**Description (4000 max)** — 3113 caractères
 
 Molkky Board is the score keeper for your Mölkky games, the Finnish skittles lawn game: the app runs the scoreboard so everyone can keep their eyes on the pins. The app applies the rules, fixes mistakes without fuss and brings every throw to life.
 
@@ -62,6 +62,7 @@ Every rule, applied for you
 • Solo or team play, with a throwing order you set by drag and drop and can still change between rounds.
 • Someone arrives late? Add them mid-game. Someone has to leave? Remove them.
 • Advanced rules: target score, what happens when you go over, what happens after three misses, and a family mode to balance skill levels.
+• The round number is always on screen, and the full scoreboard is one tap away.
 • Two-set matches with the official tie-break, the Mölkkout.
 
 Four ways to play
@@ -77,10 +78,11 @@ New to the game?
 
 Every throw becomes a moment
 • Animations for victories, eliminations and the famous "12!".
-• Optional voice announcements: "Léa to throw, needs 7".
+• Optional offline voice announcements: "Léa to throw, needs 7".
 • Named teams with their own color and emblem, building up their track record game after game.
-• A Hall of Fame for players and teams, records, badges, statistics and a complete history.
-• Your best moments as an image, created on your iPhone and ready to share.
+• A Hall of Fame for players and teams: wins, fastest win, perfect game, and more records and badges.
+• Statistics and a complete history of your games.
+• Your best moments as an image, created on your iPhone and ready to share, with or without a photo of the moment.
 
 Reliable, even in bright sunlight
 • The game is saved after every throw: if the app closes, you pick up right where you left off.
@@ -90,6 +92,7 @@ Reliable, even in bright sunlight
 Your privacy, respected
 • No advertising, no trackers, no audience measurement tools.
 • No account and no data collected: your games stay on your iPhone.
+• Nothing leaves your iPhone unless you choose to share it.
 • Free software under the GNU GPL v3: the source code is public.
 
 Molkky Board is an independent app published by Yogi Studio. It is not affiliated with or endorsed by Tactic Games. Mölkky® is a registered trademark of Tactic Games Oy.
