@@ -9,5 +9,6 @@ plugins {
     alias(libs.plugins.metro) apply false
     alias(libs.plugins.roborazzi) apply false
     alias(libs.plugins.aboutlibraries) apply false
+    alias(libs.plugins.aboutlibraries.kmp) apply false
     alias(libs.plugins.room) apply false
 }

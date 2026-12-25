@@ -6,3 +6,5 @@ import androidx.compose.runtime.Composable
 @Composable
 internal actual fun rememberPhotoPicker(onResult: (String?) -> Unit): PhotoPicker =
     PhotoPicker(takePhoto = { onResult(null) }, pickFromGallery = { onResult(null) })
+
+internal actual fun photoModel(photoUri: String): Any = photoUri

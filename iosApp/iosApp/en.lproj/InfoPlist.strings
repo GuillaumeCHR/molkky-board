@@ -1,1 +1,3 @@
 "CFBundleDisplayName" = "Molkky Board";
+"NSCameraUsageDescription" = "Take a photo of a player, or of the moment to share.";
+"NSPhotoLibraryAddUsageDescription" = "Save the game card to your photos.";

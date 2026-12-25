@@ -26,6 +26,12 @@
 		<string>en</string>
 		<string>fr</string>
 	</array>
+	<!-- Photo de joueur et photo du moment (facultatives) ; la photothèque, elle, ne demande aucune permission. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo of a player, or of the moment to share.</string>
+	<!-- « Enregistrer l'image » de la feuille de partage : ajout seul, sans lecture de la photothèque. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save the game card to your photos.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!-- « Envoyer un retour », « Écrire à Yogi Studio » : ouvrir l'app d'e-mail par un lien mailto. -->

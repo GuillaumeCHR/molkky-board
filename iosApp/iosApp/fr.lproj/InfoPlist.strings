@@ -1,1 +1,3 @@
 "CFBundleDisplayName" = "Molkky Board";
+"NSCameraUsageDescription" = "Prendre en photo un joueur, ou le moment à partager.";
+"NSPhotoLibraryAddUsageDescription" = "Enregistrer la vignette de la partie dans vos photos.";

@@ -97,7 +97,19 @@ JetBrains (Jetpack Navigation 2.10.2 conservée sur Android). Versions dans `gra
     lancement bouleau, `ITSAppUsesNonExemptEncryption = false`.
   - CI : après les tests, `tools/ios/simulator-smoke.sh` construit l'app, la lance sur le simulateur (anglais,
     français, sombre), vérifie qu'elle tourne encore et publie les captures (artefact `ios-screenshots`).
-  Restent : écrans de `PlatformUi` et photo (I3), icône, signature et TestFlight (I4).
+- **Écrans propres à iOS** (I3) :
+  - partage : l'écran de partage est désormais commun (`feature:share`), seuls la feuille de partage, la photo du
+    moment et le mini-clip passent par `expect`. Sur iOS, PNG produit de zéro dans le dossier temporaire et
+    `UIActivityViewController` (qui offre aussi « Enregistrer l'image ») ; ni mini-clip ni GIF ;
+  - photos (joueur et moment) : `PHPickerViewController` (aucune permission) ou appareil photo
+    (`NSCameraUsageDescription`), image redessinée à l'endroit et réencodée (aucune métadonnée), utilitaires dans
+    `core:designsystem/iosMain` ; photos de joueurs dans `Library/avatars`, chemin **relatif** dans le profil (le
+    dossier de l'app change de chemin à chaque mise à jour sur iOS), résolu à l'affichage (`photoModel`) ;
+  - licences : AboutLibraries (plugin multiplateforme, hors ligne) sur les klibs de l'iPhone, livrées dans les
+    ressources iOS (`files/aboutlibraries.json`) ;
+  - textes : `PlatformUi.nearby`, `ongoingNotification` et `storeLink` adaptent l'encart « Vie privée », l'aide, le
+    réglage de notification et le lien « Noter » (masqué sur iOS jusqu'à la publication sur l'App Store).
+  Restent : icône, signature et TestFlight (I4).
 - **Tests** : `commonTest` pour le code pur (moteur, statistiques, protocole) ; `androidHostTest` (Robolectric,
   captures Roborazzi) pour les écrans ; `androidDeviceTest` pour l'encodage vidéo.
 - **Qualité** : ktlint et detekt partout ; Android Lint par `lintDebug` (modules Android) et `lintAndroidMain`

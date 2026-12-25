@@ -42,6 +42,7 @@ import com.yogistudio.molkkyboard.app.resources.about_privacy_no_ads
 import com.yogistudio.molkkyboard.app.resources.about_privacy_open_source
 import com.yogistudio.molkkyboard.app.resources.about_privacy_policy
 import com.yogistudio.molkkyboard.app.resources.about_privacy_policy_url
+import com.yogistudio.molkkyboard.app.resources.about_privacy_single
 import com.yogistudio.molkkyboard.app.resources.about_privacy_title
 import com.yogistudio.molkkyboard.app.resources.about_publisher
 import com.yogistudio.molkkyboard.app.resources.about_rate
@@ -60,6 +61,7 @@ import com.yogistudio.molkkyboard.core.designsystem.component.MolkkyBoardLogotyp
 import com.yogistudio.molkkyboard.core.designsystem.theme.MBDimens
 import com.yogistudio.molkkyboard.platform.LocalBuildInfo
 import com.yogistudio.molkkyboard.platform.SUPPORT_EMAIL
+import com.yogistudio.molkkyboard.platform.StoreLink
 import com.yogistudio.molkkyboard.platform.deviceSummary
 import com.yogistudio.molkkyboard.platform.rememberEmailComposer
 import com.yogistudio.molkkyboard.platform.rememberUrlOpener
@@ -72,7 +74,13 @@ import org.jetbrains.compose.resources.stringResource
  * retour ».
  */
 @Composable
-internal fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
+internal fun AboutScreen(
+    onBack: () -> Unit,
+    onLicenses: () -> Unit,
+    /** Partie à côté disponible : l'encart « Vie privée » décrit alors les échanges entre téléphones. */
+    nearby: Boolean = true,
+    storeLink: StoreLink? = StoreLink.GooglePlay,
+) {
     val openUrl = rememberUrlOpener()
     val sendEmail = rememberEmailComposer()
     val build = LocalBuildInfo.current
@@ -106,7 +114,7 @@ internal fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
                 )
                 listOf(
                     Res.string.about_privacy_no_ads,
-                    Res.string.about_privacy_local,
+                    if (nearby) Res.string.about_privacy_local else Res.string.about_privacy_single,
                     Res.string.about_privacy_control,
                     Res.string.about_privacy_open_source,
                 ).forEach {
@@ -127,13 +135,15 @@ internal fun AboutScreen(onBack: () -> Unit, onLicenses: () -> Unit) {
             LicenseCard()
             // Un simple lien vers la fiche : pas d'API In-App Review (bibliothèque Google propriétaire, exclue de
             // F-Droid), et jamais de sollicitation pendant le jeu.
-            val storeUrl = stringResource(Res.string.about_rate_url)
-            AboutCard(Res.string.about_rate_title) {
-                Text(stringResource(Res.string.about_rate_hint), style = MaterialTheme.typography.bodyLarge)
-                OutlinedButton(
-                    onClick = { openUrl(storeUrl) },
-                    modifier = Modifier.heightIn(min = MBDimens.MinTouch),
-                ) { Text(stringResource(Res.string.about_rate)) }
+            if (storeLink == StoreLink.GooglePlay) {
+                val storeUrl = stringResource(Res.string.about_rate_url)
+                AboutCard(Res.string.about_rate_title) {
+                    Text(stringResource(Res.string.about_rate_hint), style = MaterialTheme.typography.bodyLarge)
+                    OutlinedButton(
+                        onClick = { openUrl(storeUrl) },
+                        modifier = Modifier.heightIn(min = MBDimens.MinTouch),
+                    ) { Text(stringResource(Res.string.about_rate)) }
+                }
             }
             if (build.feedback) {
                 val subject = stringResource(Res.string.about_feedback_subject)

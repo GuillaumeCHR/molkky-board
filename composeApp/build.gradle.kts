@@ -4,6 +4,7 @@
 plugins {
     alias(libs.plugins.molkkyboard.kmp.feature)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.aboutlibraries.kmp)
 }
 
 kotlin {
@@ -32,6 +33,8 @@ kotlin {
         // Metro assemble le graphe iOS depuis les modules visibles à la compilation : la base Room et les réglages y
         // contribuent leurs versions iOS (dépendances internes de core:data, invisibles sinon).
         iosMain.dependencies {
+            implementation(projects.feature.share)
+            implementation(libs.aboutlibraries.compose.m3)
             implementation(projects.core.data)
             implementation(projects.core.database)
             implementation(projects.core.datastore)
@@ -50,4 +53,32 @@ compose.resources {
     packageOfResClass = "com.yogistudio.molkkyboard.app.resources"
     // Public : l'app Android lit aussi quelques textes de ce module.
     publicResClass = true
+}
+
+// Licences des bibliothèques de l'app iOS (cible iosArm64, celle de l'iPhone), collectées au build sans aucun accès
+// réseau et livrées dans les ressources iOS (`files/aboutlibraries.json`). L'app Android a sa propre liste (:app).
+aboutLibraries {
+    offlineMode = true
+}
+
+// AboutLibraries ne lit que les configurations « <cible>CompileClasspath » : celle-ci reprend les klibs avec
+// lesquelles l'app iPhone est compilée (mêmes dépendances, mêmes attributs).
+val iosArm64CompileClasspath: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    val klibs = configurations.getByName("iosArm64CompileKlibraries")
+    extendsFrom(klibs)
+    klibs.attributes.keySet().forEach { key ->
+        @Suppress("UNCHECKED_CAST")
+        attributes.attribute(key as Attribute<Any>, klibs.attributes.getAttribute(key)!!)
+    }
+}
+
+val iosLicenses =
+    tasks.named<com.mikepenz.aboutlibraries.plugin.AboutLibrariesTask>("exportLibraryDefinitionsIosArm64") {
+        configureOutputFile(layout.buildDirectory.file("generated/aboutLibrariesIos/files/aboutlibraries.json"))
+    }
+
+compose.resources {
+    customDirectory("iosMain", iosLicenses.map { layout.buildDirectory.dir("generated/aboutLibrariesIos").get() })
 }

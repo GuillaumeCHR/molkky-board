@@ -169,18 +169,21 @@ fun MolkkyBoardNavHost(
                         onPlayfulRules = { navController.navigate(PlayfulRulesRoute) },
                         onHelp = { navController.navigate(HelpRoute) },
                         onReplayGuide = { navController.navigate(SetupRoute) },
+                        notification = platform.ongoingNotification,
                     )
                 }
                 readable<AboutRoute> {
                     AboutScreen(
                         onBack = navController::navigateUp,
                         onLicenses = { navController.navigate(LicensesRoute) },
+                        nearby = platform.nearby,
+                        storeLink = platform.storeLink,
                     )
                 }
                 readable<LicensesRoute> { platform.Licenses(onBack = navController::navigateUp) }
                 readable<PlayfulRulesRoute> { PlayfulRulesScreen(onBack = navController::navigateUp) }
                 readable<RulesRoute> { RulesScreen(onBack = navController::navigateUp) }
-                readable<HelpRoute> { HelpScreen(onBack = navController::navigateUp) }
+                readable<HelpRoute> { HelpScreen(onBack = navController::navigateUp, nearby = platform.nearby) }
                 readable<PlacementRoute> { PlacementScreen(onBack = navController::navigateUp) }
                 readable<JoinRoute> { entry ->
                     platform.Join(

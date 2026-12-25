@@ -42,7 +42,7 @@ import kotlin.coroutines.coroutineContext
 
 /** Mini-vidéo MP4 ou GIF : génération sur le téléphone avec progression et annulation, puis partage du fichier. */
 @Composable
-internal fun ReelSection(data: ReelData, text: String) {
+internal actual fun ReelSection(data: ReelData, text: String) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }

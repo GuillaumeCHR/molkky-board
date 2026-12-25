@@ -13,6 +13,12 @@ interface PlatformUi {
     /** Partie à côté disponible (Android) : boutons « Rejoindre » et « Inviter des téléphones ». */
     val nearby: Boolean get() = true
 
+    /** Notification de partie en cours disponible (Android) : réglage affiché. */
+    val ongoingNotification: Boolean get() = true
+
+    /** Lien « Noter » vers la fiche de l'app, ou `null` s'il n'y en a pas encore. */
+    val storeLink: StoreLink? get() = StoreLink.GooglePlay
+
     /** Licences des bibliothèques open source (collectées au build). */
     @Composable
     fun Licenses(onBack: () -> Unit)
@@ -44,6 +50,9 @@ class GameSharing(
     val notices: Flow<String>,
     val leave: () -> Unit,
 )
+
+/** Fiche de l'app dans une boutique, pour le lien « Noter ». */
+enum class StoreLink { GooglePlay, }
 
 /** Version de l'app et options de build. */
 data class BuildInfo(
