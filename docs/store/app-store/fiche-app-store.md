@@ -28,6 +28,49 @@ localisation française en plus.
 - Permissions affichées par iOS : appareil photo (photo de joueur ou du moment, facultative) et ajout à la photothèque
   (« Enregistrer l'image » depuis la feuille de partage). La photothèque elle-même n'est jamais lue (sélecteur système).
 
+### Marche à suivre dans App Store Connect
+
+App Store Connect › Apps › Molkky Board › **Confidentialité de l'app** (*App Privacy*) :
+
+1. **URL de la politique de confidentialité** : `https://guillaumechr.github.io/molkky-board-site/privacy.html` ›
+   Enregistrer.
+2. **Commencer** (*Get Started*) › « Est-ce que vous ou vos partenaires tiers collectez des données depuis cette
+   app ? » › **Non, nous ne collectons aucune donnée depuis cette app** › Enregistrer.
+3. **Publier** (*Publish*) : l'étiquette affichée sur la fiche devient « Aucune donnée collectée ».
+
+Pourquoi « Non » est exact, d'après la définition d'Apple (« collecter » = transmettre des données hors de l'appareil
+de façon à ce que le développeur ou ses partenaires y aient accès plus longtemps que le temps de répondre à la
+requête, page *App Privacy Details*) :
+
+- l'app iOS n'ouvre aucune connexion réseau et n'embarque aucun SDK tiers (AboutLibraries : 81 bibliothèques, toutes
+  open source, aucune de mesure) ;
+- **« Écrire à Yogi Studio » / « Poser une question »** ouvrent l'app d'e-mail de l'iPhone par un lien `mailto:` :
+  l'app ne transmet rien elle-même, la personne voit et envoie le message. C'est une demande d'assistance facultative,
+  hors de la fonction principale, que la page d'Apple range dans la **divulgation facultative** (*optional disclosure*,
+  exemple cité : « customer service requests ») ;
+- **sauvegarde et partage** : fichier ou image remis à l'app que la personne choisit (Fichiers, Messages…), rien ne
+  passe par Yogi Studio ;
+- **données d'Apple** (rapports de plantage et commentaires TestFlight, App Analytics) : « You are not responsible
+  for disclosing data collected by Apple ». Si un jour l'app lit elle-même ces données ou en ajoute, revoir l'étiquette.
+
+À revoir avant d'ajouter sur iOS : partie à côté (réseau local, toujours sans collecte), rapports de plantage dans
+l'app, comptes (phase 4, collecte réelle : e-mail, pseudo, parties).
+
+### Manifeste de confidentialité (`iosApp/iosApp/PrivacyInfo.xcprivacy`)
+
+Distinct de l'étiquette : depuis le 2024-05-01, App Store Connect refuse une app qui utilise une *required reason
+API* sans la déclarer dans ce fichier. Déclaré : aucun suivi, aucun domaine de suivi, aucune donnée collectée, et
+trois catégories d'API avec leur raison :
+
+| Catégorie | Raison | Usage dans l'app |
+|---|---|---|
+| UserDefaults | CA92.1 | langue de l'app (`AppleLanguages`), lue et écrite par l'app seule |
+| Horodatage des fichiers | C617.1 | SQLite embarqué et DataStore, fichiers du conteneur de l'app |
+| Temps depuis le démarrage | 35F9.1 | temps écoulé (animations, horloges de Compose et de Kotlin/Native), jamais envoyé |
+
+L'espace disque n'est pas utilisé. Si App Store Connect envoie un e-mail « ITMS-91053 » après un envoi, il nomme la
+catégorie manquante : l'ajouter ici avec la raison qui correspond à l'usage réel.
+
 ## Notes pour l'examen (App Review Information)
 
 > No account or sign-in. The app works fully offline on a single iPhone. To try it: New game › add two players ›
