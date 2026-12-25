@@ -1836,3 +1836,11 @@ et tiens-la à jour jusqu'à la publication.
   étape (« not acquired by Runner ») se relance tel quel ; une relance de TestFlight redemande l'approbation.
 - 2026-12-25 — À propos sur iPhone : **« Noter sur l'App Store »** (lien `apps.apple.com/app/id6852189472?action=write-review`,
   `StoreLink.AppStore`) ; PR #22, à fusionner avec accord.
+- 2026-12-25 — **Premier build iOS sur TestFlight** (1.1.0, build 2, run 51837230205) : archivé, signé et envoyé
+  par la CI, installé par le porteur du projet sur son iPhone. Groupe de test interne « Yogi Studio » (distribution
+  automatique, non modifiable). Étiquette de confidentialité **« Données non collectées » publiée** dans App Store
+  Connect ; version de la fiche renommée **1.1.0** (alignée sur Android). PR #22 fusionnée (manifeste de
+  confidentialité, lien App Store). Le build 2 n'a ni le manifeste ni le lien : prochain envoi = build 3.
+- 2026-12-25 — **À faire avant avril 2027** : construire avec le SDK iOS 27 (Xcode 27), exigé par App Store Connect
+  (avertissement ITMS-90725 sur le build 2, sans effet aujourd'hui). Restent pour la soumission : textes et captures
+  de la fiche 1.1.0 (prêts dans `docs/store/app-store/`), retours du test sur iPhone.
