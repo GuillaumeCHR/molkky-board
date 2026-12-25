@@ -1,0 +1,127 @@
+# Fiche App Store — Molkky Board (iPhone)
+
+À coller dans App Store Connect › Apps › Molkky Board. Première version iOS : **un seul téléphone** (ni partie à côté,
+ni mini-vidéo ni GIF) ; tout ce qui suit doit rester vrai pour cette version. Langue principale : anglais (États-Unis),
+localisation française en plus.
+
+## Informations de l'app (App Information)
+
+| Champ | Valeur |
+|---|---|
+| Nom (30 max) | Molkky Board |
+| Bundle ID | com.yogistudio.molkkyboard |
+| Catégorie principale | Sports |
+| Catégorie secondaire | Jeux › Jeux de société (*Board*), facultatif |
+| Droits de contenu | Aucun contenu de tiers |
+| Classification par âge | 4+ (aucune case cochée : ni violence, ni jeux d'argent, ni contenu généré, ni Internet) |
+| Prix | Gratuit, tous pays ; aucun achat intégré |
+| URL de la politique de confidentialité | https://guillaumechr.github.io/molkky-board-site/privacy.html (fr : `/fr/confidentialite.html`) |
+| URL d'assistance | https://guillaumechr.github.io/molkky-board-site/ |
+| Copyright | 2026 Yogi Studio |
+| Chiffrement (export) | Aucun : `ITSAppUsesNonExemptEncryption = false` dans l'`Info.plist`, la question n'est plus posée |
+
+## Confidentialité de l'app (App Privacy, « étiquette nutritionnelle »)
+
+- **Collecte de données : « Non, nous ne collectons aucune donnée depuis cette app »** (*Data Not Collected*).
+- Vrai pour la version iOS : aucune connexion réseau, aucun SDK tiers ; les parties, profils et photos restent sur
+  l'iPhone ; une sauvegarde ou un partage n'a lieu que si l'utilisateur le choisit, vers l'app qu'il choisit.
+- Permissions affichées par iOS : appareil photo (photo de joueur ou du moment, facultative) et ajout à la photothèque
+  (« Enregistrer l'image » depuis la feuille de partage). La photothèque elle-même n'est jamais lue (sélecteur système).
+
+## Notes pour l'examen (App Review Information)
+
+> No account or sign-in. The app works fully offline on a single iPhone. To try it: New game › add two players ›
+> Start the game › tap the fallen pins › OK. Sharing creates an image on the device and opens the iOS share sheet.
+> Mölkky® is a registered trademark of Tactic Games Oy; this independent app is not affiliated with Tactic Games.
+
+Contact : yogistudiofr@gmail.com (le téléphone demandé par Apple est saisi par le porteur du projet, pas ici).
+
+## Anglais (en-US)
+
+**Sous-titre (30 max)** — 27 caractères
+Mölkky score keeper & rules
+
+**Mots-clés (100 max, séparés par des virgules, sans espace)** — 96 caractères
+molkky,score,keeper,skittles,finnish,lawn,game,scoreboard,counter,tally,outdoor,yard,family,team
+
+**Texte promotionnel (170 max)**
+The scoreboard for your Mölkky games: the app applies the rules, fixes mistakes without fuss and brings every throw to life. No account, no ads, works offline.
+
+**Description (4000 max)**
+
+Molkky Board is the score keeper for your Mölkky games, the Finnish skittles lawn game: the app runs the scoreboard so everyone can keep their eyes on the pins. The app applies the rules, fixes mistakes without fuss and brings every throw to life.
+
+Fast, mistake-proof scoring
+• Two ways to enter a throw: tap the fallen pins, or type the points of the throw (0 to 12) on the quick pad.
+• A preview before you confirm ("+7 → 38"): nothing is saved until you tap OK, so no turn is skipped by accident.
+• Entered a throw wrong? Edit or delete any throw, even several rounds later: scores, drops back to 25, eliminations and the winner are all recalculated.
+• Undo the last throw with a single tap.
+
+Every rule, applied for you
+• Exactly 50 points, back to 25 if you go over, out after three misses in a row.
+• Solo or team play, with a throwing order you set by drag and drop and can still change between rounds.
+• Someone arrives late? Add them mid-game. Someone has to leave? Remove them.
+• Advanced rules: target score, what happens when you go over, what happens after three misses, and a family mode to balance skill levels.
+• Two-set matches with the official tie-break, the Mölkkout.
+
+Four ways to play
+• Classic: the official rules, or your own variants.
+• Sudden death: going over 50 knocks you out on the spot.
+• Mölkkout duel: two sides, five pins, a few throws.
+• Killer: everyone gets a pin and a few lives. Knock down your own pin to become a killer, then aim at the others'. Last one standing wins.
+
+New to the game?
+• Built-in help with search: using the app, rules with simple animated diagrams, and frequently asked questions.
+• The starting formation of the pins and the throwing distance, at a glance.
+• A guided first game with a few tips, no video to watch.
+
+Every throw becomes a moment
+• Animations for victories, eliminations and the famous "12!".
+• Optional voice announcements: "Léa to throw, needs 7".
+• Named teams with their own color and emblem, building up their track record game after game.
+• A Hall of Fame for players and teams, records, badges, statistics and a complete history.
+• Your best moments as an image, created on your iPhone and ready to share.
+
+Reliable, even in bright sunlight
+• The game is saved after every throw: if the app closes, you pick up right where you left off.
+• Large text sizes, light or dark theme, a high-contrast "Bright sunlight" mode, and the screen stays on.
+• Works fully offline. In English and French.
+
+Your privacy, respected
+• No advertising, no trackers, no audience measurement tools.
+• No account and no data collected: your games stay on your iPhone.
+• Free software under the GNU GPL v3: the source code is public.
+
+Molkky Board is an independent app published by Yogi Studio. It is not affiliated with or endorsed by Tactic Games. Mölkky® is a registered trademark of Tactic Games Oy.
+
+## Français (fr-FR)
+
+**Sous-titre (30 max)** — 25 caractères
+Score et règles du Mölkky
+
+**Mots-clés (100 max)** — 93 caractères
+molkky,score,compteur,quilles,finlandaises,jeu,plein,air,jardin,famille,équipe,tableau,partie
+
+**Texte promotionnel (170 max)**
+Le tableau de score de vos parties de Mölkky : l'app applique les règles, corrige les erreurs sans histoire et fait vivre chaque lancer. Sans compte ni pub, hors ligne.
+
+**Description** : reprendre `docs/store/listing/fr-FR.md` (description longue) en retirant les passages « Plusieurs
+téléphones, une partie », « mini-vidéo » et ceux qui parlent des « autres téléphones de la partie », et en
+remplaçant « vos téléphones » par « votre iPhone ». Version prête à coller à rédiger avec la première soumission.
+
+## Captures d'écran
+
+- Obligatoires : iPhone 6,9 pouces (1320 × 2868 ou 1290 × 2796), de 1 à 10 par langue ; Apple réduit ces captures
+  pour les autres tailles d'iPhone. Pas d'iPad (l'app est réservée à l'iPhone).
+- Prévu : captures prises par la CI sur le simulateur « iPhone 16 Pro Max » (accueil, écran de jeu, fin de partie et
+  courbe, Hall of Fame, Killer en sombre), comme celles du Play Store, dans les deux langues.
+
+## Avant la première soumission (checklist)
+
+- [ ] Clé d'API App Store Connect créée et rangée (décision du porteur du projet), premier build envoyé par le
+      workflow « TestFlight » et testé sur l'iPhone du porteur du projet.
+- [ ] Captures 6,9 pouces (en, fr).
+- [ ] Description française prête à coller.
+- [ ] Étiquette de confidentialité « Data Not Collected » remplie.
+- [ ] Lien « Noter sur l'App Store » ajouté dans À propos une fois l'identifiant Apple de l'app connu
+      (`PlatformUi.storeLink`).

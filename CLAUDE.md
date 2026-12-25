@@ -1820,3 +1820,7 @@ et tiens-la à jour jusqu'à la publication.
   sans permission, appareil photo avec autorisation demandée par iOS, aucune métadonnée), licences iOS
   (AboutLibraries hors ligne, 81 bibliothèques, toutes Apache 2.0), textes vrais sur iPhone : encart « Vie privée »
   et aide sans la partie à côté, ni réglage de notification, ni lien Google Play (lien App Store après publication).
+- I4 (préparé, en attente des clés) : icône iOS tirée de l'icône Android, workflow manuel « TestFlight » (depuis
+  `main`, environnement `testflight` à approbation, signature automatique par la clé d'API App Store Connect, rien
+  de signé dans le dépôt), fiche App Store en et fr (`docs/store/app-store/`). **À décider par le porteur du projet** :
+  où ranger la clé d'API App Store Connect (proposé : secrets de l'environnement GitHub `testflight`).

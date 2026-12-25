@@ -109,7 +109,16 @@ JetBrains (Jetpack Navigation 2.10.2 conservée sur Android). Versions dans `gra
     ressources iOS (`files/aboutlibraries.json`) ;
   - textes : `PlatformUi.nearby`, `ongoingNotification` et `storeLink` adaptent l'encart « Vie privée », l'aide, le
     réglage de notification et le lien « Noter » (masqué sur iOS jusqu'à la publication sur l'App Store).
-  Restent : icône, signature et TestFlight (I4).
+- **Publication iOS** (I4) :
+  - icône : 1024 px sans transparence, dessinée par `tools/ios/make_icon.py` depuis les tracés de l'icône adaptative
+    Android (même cadrage que l'icône du Play Store) ;
+  - TestFlight : workflow `testflight.yml`, lancé à la main depuis `main` seulement, environnement GitHub
+    `testflight` à approbation ; `tools/ios/testflight.sh` archive en Release et envoie sur App Store Connect avec la
+    **signature automatique** de Xcode (`-allowProvisioningUpdates` et clé d'API App Store Connect) : aucun
+    certificat ni profil dans le dépôt, la clé n'existe sur le runner que le temps du script. Numéro de build =
+    numéro d'exécution du workflow ;
+  - fiche App Store : `docs/store/app-store/fiche-app-store.md` (textes en et fr, confidentialité « aucune donnée
+    collectée », notes pour l'examen, captures à produire).
 - **Tests** : `commonTest` pour le code pur (moteur, statistiques, protocole) ; `androidHostTest` (Robolectric,
   captures Roborazzi) pour les écrans ; `androidDeviceTest` pour l'encodage vidéo.
 - **Qualité** : ktlint et detekt partout ; Android Lint par `lintDebug` (modules Android) et `lintAndroidMain`
