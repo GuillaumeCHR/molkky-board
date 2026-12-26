@@ -140,8 +140,8 @@
     <string name="credits_game_title">Le jeu</string>
     <string name="credits_game">Le Mölkky a été inventé en Finlande en 1996. Kiitos !\nLes règles présentées dans l'app sont reformulées à partir des règles officielles.\nMölkky® est une marque de Tactic Games Oy. Molkky Board est une application indépendante, ni affiliée ni approuvée par le détenteur de la marque.</string>
     <string name="credits_hardware_title">Matériel de test</string>
-    <string name="credits_hardware">Un PC portable vaillant sous Zorin OS et son émulateur Android</string>
-    <string name="credits_hardware_note">Ventilateurs en régime « décollage » pendant chaque build Gradle. Aucun PC n'a été blessé. Presque.</string>
+    <string name="credits_hardware">Un PC portable sous Linux, son émulateur Android, un Fairphone 6, un iPhone, et des Mac loués à la minute par GitHub</string>
+    <string name="credits_hardware_note">Ventilateurs en régime « décollage » pendant chaque build Gradle. Aucun appareil n'a été blessé. Presque.</string>
     <string name="credits_stats_title">Statistiques de production</string>
     <string name="credits_stat_ads">Publicités</string>
     <string name="credits_stat_trackers">Traceurs</string>
