@@ -3,7 +3,7 @@
 Met en page les captures Roborazzi des fiches de store : une accroche en haut, la capture en dessous.
 - Play Store : 1080 x 1920 (9:16, accepté par Google : côtés entre 320 et 3 840 px, le plus grand au plus deux fois
   le plus petit), plus l'image de présentation ;
-- App Store (`--app-store`) : 1290 x 2796 (iPhone 6,9 pouces), sans la partie à côté, absente de la version iOS.
+- App Store (`--app-store`) : 1206 x 2622 (iPhone 6,3 pouces, taille demandée par App Store Connect), sans la partie à côté, absente de la version iOS.
   Les écrans sont ceux de Compose Multiplatform, dessinés à l'identique sur iPhone.
 
     ./gradlew -Proborazzi.test.record=true \
@@ -226,7 +226,7 @@ def app_store() -> None:
             background = DARK if name == "killer" else FOREST
             target = folder / f"{index:02d}-{name}.png"
             # Apple refuse la transparence : image RVB pleine.
-            compose(capture(module, name, lang, ios=True), line1, line2, background, (1290, 2796)).save(target, optimize=True)
+            compose(capture(module, name, lang, ios=True), line1, line2, background, (1206, 2622)).save(target, optimize=True)
             print(target)
 
 

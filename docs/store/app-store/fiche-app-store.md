@@ -13,7 +13,7 @@ localisation française en plus.
 | Catégorie principale | Sports |
 | Catégorie secondaire | Jeux › Jeux de société (*Board*), facultatif |
 | Droits de contenu | Aucun contenu de tiers |
-| Classification par âge | 4+ (aucune case cochée : ni violence, ni jeux d'argent, ni contenu généré, ni Internet) |
+| Classification par âge | 4+ (questionnaire 2026 : tout à « Non » ou « Aucun », sauf « Concours » à « Peu fréquent » ; « Fréquent » donnerait 13+. Non proposée en Afghanistan et au Maroc) |
 | Prix | Gratuit, tous pays ; aucun achat intégré |
 | URL de la politique de confidentialité | https://guillaumechr.github.io/molkky-board-site/privacy.html (fr : `/fr/confidentialite.html`) |
 | URL d'assistance | https://guillaumechr.github.io/molkky-board-site/ |
@@ -203,7 +203,7 @@ Molkky Board est une application indépendante, éditée par Yogi Studio. Elle n
 
 ## Captures d'écran
 
-- Format : iPhone 6,9 pouces, **1290 × 2796**, RVB sans transparence ; Apple les réduit pour les autres iPhone.
+- Format : iPhone 6,3 pouces, **1206 × 2622**, RVB sans transparence (taille demandée par App Store Connect ; 1179 × 2556 aussi acceptée).
   Pas d'iPad (l'app est réservée à l'iPhone).
 - Fichiers prêts : `docs/store/app-store/screenshots/{en,fr}/01…07` (jeu, Killer en sombre, fin de partie et courbe,
   tableau des scores, Hall of Fame, Plein soleil, vignette de partage). À glisser dans l'ordre, par langue.
@@ -217,10 +217,12 @@ Molkky Board est une application indépendante, éditée par Yogi Studio. Elle n
 
 ## Avant la première soumission (checklist)
 
-- [ ] Clé d'API App Store Connect créée et rangée (décision du porteur du projet), premier build envoyé par le
+- [x] Clé d'API App Store Connect créée et rangée (décision du porteur du projet), premier build envoyé par le
       workflow « TestFlight » et testé sur l'iPhone du porteur du projet.
-- [x] Captures 6,9 pouces (en, fr).
+- [x] Captures 6,3 pouces, 1206 × 2622 (en, fr), envoyées dans App Store Connect (2026-12-26).
 - [x] Description française prête à coller.
 - [x] Étiquette de confidentialité « Data Not Collected » remplie et publiée (2026-12-25).
-- [ ] Lien « Noter sur l'App Store » ajouté dans À propos une fois l'identifiant Apple de l'app connu
+- [x] Lien « Noter sur l'App Store » ajouté dans À propos une fois l'identifiant Apple de l'app connu
       (`PlatformUi.storeLink`).
+- [x] Version 1.1.0 (build 2) soumise à la vérification d'Apple par le porteur du projet (2026-12-26). Le build 2
+      n'a ni le manifeste de confidentialité ni le lien « Noter sur l'App Store » : ils viendront avec le build 3.
