@@ -13,12 +13,12 @@ l'historique.
 
 ## Aperçu
 
-| | | |
-|:---:|:---:|:---:|
-| <img src="docs/screenshots/jeu.png" width="240" alt="Écran de jeu : score d'Alice (38), grille des quilles, aperçu +2 → 40, boutons Raté et Valider"> | <img src="docs/screenshots/tableau-des-scores.png" width="240" alt="Tableau des scores classé, tour 3, joueur éliminé grisé en bas"> | <img src="docs/screenshots/fin-de-partie.png" width="240" alt="Fin de partie : victoire d'Alice en 7 lancers, classement et série de 3 manches"> |
-| Saisie du lancer | Tableau des scores | Fin de partie |
-| <img src="docs/screenshots/hall-of-fame.png" width="240" alt="Hall of Fame : victoires et victoire la plus rapide"> | <img src="docs/screenshots/vignette-partage.png" width="240" alt="Vignette de partage « Victoire ! » avec podium des équipes"> | <img src="docs/screenshots/jeu-sombre.png" width="240" alt="Écran de jeu en thème sombre"> |
-| Hall of Fame | Vignette à partager | Thème sombre |
+| | | | |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/jeu.png" width="200" alt="Écran de jeu : Alice à 38 points au tour 4, grille des quilles, aperçu +2 → 40, boutons Raté et Valider"> | <img src="docs/screenshots/killer-sombre.png" width="200" alt="Mode Killer en thème sombre : quille 5 d’Alice avec le badge Tueur, quilles des adversaires à leurs initiales, aperçu −1 vie pour Bruno et Chloé"> | <img src="docs/screenshots/tableau-des-scores.png" width="200" alt="Tableau des scores du tour 4, classé par score, joueur éliminé grisé en bas"> | <img src="docs/screenshots/fin-de-partie.png" width="200" alt="Fin de partie : victoire d’Alice en 7 lancers, nouveau record, classement et courbe de la partie"> |
+| Saisie du lancer | Mode Killer (thème sombre) | Tableau des scores | Fin de partie et courbe |
+| <img src="docs/screenshots/hall-of-fame.png" width="200" alt="Hall of Fame : victoires et victoire la plus rapide, avec une partie parfaite"> | <img src="docs/screenshots/partie-a-cote.png" width="200" alt="Gérer les téléphones : demande de Chloé, QR code d’invitation, téléphones connectés"> | <img src="docs/screenshots/vignette-partage.png" width="200" alt="Vignette de partage « Victoire ! » avec le podium des équipes"> | |
+| Hall of Fame | Partie à côté (Android) | Vignette à partager | |
 
 ## Ce qu'elle fait
 
