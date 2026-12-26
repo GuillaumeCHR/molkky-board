@@ -1844,3 +1844,10 @@ et tiens-la à jour jusqu'à la publication.
 - 2026-12-25 — **À faire avant avril 2027** : construire avec le SDK iOS 27 (Xcode 27), exigé par App Store Connect
   (avertissement ITMS-90725 sur le build 2, sans effet aujourd'hui). Restent pour la soumission : textes et captures
   de la fiche 1.1.0 (prêts dans `docs/store/app-store/`), retours du test sur iPhone.
+- 2026-12-26 — **Fiche App Store 1.1.0 remplie** dans App Store Connect (en et fr : textes, sous-titres, mots-clés,
+  7 captures, notes pour l'examen ; catégorie Sports, aucun contenu tiers). Captures au format **iPhone 6,3 pouces
+  (1206 × 2622)**, seul format demandé par App Store Connect. Classification **4+** (choix du porteur du projet :
+  « Concours » à « Peu fréquent » ; « Fréquent » donnerait 13+, alors que Google Play déclare 13 ans et plus ; app
+  non proposée en Afghanistan et au Maroc). **Version 1.1.0 (build 2) soumise à Apple par le porteur du projet** le
+  2026-12-26, en attente de vérification. Le manifeste de confidentialité et le lien « Noter sur l'App Store »
+  viendront avec le build 3.
