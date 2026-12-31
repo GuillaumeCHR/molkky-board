@@ -20,6 +20,10 @@ l'historique.
 | <img src="docs/screenshots/hall-of-fame.png" width="200" alt="Hall of Fame : victoires et victoire la plus rapide, avec une partie parfaite"> | <img src="docs/screenshots/partie-a-cote.png" width="200" alt="Gérer les téléphones : demande de Chloé, QR code d’invitation, téléphones connectés"> | <img src="docs/screenshots/vignette-partage.png" width="200" alt="Vignette de partage « Victoire ! » avec le podium des équipes"> | |
 | Hall of Fame | Partie à côté (Android) | Vignette à partager | |
 
+Molkky Board est gratuite et le restera. Si elle vous rend service, vous pouvez aider à payer les frais :
+
+<a href="https://ko-fi.com/yogistudioapps"><img src="docs/bouton-cafe-fr.png" width="212" alt="Offrir un café sur Ko-fi"></a>
+
 ## Ce qu'elle fait
 
 - **Saisie en deux gestes** : touchez les quilles tombées (ou le pavé rapide 0 à 12), puis « Valider ».
